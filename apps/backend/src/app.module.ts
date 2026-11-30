@@ -10,6 +10,7 @@ import { AdministracaoModule } from "./modules/administracao/administracao.modul
 import { RecebimentoModule } from "./modules/recebimento/recebimento.module";
 import { DispensacaoModule } from "./modules/dispensacao/dispensacao.module";
 import { EstoqueModule } from "./modules/estoque/estoque.module";
+import { InventarioModule } from "./modules/inventario/inventario.module";
 import { SessionAuthGuard } from "./common/guards/session-auth.guard";
 import { MustChangePasswordGuard } from "./modules/acesso/api/guards/must-change-password.guard";
 import { RolesGuard } from "./common/guards/roles.guard";
@@ -80,6 +81,7 @@ import { DispensacaoItemEntity } from "./modules/dispensacao/infrastructure/pers
     RecebimentoModule,
     DispensacaoModule,
     EstoqueModule,
+    InventarioModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: SessionAuthGuard },
