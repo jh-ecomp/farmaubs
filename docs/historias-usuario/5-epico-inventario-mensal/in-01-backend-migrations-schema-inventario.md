@@ -162,7 +162,7 @@ Funcionalidade: Integridade do Schema de Inventário (Camada B)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Arquivo TypeScript da migration implementado e validado contra PostgreSQL 18.
-- [ ] Testes de integração de banco de dados (Camada B) validando criação de chaves estrangeiras, coluna gerada de divergência e políticas RLS de tenant.
-- [ ] Índice único parcial para `status = 'EM_ANDAMENTO'` ativo e validado.
-- [ ] Políticas RLS aplicadas nas 3 tabelas operacionais.
+- [x] Arquivo TypeScript da migration implementado e validado contra PostgreSQL 18.
+- [x] Testes de integração de banco de dados (Camada B) validando criação de chaves estrangeiras, coluna gerada de divergência e políticas RLS de tenant.
+- [x] Índice único parcial para `status = 'EM_ANDAMENTO'` ativo e validado.
+- [x] Políticas RLS aplicadas nas 3 tabelas operacionais.
