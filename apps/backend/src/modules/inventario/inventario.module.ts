@@ -1,9 +1,13 @@
 import { Module } from "@nestjs/common";
 import { InventarioCiclosController } from "./api/controllers/inventario-ciclos.controller";
 import { InventarioContagemController } from "./api/controllers/inventario-contagem.controller";
+import { InventarioHomologacaoController } from "./api/controllers/inventario-homologacao.controller";
 import { CancelarCicloInventarioUseCase } from "./application/use-cases/cancelar-ciclo-inventario.use-case";
+import { ConsultarAtaOficialUseCase } from "./application/use-cases/consultar-ata-oficial.use-case";
 import { ConsultarCicloAtivoUseCase } from "./application/use-cases/consultar-ciclo-ativo.use-case";
 import { ConsultarMapaDivergenciasUseCase } from "./application/use-cases/consultar-mapa-divergencias.use-case";
+import { ExportarInventarioXlsxUseCase } from "./application/use-cases/exportar-inventario-xlsx.use-case";
+import { HomologarInventarioUseCase } from "./application/use-cases/homologar-inventario.use-case";
 import { IniciarCicloInventarioUseCase } from "./application/use-cases/iniciar-ciclo-inventario.use-case";
 import { ListarHistoricoCiclosUseCase } from "./application/use-cases/listar-historico-ciclos.use-case";
 import { SalvarContagemItemUseCase } from "./application/use-cases/salvar-contagem-item.use-case";
@@ -13,14 +17,24 @@ import {
   type RepositorioInventarioCiclosPort,
 } from "./domain/ports/inventario-ciclos.repository.port";
 import {
+  REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT,
+  type RepositorioInventarioHomologacaoPort,
+} from "./domain/ports/inventario-homologacao.repository.port";
+import {
   REPOSITORIO_INVENTARIO_ITENS_PORT,
   type RepositorioInventarioItensPort,
 } from "./domain/ports/inventario-itens.repository.port";
 import { InventarioCiclosPgRepository } from "./infrastructure/adapters/inventario-ciclos-pg.repository";
+import { InventarioHomologacaoPgRepository } from "./infrastructure/adapters/inventario-homologacao-pg.repository";
 import { InventarioItensPgRepository } from "./infrastructure/adapters/inventario-itens-pg.repository";
+import { ExcelJsGeradorPlanilhaInventarioService } from "./infrastructure/services/exceljs-gerador-planilha-inventario.service";
 
 @Module({
-  controllers: [InventarioCiclosController, InventarioContagemController],
+  controllers: [
+    InventarioCiclosController,
+    InventarioContagemController,
+    InventarioHomologacaoController,
+  ],
   providers: [
     InventarioCiclosPgRepository,
     {
@@ -73,6 +87,35 @@ import { InventarioItensPgRepository } from "./infrastructure/adapters/inventari
       useFactory: (repo: RepositorioInventarioItensPort) =>
         new ConsultarMapaDivergenciasUseCase(repo),
       inject: [REPOSITORIO_INVENTARIO_ITENS_PORT],
+    },
+    InventarioHomologacaoPgRepository,
+    ExcelJsGeradorPlanilhaInventarioService,
+    {
+      provide: REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT,
+      useExisting: InventarioHomologacaoPgRepository,
+    },
+    {
+      provide: HomologarInventarioUseCase,
+      useFactory: (repo: RepositorioInventarioHomologacaoPort) =>
+        new HomologarInventarioUseCase(repo),
+      inject: [REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT],
+    },
+    {
+      provide: ConsultarAtaOficialUseCase,
+      useFactory: (repo: RepositorioInventarioHomologacaoPort) =>
+        new ConsultarAtaOficialUseCase(repo),
+      inject: [REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT],
+    },
+    {
+      provide: ExportarInventarioXlsxUseCase,
+      useFactory: (
+        repo: RepositorioInventarioHomologacaoPort,
+        gerador: ExcelJsGeradorPlanilhaInventarioService,
+      ) => new ExportarInventarioXlsxUseCase(repo, gerador),
+      inject: [
+        REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT,
+        ExcelJsGeradorPlanilhaInventarioService,
+      ],
     },
   ],
 })
