@@ -13,19 +13,28 @@ import { MainLayout } from "./components/MainLayout";
 import { AdminUsuarios } from "./pages/AdminUsuarios";
 import { Dispensacao } from "./pages/Dispensacao";
 import { RecebimentoPage } from "./features/recebimento/pages/RecebimentoPage";
+import { EstoquePage } from "./features/estoque/pages/EstoquePage";
 import { AccessDenied } from "./pages/AccessDenied";
 import { ServerError } from "./pages/ServerError";
+import Privacidade from "./pages/Privacidade";
+import Termos from "./pages/Termos";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { RouteTitleUpdater } from "./hooks/useDocumentTitle";
 
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteTitleUpdater />
       <ErrorBoundary>
         {/* Modal global de aviso de expiração de sessão (NF012 / AC-10) */}
         <SessionTimeoutModal />
         <Routes>
           {/* Rota pública da tela de Login (ADR-012) */}
           <Route path="/login" element={<Login />} />
+
+          {/* Rotas públicas legais e de conformidade LGPD (NF010 / RL-07) */}
+          <Route path="/privacidade" element={<Privacidade />} />
+          <Route path="/termos" element={<Termos />} />
 
           {/* Rota de troca obrigatória de senha (RF003 / ADR-006 / AC-21) */}
           <Route
@@ -67,14 +76,14 @@ export default function App() {
             }
           />
 
-          {/* Rotas de Operação da UBS: Estoque e Recebimento de Medicamentos (RE-05 a RE-08) */}
+          {/* Rotas de Operação da UBS: Controle de Estoque (ES-06 a ES-10) e Recebimento (RE-05 a RE-08) */}
           <Route
             path="/estoque"
             element={
               <ProtectedRoute>
                 <RoleRoute allowedRoles={MATRIZ_PERMISSOES_ROTAS["/estoque"]}>
-                  <MainLayout titulo="Recebimento de Medicamentos">
-                    <RecebimentoPage />
+                  <MainLayout titulo="Controle de Estoque">
+                    <EstoquePage />
                   </MainLayout>
                 </RoleRoute>
               </ProtectedRoute>

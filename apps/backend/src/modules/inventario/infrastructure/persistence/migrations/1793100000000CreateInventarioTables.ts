@@ -9,8 +9,8 @@ const GUC_MUNICIPIO =
  * atualiza a constraint de tipos em movimentacoes_estoque, aplica RLS por município
  * e configura permissões DML para a role farmaubs_app (atas_inventario INSERT-only).
  */
-export class CreateInventarioTables1793000000000 implements MigrationInterface {
-  name = "CreateInventarioTables1793000000000";
+export class CreateInventarioTables1793100000000 implements MigrationInterface {
+  name = "CreateInventarioTables1793100000000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
