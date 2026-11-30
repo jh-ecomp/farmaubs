@@ -36,6 +36,21 @@ export function definirAoNovaExpiracao(fn: (expiraEm: string) => void): void {
   aoNovaExpiracao = fn;
 }
 
+export async function mensagemErro(res: Response, padrao: string): Promise<string> {
+  try {
+    const data: unknown = await res.json();
+    if (!data || typeof data !== "object" || !("message" in data)) return padrao;
+    const message = (data as { message?: unknown }).message;
+    if (typeof message === "string" && message) return message;
+    if (Array.isArray(message) && message.every((item) => typeof item === "string") && message.length > 0) {
+      return message.join(" ");
+    }
+  } catch {
+    // corpo vazio
+  }
+  return padrao;
+}
+
 /**
  * [NF011]: Toda chamada autenticada leva o Bearer. O login passa autenticada false para o 401 continuar sendo senha errada.
  * @param url - URL absoluta da API.

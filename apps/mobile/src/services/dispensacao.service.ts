@@ -6,8 +6,7 @@ import type {
 } from "@farmaubs/shared";
 import { lerResultado } from "../screens/fechamento";
 import { lerPagina } from "../screens/historico-dispensacao";
-import { fetchApi } from "./api";
-import { sessionService } from "./session.service";
+import { fetchApi, mensagemErro } from "./api";
 
 export class FalhaDispensacao extends Error {
   readonly status: number;
@@ -17,26 +16,6 @@ export class FalhaDispensacao extends Error {
     this.name = "FalhaDispensacao";
     this.status = status;
   }
-}
-
-async function cabecalhoTenant(): Promise<Record<string, string>> {
-  const unidadeId = await sessionService.obterUnidadeAtiva();
-  return unidadeId ? { "X-Tenant-Id": unidadeId } : {};
-}
-
-async function mensagemErro(res: Response, padrao: string): Promise<string> {
-  try {
-    const data: unknown = await res.json();
-    if (!data || typeof data !== "object" || !("message" in data)) return padrao;
-    const message = (data as { message?: unknown }).message;
-    if (typeof message === "string" && message) return message;
-    if (Array.isArray(message) && message.every((item) => typeof item === "string") && message.length > 0) {
-      return message.join(" ");
-    }
-  } catch {
-    // corpo vazio
-  }
-  return padrao;
 }
 
 export const dispensacaoService = {
@@ -49,7 +28,7 @@ export const dispensacaoService = {
   async efetivar(apiBaseUrl: string, pedido: EfetivarDispensacaoRequest): Promise<DispensacaoEfetivadaResultado> {
     const res = await fetchApi(`${apiBaseUrl}/api/v1/dispensacoes`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(await cabecalhoTenant()) },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(pedido),
     });
     if (!res.ok) {
@@ -76,9 +55,7 @@ export const dispensacaoService = {
     if (filtros.pacienteTermo) params.set("pacienteTermo", filtros.pacienteTermo);
     if (filtros.medicamentoTermo) params.set("medicamentoTermo", filtros.medicamentoTermo);
     const qs = params.toString();
-    const res = await fetchApi(`${apiBaseUrl}/api/v1/dispensacoes${qs ? `?${qs}` : ""}`, {
-      headers: await cabecalhoTenant(),
-    });
+    const res = await fetchApi(`${apiBaseUrl}/api/v1/dispensacoes${qs ? `?${qs}` : ""}`);
     if (!res.ok) {
       throw new FalhaDispensacao(res.status, await mensagemErro(res, "Não foi possível carregar o histórico."));
     }

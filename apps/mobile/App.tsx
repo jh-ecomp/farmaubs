@@ -96,11 +96,7 @@ export default function App() {
       setUnidades([]);
       setUnidadeAtivaId(null);
       setAvisoUnidade(null);
-      setGuiaRecebimento(null);
-      setItensRecebimento([]);
-      setReciboEntrada(null);
-      setEtapaRecebimento("guia");
-      setAbaRecebimento("conferencia");
+      limparFluxos();
       setAvisoSessao(MENSAGEM_SESSAO_EXPIRADA);
       setDestino("login");
     });
@@ -283,6 +279,16 @@ export default function App() {
     setRecibo(null);
   }
 
+  function limparFluxos() {
+    limparAtendimento();
+    setEtapaDispensa("paciente");
+    setGuiaRecebimento(null);
+    setItensRecebimento([]);
+    setReciboEntrada(null);
+    setEtapaRecebimento("guia");
+    setAbaRecebimento("conferencia");
+  }
+
   function reiniciarAtendimento() {
     limparAtendimento();
     setCicloAtendimento((ciclo) => ciclo + 1);
@@ -294,16 +300,7 @@ export default function App() {
     if (!unidade) return;
     await sessionService.salvarUnidadeAtiva(unidade.id);
     setUnidadeAtivaId(unidade.id);
-    setEtapaDispensa("paciente");
-    setItensCarrinho([]);
-    setDataReceita("");
-    setPacienteAtendimento(null);
-    setRecibo(null);
-    setGuiaRecebimento(null);
-    setItensRecebimento([]);
-    setReciboEntrada(null);
-    setEtapaRecebimento("guia");
-    setAbaRecebimento("conferencia");
+    limparFluxos();
     setAvisoUnidade(mensagemUnidadeAlterada(unidade.nome));
   }
 
@@ -344,11 +341,7 @@ export default function App() {
       setUnidadeAtivaId(null);
       setAvisoUnidade(null);
       setAvisoSenha(null);
-      setGuiaRecebimento(null);
-      setItensRecebimento([]);
-      setReciboEntrada(null);
-      setEtapaRecebimento("guia");
-      setAbaRecebimento("conferencia");
+      limparFluxos();
       setAvisoSessao(MENSAGEM_SESSAO_INATIVIDADE);
       setDestino("login");
       return;
@@ -406,11 +399,7 @@ export default function App() {
       setAvisoUnidade(null);
       setAvisoSenha(null);
       setAvisoSessao(null);
-      setGuiaRecebimento(null);
-      setItensRecebimento([]);
-      setReciboEntrada(null);
-      setEtapaRecebimento("guia");
-      setAbaRecebimento("conferencia");
+      limparFluxos();
       setDestino("login");
       expiraEmAlerta.current = null;
       setAlertaIndisponivel(false);
