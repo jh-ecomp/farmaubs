@@ -185,12 +185,12 @@ jobs:
           docker compose "${COMPOSE_ARGS[@]}" up -d --wait
 
           docker compose "${COMPOSE_ARGS[@]}" exec -T api \
-            node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
+            node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js < /dev/null
 
           docker compose "${COMPOSE_ARGS[@]}" exec -T \
             -e APP_ENV=hml \
             -e ALLOW_QA_SEED=true \
-            api node dist/database/seed-qa.js
+            api node dist/database/seed-qa.js < /dev/null
 
           printf 'API_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$API_IMAGE" "$FRONTEND_IMAGE" > /opt/farmaubs/hml/.current-release
           EOF
@@ -349,7 +349,7 @@ jobs:
           docker compose "${COMPOSE_ARGS[@]}" up -d --wait
 
           docker compose "${COMPOSE_ARGS[@]}" exec -T api \
-            node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
+            node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js < /dev/null
 
           printf 'API_IMAGE=%s\nFRONTEND_IMAGE=%s\n' "$API_IMAGE" "$FRONTEND_IMAGE" > /opt/farmaubs/prod/.current-release
           EOF
