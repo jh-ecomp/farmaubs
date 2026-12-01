@@ -194,6 +194,31 @@ const USER_UNITS = [
   },
 ] as const;
 
+/** Conjuntos enxutos para homologação (somente Parnaíba, UBS Adaltro Parentes Sampaio, admin e farmacêutico). */
+const MUNICIPIOS_ENXUTO_PARNAIBA = [
+  { nome: 'Parnaíba', uf: 'PI', codigo_ibge: '2207702', ativo: true },
+] as const;
+
+const UNIDADES_SAUDE_ENXUTO_PARNAIBA = [
+  {
+    municipio_ibge: '2207702',
+    nome: 'UBS ADALTRO PARENTES SAMPAIO',
+    endereco: 'RUA PROJETADA 200, S/N - DIRCEU ARCOVERDE Parnaíba - PI, CEP: 64211240',
+    responsavel_tecnico: 'Dra. Maria Clara Nogueira',
+    caf_lead_time_days: 10,
+  },
+] as const;
+
+const USUARIOS_ENXUTO_PARNAIBA = [
+  USUARIOS_PLAIN[0], // admin@farmaubs.dev
+  USUARIOS_PLAIN[4], // farma.parnaiba@farmaubs.dev
+] as const;
+
+const USER_UNITS_ENXUTO_PARNAIBA = [
+  { email: 'admin@farmaubs.dev', unidade_nome: 'UBS ADALTRO PARENTES SAMPAIO' },
+  { email: 'farma.parnaiba@farmaubs.dev', unidade_nome: 'UBS ADALTRO PARENTES SAMPAIO' },
+] as const;
+
 /** Fabricantes e Laboratórios Farmacêuticos oficiais do SUS (ADR-016 / RF008) */
 const FABRICANTES = [
   { razao_social: 'EMS S/A', nome_fantasia: 'EMS', cnpj: '57507378000101' },
@@ -664,11 +689,12 @@ async function seedPerfis(client: PoolClient): Promise<Map<string, string>> {
  */
 async function seedMunicipios(
   client: PoolClient,
+  municipios: ReadonlyArray<{ nome: string; uf: string; codigo_ibge: string; ativo: boolean }> = MUNICIPIOS,
 ): Promise<Map<string, string>> {
   console.log('  → Inserindo municípios...');
   const ids = new Map<string, string>();
 
-  for (const m of MUNICIPIOS) {
+  for (const m of municipios) {
     const { rows } = await client.query<{ id: string }>(
       `INSERT INTO municipios (nome, uf, codigo_ibge, ativo)
        VALUES ($1, $2, $3, $4)
@@ -682,17 +708,24 @@ async function seedMunicipios(
     );
     ids.set(m.codigo_ibge, rows[0].id);
   }
-  console.log(`     ✔ ${MUNICIPIOS.length} municípios inseridos/atualizados.`);
+  console.log(`     ✔ ${municipios.length} municípios inseridos/atualizados.`);
   return ids;
 }
 
 async function seedUnidadesSaude(
   client: PoolClient,
   municipioIds: Map<string, string>,
+  unidades: ReadonlyArray<{
+    municipio_ibge: string;
+    nome: string;
+    endereco: string;
+    responsavel_tecnico: string;
+    caf_lead_time_days: number;
+  }> = UNIDADES_SAUDE,
 ): Promise<Map<string, string>> {
   console.log('  → Inserindo unidades de saúde...');
   const ids = new Map<string, string>();
-  for (const u of UNIDADES_SAUDE) {
+  for (const u of unidades) {
     const municipio_id = municipioIds.get(u.municipio_ibge);
     if (!municipio_id) {
       throw new Error(`Município ${u.municipio_ibge} não encontrado no seed`);
@@ -733,7 +766,7 @@ async function seedUnidadesSaude(
     ids.set(u.nome, id);
   }
   console.log(
-    `     ✔ ${UNIDADES_SAUDE.length} unidades de saúde inseridas/atualizadas.`,
+    `     ✔ ${unidades.length} unidades de saúde inseridas/atualizadas.`,
   );
   return ids;
 }
@@ -742,11 +775,12 @@ async function seedUsuarios(
   client: PoolClient,
   perfilIds: Map<string, string>,
   municipioIds: Map<string, string>,
+  usuarios: ReadonlyArray<(typeof USUARIOS_PLAIN)[number]> = USUARIOS_PLAIN,
 ): Promise<Map<string, string>> {
   console.log('  → Inserindo usuários (bcrypt cost=10)...');
   const bcryptCost = 10; // custo reduzido para seed rápido em dev (produção usa cost>=12, NF011)
   const ids = new Map<string, string>();
-  for (const u of USUARIOS_PLAIN) {
+  for (const u of usuarios) {
     const perfil_id = perfilIds.get(u.perfil_codigo);
     const municipio_id = municipioIds.get(u.municipio_ibge);
     if (!perfil_id) {
@@ -810,7 +844,7 @@ async function seedUsuarios(
     ids.set(u.email, id);
   }
   console.log(
-    `     ✔ ${USUARIOS_PLAIN.length} usuários inseridos/atualizados.`,
+    `     ✔ ${usuarios.length} usuários inseridos/atualizados.`,
   );
   return ids;
 }
@@ -819,9 +853,10 @@ async function seedUserUnits(
   client: PoolClient,
   usuarioIds: Map<string, string>,
   unidadeIds: Map<string, string>,
+  vinculos: ReadonlyArray<{ email: string; unidade_nome: string }> = USER_UNITS,
 ) {
   console.log('  → Inserindo vínculos user_units...');
-  for (const uu of USER_UNITS) {
+  for (const uu of vinculos) {
     const usuario_id = usuarioIds.get(uu.email);
     const unidade_id = unidadeIds.get(uu.unidade_nome);
     if (!usuario_id) {
@@ -840,7 +875,7 @@ async function seedUserUnits(
     );
   }
   console.log(
-    `     ✔ ${USER_UNITS.length} vínculos user_units inseridos/atualizados.`,
+    `     ✔ ${vinculos.length} vínculos user_units inseridos/atualizados.`,
   );
 }
 
@@ -949,21 +984,43 @@ async function seedProdutos(client: PoolClient): Promise<Map<string, string>> {
 
 /**
  * [ADR-025 / RL-02]: Popula catálogo RENAME, fabricantes, UBSs sintéticas e ciclo operacional em transação aberta.
- * Reutilizado tanto pelo seed-dev (local) quanto pelo seed-qa (homologação isolada).
+ * Reutilizado tanto pelo seed-dev (local completo) quanto pelo seed-qa (homologação enxuta em Parnaíba).
  * @param client - PoolClient conectado dentro de uma transação ativa.
+ * @param opcoes - Modo de execução ('completo' padrão em dev; 'enxuto-parnaiba' em HML).
  * @returns Mapas de IDs gerados/atualizados por chave natural.
  */
-export async function executarSeedSinteticoBase(client: PoolClient): Promise<{
+export async function executarSeedSinteticoBase(
+  client: PoolClient,
+  opcoes?: { modo?: 'completo' | 'enxuto-parnaiba' },
+): Promise<{
   perfilIds: Map<string, string>;
   municipioIds: Map<string, string>;
   unidadeIds: Map<string, string>;
   usuarioIds: Map<string, string>;
 }> {
+  const enxuto = opcoes?.modo === 'enxuto-parnaiba';
   const perfilIds = await seedPerfis(client);
-  const municipioIds = await seedMunicipios(client);
-  const unidadeIds = await seedUnidadesSaude(client, municipioIds);
-  const usuarioIds = await seedUsuarios(client, perfilIds, municipioIds);
-  await seedUserUnits(client, usuarioIds, unidadeIds);
+  const municipioIds = await seedMunicipios(
+    client,
+    enxuto ? MUNICIPIOS_ENXUTO_PARNAIBA : MUNICIPIOS,
+  );
+  const unidadeIds = await seedUnidadesSaude(
+    client,
+    municipioIds,
+    enxuto ? UNIDADES_SAUDE_ENXUTO_PARNAIBA : UNIDADES_SAUDE,
+  );
+  const usuarioIds = await seedUsuarios(
+    client,
+    perfilIds,
+    municipioIds,
+    enxuto ? USUARIOS_ENXUTO_PARNAIBA : USUARIOS_PLAIN,
+  );
+  await seedUserUnits(
+    client,
+    usuarioIds,
+    unidadeIds,
+    enxuto ? USER_UNITS_ENXUTO_PARNAIBA : USER_UNITS,
+  );
 
   const fabricanteIds = await seedFabricantes(client);
   const produtoIds = await seedProdutos(client);
@@ -974,6 +1031,12 @@ export async function executarSeedSinteticoBase(client: PoolClient): Promise<{
     usuarioIds,
     fabricanteIds,
     produtoIds,
+    enxuto
+      ? {
+          ubsNome: 'UBS ADALTRO PARENTES SAMPAIO',
+          farmaEmail: 'farma.parnaiba@farmaubs.dev',
+        }
+      : undefined,
   );
 
   return { perfilIds, municipioIds, unidadeIds, usuarioIds };

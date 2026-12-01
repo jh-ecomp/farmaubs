@@ -495,14 +495,18 @@ export async function seedCicloOperacionalParnaiba(
   usuarioIds: Map<string, string>,
   fabricanteIds: Map<string, string>,
   produtoIds: Map<string, string>,
+  opcoes?: { ubsNome?: string; farmaEmail?: string },
 ): Promise<void> {
+  const ubsNome = opcoes?.ubsNome ?? 'UBS Centro - Dr. João Silva Filho';
+  const farmaEmail = opcoes?.farmaEmail ?? 'farma.parnaiba@farmaubs.dev';
+
   console.log(
-    '  → Simulando ciclo operacional de Parnaíba (Set/Out/Nov/Dez 2026 — Recebimento, Dispensação e Estoque)...',
+    `  → Simulando ciclo operacional de Parnaíba (${ubsNome} — Set/Out/Nov/Dez 2026 — Recebimento, Dispensação e Estoque)...`,
   );
 
   const municipioParnaibaId = municipioIds.get('2207702');
-  const ubsParnaibaId = unidadeIds.get('UBS Centro - Dr. João Silva Filho');
-  const farmaParnaibaId = usuarioIds.get('farma.parnaiba@farmaubs.dev');
+  const ubsParnaibaId = unidadeIds.get(ubsNome);
+  const farmaParnaibaId = usuarioIds.get(farmaEmail);
 
   if (!municipioParnaibaId || !ubsParnaibaId || !farmaParnaibaId) {
     throw new Error(
