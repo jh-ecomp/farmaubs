@@ -61,11 +61,53 @@ export async function runSeedQa(
     await client.query("BEGIN");
 
     const { perfilIds, municipioIds, unidadeIds } =
-      await executarSeedSinteticoBase(client);
+      await executarSeedSinteticoBase(client, { modo: "enxuto-parnaiba" });
+
+    // Remove eventuais registros extras de execuções antigas do seed completo em HML
+    await client.query(
+      `DELETE FROM user_units
+        WHERE usuario_id IN (
+          SELECT id FROM users WHERE LOWER(email) IN (
+            'gerente@farmaubs.dev',
+            'farmaceutico.responsavel@farmaubs.dev',
+            'farmaceutico.residente@farmaubs.dev',
+            'inativo@farmaubs.dev'
+          )
+        )
+        OR unidade_id IN (
+          SELECT id FROM unidades_saude WHERE nome IN (
+            'UBS Jardim Primavera',
+            'UBS Vila Nova',
+            'UBS Copacabana Sul',
+            'UBS Centro - Dr. João Silva Filho',
+            'UBS Frei Higino'
+          )
+        )`,
+    );
+    await client.query(
+      `DELETE FROM users WHERE LOWER(email) IN (
+         'gerente@farmaubs.dev',
+         'farmaceutico.responsavel@farmaubs.dev',
+         'farmaceutico.residente@farmaubs.dev',
+         'inativo@farmaubs.dev'
+       )`,
+    );
+    await client.query(
+      `DELETE FROM unidades_saude WHERE nome IN (
+         'UBS Jardim Primavera',
+         'UBS Vila Nova',
+         'UBS Copacabana Sul',
+         'UBS Centro - Dr. João Silva Filho',
+         'UBS Frei Higino'
+       )`,
+    );
+    await client.query(
+      `DELETE FROM municipios WHERE codigo_ibge IN ('3550308', '3304557', '3106200')`,
+    );
 
     const perfilId = perfilIds.get("FARMACEUTICO_RESPONSAVEL");
     const municipioId = municipioIds.get("2207702");
-    const unidadeId = unidadeIds.get("UBS Centro - Dr. João Silva Filho");
+    const unidadeId = unidadeIds.get("UBS ADALTRO PARENTES SAMPAIO");
     if (!perfilId || !municipioId || !unidadeId) {
       throw new Error(
         "Falha ao resolver chaves naturais de Parnaíba no seed sintético de QA.",
