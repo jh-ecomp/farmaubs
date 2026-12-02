@@ -88,12 +88,21 @@ const SELECT_CICLO_AGG = `
     LEFT JOIN public.inventario_itens i ON i.ciclo_id = c.id
 `;
 
+/**
+ * [IN-02 / RF013 / RF014]: Repositório PostgreSQL para gestão de ciclos de inventário mensal com RLS.
+ */
 @Injectable()
 export class InventarioCiclosPgRepository
   implements RepositorioInventarioCiclosPort
 {
   constructor(private readonly transactionContext: TransactionContext) {}
 
+  /**
+   * [IN-02 / RF013]: Cria ciclo EM_ANDAMENTO e captura snapshot em lote dos lotes ativos da UBS.
+   * @param params - Município, UBS, usuário responsável e observações de abertura.
+   * @returns Ciclo ativo recém-criado com total de itens capturados.
+   * @throws {CicloAtivoJaExistenteException} Se já houver ciclo EM_ANDAMENTO na UBS.
+   */
   async iniciarCicloComSnapshot(
     params: IniciarCicloParams,
   ): Promise<CicloAtivoResponseDto> {

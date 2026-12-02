@@ -38,12 +38,21 @@ const toIso = (val: Date | string): string =>
 const toDateStr = (val: Date | string): string =>
   val instanceof Date ? val.toISOString().slice(0, 10) : String(val).slice(0, 10);
 
+/**
+ * [IN-04 / RF013 / RF028]: Repositório PostgreSQL para homologação atômica, Ata Oficial e exportação .xlsx.
+ */
 @Injectable()
 export class InventarioHomologacaoPgRepository
   implements RepositorioInventarioHomologacaoPort
 {
   constructor(private readonly transactionContext: TransactionContext) {}
 
+  /**
+   * [IN-04 / ADR-008]: Homologa ciclo com lock pessimista, ajusta lotes, registra movimentações e emite Ata SHA-256.
+   * @param params - Identificador do ciclo, usuário responsável e UBSs autorizadas.
+   * @returns Resumo da homologação e metadados da Ata Oficial gerada.
+   * @throws {CicloNaoEncontradoException | CicloJaHomologadoException | CicloComItensPendentesException | DivergenciaSemJustificativaException}
+   */
   async homologarCicloAtomico(
     params: HomologarCicloParams,
   ): Promise<HomologarInventarioResponseDto> {
@@ -130,11 +139,17 @@ export class InventarioHomologacaoPgRepository
       );
 
       for (const item of divergentes) {
-        const div = item.divergencia ?? 0;
-        const saldoAnterior = mapaSaldos.get(item.loteId) ?? item.quantidadeTeorica;
+        const saldoAnterior =
+          mapaSaldos.get(item.loteId) ?? item.quantidadeTeorica;
         const saldoPosterior = item.quantidadeFisica!;
+        const deltaSaldo = saldoPosterior - saldoAnterior;
+        if (deltaSaldo === 0) {
+          continue;
+        }
         const tipoMovimentacao =
-          div > 0 ? "AJUSTE_ENTRADA_INVENTARIO" : "AJUSTE_SAIDA_INVENTARIO";
+          deltaSaldo > 0
+            ? "AJUSTE_ENTRADA_INVENTARIO"
+            : "AJUSTE_SAIDA_INVENTARIO";
 
         await manager.query(
           `UPDATE public.lotes
@@ -155,7 +170,7 @@ export class InventarioHomologacaoPgRepository
             ciclo.ubs_id,
             item.loteId,
             tipoMovimentacao,
-            Math.abs(div),
+            Math.abs(deltaSaldo),
             saldoAnterior,
             saldoPosterior,
             ciclo.id,

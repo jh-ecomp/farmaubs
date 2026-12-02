@@ -17,9 +17,21 @@ export interface ContextoContagemUsuario {
   unidadeIds: string[];
 }
 
+/**
+ * [IN-03 / RF013 / RF028]: Caso de uso puro para registro individual de contagem física e justificativa de divergência.
+ */
 export class SalvarContagemItemUseCase {
   constructor(private readonly repo: RepositorioInventarioItensPort) {}
 
+  /**
+   * [IN-03 / RF013]: Salva contagem física de um item, exigindo motivo e justificativa quando divergente.
+   * @param cicloId - UUID do ciclo EM_ANDAMENTO.
+   * @param itemId - UUID do item de inventário.
+   * @param input - Quantidade física e justificativa sanitária opcional.
+   * @param contexto - Identificador do usuário e UBSs autorizadas.
+   * @returns Item atualizado com divergência e situação calculadas.
+   * @throws {JustificativaObrigatoriaException | TamanhoMinimoJustificativaException} Se a justificativa for inválida.
+   */
   async execute(
     cicloId: string,
     itemId: string,

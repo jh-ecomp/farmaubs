@@ -100,12 +100,21 @@ const mapItem = (r: ItemRow): InventarioItemContagemDto => ({
     : null,
 });
 
+/**
+ * [IN-03 / RF013]: Repositório PostgreSQL para contagens físicas e mapa de divergências com RLS.
+ */
 @Injectable()
 export class InventarioItensPgRepository
   implements RepositorioInventarioItensPort
 {
   constructor(private readonly transactionContext: TransactionContext) {}
 
+  /**
+   * [IN-03]: Consulta o status atual do ciclo dentro do escopo das UBSs informadas.
+   * @param cicloId - UUID do ciclo de inventário.
+   * @param unidadeIds - Lista de UBSs autorizadas.
+   * @returns Status do ciclo ou `null` se não encontrado.
+   */
   async buscarCicloStatus(
     cicloId: string,
     unidadeIds: string[],
@@ -182,6 +191,53 @@ export class InventarioItensPgRepository
       [params.itemId],
     );
     return mapItem(rows[0]);
+  }
+
+  /**
+   * [IN-03 / NF005]: Atualiza múltiplas contagens físicas em uma única operação SQL em lote.
+   * @param itens - Lista de contagens e justificativas validadas para o ciclo.
+   * @returns Lista de itens atualizados com divergência e situação recalculadas.
+   */
+  async atualizarContagensEmLote(
+    itens: AtualizarContagemItemParams[],
+  ): Promise<InventarioItemContagemDto[]> {
+    if (itens.length === 0) return [];
+    const manager = this.transactionContext.getManager();
+    const cicloId = itens[0].cicloId;
+    const conferidoPorId = itens[0].conferidoPorId;
+
+    const itemIds = itens.map((i) => i.itemId);
+    const quantidades = itens.map((i) => i.quantidadeFisica);
+    const motivos = itens.map((i) => i.motivoDivergencia);
+    const justificativas = itens.map((i) => i.justificativaDivergencia);
+
+    await manager.query(
+      `UPDATE public.inventario_itens AS i
+          SET quantidade_fisica = v.quantidade_fisica,
+              motivo_divergencia = v.motivo_divergencia::public.motivo_divergencia_inventario,
+              justificativa_divergencia = v.justificativa_divergencia,
+              conferido_por_id = $6::uuid,
+              conferido_em = now(),
+              updated_at = now()
+         FROM unnest(
+                $2::uuid[],
+                $3::int[],
+                $4::text[],
+                $5::text[]
+              ) AS v(id, quantidade_fisica, motivo_divergencia, justificativa_divergencia)
+        WHERE i.id = v.id
+          AND i.ciclo_id = $1::uuid`,
+      [cicloId, itemIds, quantidades, motivos, justificativas, conferidoPorId],
+    );
+
+    const rows: ItemRow[] = await manager.query(
+      `${SELECT_ITEM_DETALHADO}
+        WHERE i.ciclo_id = $1::uuid
+          AND i.id = ANY($2::uuid[])
+        ORDER BY COALESCE(p.nome_comercial, p.principio_ativo) ASC, l.numero_lote ASC`,
+      [cicloId, itemIds],
+    );
+    return rows.map(mapItem);
   }
 
   async listarMapaDivergencias(

@@ -14,9 +14,20 @@ import {
 import type { RepositorioInventarioItensPort } from "../../domain/ports/inventario-itens.repository.port";
 import type { ContextoContagemUsuario } from "./salvar-contagem-item.use-case";
 
+/**
+ * [IN-03 / NF005]: Caso de uso puro para sincronização incremental em lote (autosave) de contagens físicas.
+ */
 export class SalvarContagensLoteUseCase {
   constructor(private readonly repo: RepositorioInventarioItensPort) {}
 
+  /**
+   * [IN-03 / NF005]: Valida e persiste em lote as contagens físicas enviadas pelo autosave.
+   * @param cicloId - UUID do ciclo EM_ANDAMENTO.
+   * @param itens - Lista de itens com quantidade física e justificativa opcional.
+   * @param contexto - Identificador do usuário e UBSs autorizadas.
+   * @returns Quantidade sincronizada e lista de itens atualizados.
+   * @throws {CicloNaoEditavelException | TamanhoMinimoJustificativaException} Se o ciclo estiver fechado ou OUTROS < 15 chars.
+   */
   async execute(
     cicloId: string,
     itens: ItemContagemLoteInputDto[],
@@ -74,10 +85,31 @@ export class SalvarContagensLoteUseCase {
       };
     });
 
-    const atualizados: InventarioItemContagemDto[] = [];
+    const payloadsPorItem = new Map<
+      string,
+      {
+        cicloId: string;
+        itemId: string;
+        quantidadeFisica: number;
+        motivoDivergencia: ReturnType<
+          typeof validarJustificativaDivergencia
+        > extends infer R
+          ? R extends { ok: true; motivoDivergencia: infer M }
+            ? M
+            : never
+          : never;
+        justificativaDivergencia: string | null;
+        conferidoPorId: string;
+      }
+    >();
+
     for (const payload of payloads) {
-      atualizados.push(await this.repo.atualizarContagem(payload));
+      payloadsPorItem.set(payload.itemId, payload);
     }
+
+    const atualizados = await this.repo.atualizarContagensEmLote([
+      ...payloadsPorItem.values(),
+    ]);
 
     return { sincronizados: atualizados.length, items: atualizados };
   }

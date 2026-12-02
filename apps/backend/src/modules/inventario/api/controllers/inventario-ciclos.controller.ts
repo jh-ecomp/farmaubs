@@ -59,6 +59,9 @@ interface SessaoUsuario {
   unidadeIds?: string[];
 }
 
+/**
+ * [IN-02 / RF013 / RF014]: Controller REST para abertura, consulta e cancelamento de ciclos de inventário.
+ */
 @ApiTags("Inventário")
 @ApiBearerAuth("access-token")
 @Controller("inventario/ciclos")

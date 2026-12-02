@@ -218,6 +218,7 @@ describe("IN-04 — API de Homologação, Ata Oficial e Exportação .xlsx (E2E 
     expect(bloqueioPendentes.body.message).toContain(
       "3 itens pendentes de contagem física",
     );
+    expect(bloqueioPendentes.body.itensPendentesIds).toHaveLength(3);
 
     const mapa = await request(server())
       .get(`/api/v1/inventario/ciclos/${cicloId}/divergencias`)
@@ -254,6 +255,7 @@ describe("IN-04 — API de Homologação, Ata Oficial e Exportação .xlsx (E2E 
       .post(`/api/v1/inventario/ciclos/${cicloId}/homologar`)
       .set("Authorization", tokenFarmaA);
     expect(bloqueioJust.status).toBe(422);
+    expect(bloqueioJust.body.itensSemJustificativaIds).toEqual([itemFalta.id]);
 
     // 3. Justifica a falta com OUTROS >= 15 chars
     await request(server())

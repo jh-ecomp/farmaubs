@@ -50,6 +50,9 @@ interface SessaoUsuario {
   unidadeIds?: string[];
 }
 
+/**
+ * [IN-03 / RF013 / NF005]: Controller REST para lançamento de contagens físicas e mapa de divergências.
+ */
 @ApiTags("Inventário")
 @ApiBearerAuth("access-token")
 @Controller("inventario/ciclos")

@@ -13,6 +13,10 @@ import { ListarHistoricoCiclosUseCase } from "./application/use-cases/listar-his
 import { SalvarContagemItemUseCase } from "./application/use-cases/salvar-contagem-item.use-case";
 import { SalvarContagensLoteUseCase } from "./application/use-cases/salvar-contagens-lote.use-case";
 import {
+  GERADOR_PLANILHA_INVENTARIO_PORT,
+  type GeradorPlanilhaInventarioPort,
+} from "./domain/ports/gerador-planilha-inventario.port";
+import {
   REPOSITORIO_INVENTARIO_CICLOS_PORT,
   type RepositorioInventarioCiclosPort,
 } from "./domain/ports/inventario-ciclos.repository.port";
@@ -91,6 +95,10 @@ import { ExcelJsGeradorPlanilhaInventarioService } from "./infrastructure/servic
     InventarioHomologacaoPgRepository,
     ExcelJsGeradorPlanilhaInventarioService,
     {
+      provide: GERADOR_PLANILHA_INVENTARIO_PORT,
+      useExisting: ExcelJsGeradorPlanilhaInventarioService,
+    },
+    {
       provide: REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT,
       useExisting: InventarioHomologacaoPgRepository,
     },
@@ -110,11 +118,11 @@ import { ExcelJsGeradorPlanilhaInventarioService } from "./infrastructure/servic
       provide: ExportarInventarioXlsxUseCase,
       useFactory: (
         repo: RepositorioInventarioHomologacaoPort,
-        gerador: ExcelJsGeradorPlanilhaInventarioService,
+        gerador: GeradorPlanilhaInventarioPort,
       ) => new ExportarInventarioXlsxUseCase(repo, gerador),
       inject: [
         REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT,
-        ExcelJsGeradorPlanilhaInventarioService,
+        GERADOR_PLANILHA_INVENTARIO_PORT,
       ],
     },
   ],

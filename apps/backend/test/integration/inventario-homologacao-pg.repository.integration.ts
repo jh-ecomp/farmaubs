@@ -160,4 +160,47 @@ describe("IN-04 — Atomicidade e Rollback Transacional da Homologação (Camada
     );
     expect(atas).toHaveLength(0);
   });
+
+  it("calcula tipo e quantidade da movimentacao pelo delta real quando saldo_atual mudou apos o snapshot", async () => {
+    const txCtx = new TransactionContext(appDs);
+    const repo = new InventarioHomologacaoPgRepository(txCtx);
+
+    // Simula movimentacao concorrente entre snapshot (teorico=50) e homologacao (saldo_atual=60, fisico=55)
+    // Divergencia de inventario é +5 (55 - 50), mas delta real no saldo do lote é -5 (55 - 60) -> AJUSTE_SAIDA_INVENTARIO
+    await admin.query(`UPDATE lotes SET saldo_atual = 60 WHERE id = $1::uuid`, [
+      lote1Id,
+    ]);
+    await admin.query(
+      `UPDATE inventario_itens SET quantidade_fisica = 40, motivo_divergencia = null, justificativa_divergencia = null
+        WHERE ciclo_id = $1::uuid AND lote_id = $2::uuid`,
+      [cicloId, lote2Id],
+    );
+
+    const resultado = await appDs.transaction(async (manager) => {
+      await manager.query(`SELECT set_config('app.municipio_id', $1, true)`, [
+        MUN,
+      ]);
+      return txCtx.run(manager.queryRunner!, () =>
+        repo.homologarCicloAtomico({
+          cicloId,
+          usuarioId: USER,
+          unidadeIds: [UBS],
+        }),
+      );
+    });
+
+    expect(resultado.status).toBe("HOMOLOGADO");
+    const [mov] = await admin.query(
+      `SELECT tipo_movimentacao, quantidade, saldo_anterior, saldo_posterior
+         FROM movimentacoes_estoque
+        WHERE documento_referencia_id = $1::uuid AND lote_id = $2::uuid`,
+      [cicloId, lote1Id],
+    );
+    expect(mov).toEqual({
+      tipo_movimentacao: "AJUSTE_SAIDA_INVENTARIO",
+      quantidade: 5,
+      saldo_anterior: 60,
+      saldo_posterior: 55,
+    });
+  });
 });

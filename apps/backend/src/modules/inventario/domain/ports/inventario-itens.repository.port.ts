@@ -46,6 +46,9 @@ export interface RepositorioInventarioItensPort {
   atualizarContagem(
     params: AtualizarContagemItemParams,
   ): Promise<InventarioItemContagemDto>;
+  atualizarContagensEmLote(
+    itens: AtualizarContagemItemParams[],
+  ): Promise<InventarioItemContagemDto[]>;
   listarMapaDivergencias(
     params: ListarMapaDivergenciasParams,
   ): Promise<MapaDivergenciasResponseDto>;

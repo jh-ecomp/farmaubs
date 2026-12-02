@@ -18,6 +18,7 @@ describe("IN-03 — Casos de Uso de Contagem e Divergências (Camada A)", () => 
     buscarCicloStatus: jest.fn(),
     buscarItensParaContagem: jest.fn(),
     atualizarContagem: jest.fn(),
+    atualizarContagensEmLote: jest.fn(),
     listarMapaDivergencias: jest.fn(),
   });
 
@@ -135,7 +136,7 @@ describe("IN-03 — Casos de Uso de Contagem e Divergências (Camada A)", () => 
         quantidadeTeorica: 50,
       },
     ]);
-    repo.atualizarContagem.mockResolvedValue({} as never);
+    repo.atualizarContagensEmLote.mockResolvedValue([{} as never]);
 
     const uc = new SalvarContagensLoteUseCase(repo);
 
@@ -145,12 +146,12 @@ describe("IN-03 — Casos de Uso de Contagem e Divergências (Camada A)", () => 
       { usuarioId: "u1", unidadeIds: ["ubs-1"] },
     );
     expect(ok.sincronizados).toBe(1);
-    expect(repo.atualizarContagem).toHaveBeenCalledWith(
+    expect(repo.atualizarContagensEmLote).toHaveBeenCalledWith([
       expect.objectContaining({
         motivoDivergencia: null,
         justificativaDivergencia: null,
       }),
-    );
+    ]);
 
     await expect(
       uc.execute(

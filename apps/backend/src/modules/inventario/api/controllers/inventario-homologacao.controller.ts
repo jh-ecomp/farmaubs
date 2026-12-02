@@ -53,6 +53,9 @@ interface SessaoUsuario {
   unidadeIds?: string[];
 }
 
+/**
+ * [IN-04 / RF013 / RF021 / RF028]: Controller REST para homologação atômica, Ata Oficial e exportação .xlsx.
+ */
 @ApiTags("Inventário")
 @ApiBearerAuth("access-token")
 @Controller("inventario/ciclos")
@@ -161,11 +164,19 @@ export class InventarioHomologacaoController {
   }
 
   private mapearErro(err: unknown): unknown {
-    if (
-      err instanceof CicloComItensPendentesException ||
-      err instanceof DivergenciaSemJustificativaException
-    ) {
-      return new UnprocessableEntityException(err.message);
+    if (err instanceof CicloComItensPendentesException) {
+      return new UnprocessableEntityException({
+        statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: err.message,
+        itensPendentesIds: err.itensPendentesIds,
+      });
+    }
+    if (err instanceof DivergenciaSemJustificativaException) {
+      return new UnprocessableEntityException({
+        statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: err.message,
+        itensSemJustificativaIds: err.itensSemJustificativaIds,
+      });
     }
     if (
       err instanceof CicloJaHomologadoException ||

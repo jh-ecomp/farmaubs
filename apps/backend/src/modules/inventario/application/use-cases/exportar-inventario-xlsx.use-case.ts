@@ -1,15 +1,22 @@
+import type { GeradorPlanilhaInventarioPort } from "../../domain/ports/gerador-planilha-inventario.port";
 import type { RepositorioInventarioHomologacaoPort } from "../../domain/ports/inventario-homologacao.repository.port";
-import type { ExcelJsGeradorPlanilhaInventarioService } from "../../infrastructure/services/exceljs-gerador-planilha-inventario.service";
 
+/**
+ * [IN-04 / RF021]: Caso de uso puro para exportação do relatório de inventário mensal em planilha .xlsx.
+ */
 export class ExportarInventarioXlsxUseCase {
   constructor(
     private readonly repo: RepositorioInventarioHomologacaoPort,
-    private readonly gerador: Pick<
-      ExcelJsGeradorPlanilhaInventarioService,
-      "gerarBuffer"
-    >,
+    private readonly gerador: GeradorPlanilhaInventarioPort,
   ) {}
 
+  /**
+   * [IN-04 / RF021 / NF008]: Busca os dados do ciclo na UBS e gera o buffer .xlsx com nome padronizado.
+   * @param cicloId - Identificador UUID do ciclo de inventário.
+   * @param unidadeIds - Lista de UBSs autorizadas para o usuário autenticado.
+   * @returns Nome do arquivo sugerido e buffer binário `.xlsx`.
+   * @throws {CicloNaoEncontradoException} Se o ciclo não existir no escopo das UBSs informadas.
+   */
   async execute(
     cicloId: string,
     unidadeIds: string[],

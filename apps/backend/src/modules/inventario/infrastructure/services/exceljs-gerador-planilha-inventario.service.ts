@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import * as ExcelJS from "exceljs";
+import type { GeradorPlanilhaInventarioPort } from "../../domain/ports/gerador-planilha-inventario.port";
 import type { DadosExportacaoXlsx } from "../../domain/ports/inventario-homologacao.repository.port";
 
+/** Formata uma string ISO para data pt-BR (UTC) ou "-" quando ausente. */
 const formatarDataPtBr = (iso: string | null): string => {
   if (!iso) return "-";
   const d = new Date(iso);
@@ -9,8 +11,18 @@ const formatarDataPtBr = (iso: string | null): string => {
   return d.toLocaleDateString("pt-BR", { timeZone: "UTC" });
 };
 
+/**
+ * [IN-04 / RF021]: Adaptador ExcelJS para geração do relatório oficial de inventário mensal em .xlsx.
+ */
 @Injectable()
-export class ExcelJsGeradorPlanilhaInventarioService {
+export class ExcelJsGeradorPlanilhaInventarioService
+  implements GeradorPlanilhaInventarioPort
+{
+  /**
+   * [IN-04 / RF021 / NF008]: Constrói o workbook Excel com cabeçalho da UBS e tabela de itens conferidos.
+   * @param dados - Dados consolidados do ciclo de inventário e seus itens.
+   * @returns Buffer binário do arquivo `.xlsx` pronto para download.
+   */
   async gerarBuffer(dados: DadosExportacaoXlsx): Promise<Buffer> {
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "FarmaUBS";

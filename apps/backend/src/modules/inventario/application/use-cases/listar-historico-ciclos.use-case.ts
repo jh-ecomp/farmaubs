@@ -2,9 +2,18 @@ import type { HistoricoCiclosResponseDto } from "@farmaubs/shared";
 import type { RepositorioInventarioCiclosPort } from "../../domain/ports/inventario-ciclos.repository.port";
 import { resolverUbsEscopo } from "./iniciar-ciclo-inventario.use-case";
 
+/**
+ * [IN-02 / RF014]: Caso de uso puro para listagem paginada do histórico de ciclos de inventário da UBS.
+ */
 export class ListarHistoricoCiclosUseCase {
   constructor(private readonly repo: RepositorioInventarioCiclosPort) {}
 
+  /**
+   * [IN-02 / RF014]: Lista ciclos de inventário da UBS ordenados do mais recente ao mais antigo.
+   * @param params - Parâmetros de paginação (`page`, `limit`) e `ubsId` opcional.
+   * @param unidadeIds - Lista de UBSs autorizadas para o usuário.
+   * @returns Página de ciclos com totalizadores.
+   */
   async execute(
     params: { page?: number; limit?: number; ubsId?: string },
     unidadeIds: string[],
