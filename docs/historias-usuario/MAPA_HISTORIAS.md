@@ -99,10 +99,10 @@ Este documento serve como índice consolidado para acompanhar a especificação 
 ## Épico 5: Inventário Mensal
 | ID | Camada | Título | Redação (.md) | Implementação | Contra-parte |
 | --- | --- | --- | --- | --- | --- |
-| IN-01 | Backend | Migrações do schema de inventário (`ciclos_inventario`, `atas`, etc.) | ✅ Redigida | ⏳ Não iniciada | — |
-| IN-02 | Backend | API de Ciclos: início de ciclo, congelamento de saldo e rascunho | ✅ Redigida | ⏳ Não iniciada | — |
-| IN-03 | Backend | API de Contagem: lançamento físico por lote e cálculo de divergências | ✅ Redigida | ⏳ Não iniciada | — |
-| IN-04 | Backend | API de Homologação: acerto de saldos, Ata Oficial e XLSX | ✅ Redigida | ⏳ Não iniciada | — |
+| IN-01 | Backend | Migrações do schema de inventário (`ciclos_inventario`, `atas`, etc.) | ✅ Redigida | ✅ Concluída | — |
+| IN-02 | Backend | API de Ciclos: início de ciclo, congelamento de saldo e rascunho | ✅ Redigida | ✅ Concluída | — |
+| IN-03 | Backend | API de Contagem: lançamento físico por lote e cálculo de divergências | ✅ Redigida | ✅ Concluída | — |
+| IN-04 | Backend | API de Homologação: acerto de saldos, Ata Oficial e XLSX | ✅ Redigida | ✅ Concluída | — |
 | IN-05 | Frontend | Tela de visão geral: histórico de ciclos, indicador ativo e início | ✅ Redigida | ⏳ Não iniciada | IN-MOB-01 |
 | IN-06 | Frontend | Formulário de contagem física: digitação por lote e salvamento contínuo | ✅ Redigida | ⏳ Não iniciada | IN-MOB-02 |
 | IN-07 | Frontend | Mapa de conciliação: comparação em tempo real e seletor de motivos | ✅ Redigida | ⏳ Não iniciada | IN-MOB-03 |
