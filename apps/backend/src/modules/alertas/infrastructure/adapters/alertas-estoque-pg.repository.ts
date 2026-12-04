@@ -588,6 +588,7 @@ export class AlertasEstoquePgRepository implements RepositorioAlertasEstoquePort
 
   /**
    * [AL-03]: Marca um alerta aberto da UBS como LIDO (idempotente se já LIDO).
+   * Usa CTE porque `UPDATE ... RETURNING` no `manager.query` do TypeORM retorna `[linhas, total]`.
    * @param alertaId - UUID do alerta.
    * @param ubsId - UUID da UBS autorizada.
    * @param usuarioId - Usuário que confirmou a leitura.
@@ -607,15 +608,18 @@ export class AlertasEstoquePgRepository implements RepositorioAlertasEstoquePort
       lido_em: Date | string;
       lido_por_id: string;
     }> = await manager.query(
-      `UPDATE public.alertas_estoque
-          SET status = 'LIDO',
-              lido_por_id = COALESCE(lido_por_id, $3::uuid),
-              lido_em = COALESCE(lido_em, $4),
-              updated_at = now()
-        WHERE id = $1::uuid
-          AND ubs_id = $2::uuid
-          AND status IN ('ATIVO', 'LIDO')
-       RETURNING id, status, lido_em, lido_por_id`,
+      `WITH atualizado AS (
+         UPDATE public.alertas_estoque
+            SET status = 'LIDO',
+                lido_por_id = COALESCE(lido_por_id, $3::uuid),
+                lido_em = COALESCE(lido_em, $4),
+                updated_at = now()
+          WHERE id = $1::uuid
+            AND ubs_id = $2::uuid
+            AND status IN ('ATIVO', 'LIDO')
+         RETURNING id, status, lido_em, lido_por_id
+       )
+       SELECT id, status, lido_em, lido_por_id FROM atualizado`,
       [alertaId, ubsId, usuarioId, lidoEm],
     );
     const r = rows[0];
