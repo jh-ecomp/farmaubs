@@ -129,7 +129,7 @@ Funcionalidade: Configuração de Parâmetros Operacionais por UBS (RF027)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Contratos e função validadora pura exportados em `@farmaubs/shared`.
-- [ ] Testes unitários de domínio (Camada A) cobrindo limites de borda dos parâmetros.
-- [ ] Endpoints documentados no Swagger com `@ApiTags('Alertas e Parâmetros')`.
-- [ ] Testes E2E/Contrato (Camada C) validando RBAC (`403` para Residente/Gerente, `200` para Farmacêutico Responsável/Admin), recálculo de alertas e gravação no log de auditoria.
+- [x] Contratos e função validadora pura exportados em `@farmaubs/shared`.
+- [x] Testes unitários de domínio (Camada A) cobrindo limites de borda dos parâmetros.
+- [x] Endpoints documentados no Swagger com `@ApiTags('Alertas e Parâmetros')`.
+- [x] Testes E2E/Contrato (Camada C) validando RBAC (`403` para Residente/Gerente, `200` para Farmacêutico Responsável/Admin), recálculo de alertas e gravação no log de auditoria.

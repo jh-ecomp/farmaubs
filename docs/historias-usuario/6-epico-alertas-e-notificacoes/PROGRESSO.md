@@ -7,12 +7,12 @@
 | Métrica | Valor |
 | --- | --- |
 | **Total de Histórias Mapeadas** | 13 |
-| **Entregues** | 1 (8%) |
+| **Entregues** | 2 (15%) |
 | **Em Andamento** | 0 (0%) |
-| **Pendentes** | 12 (92%) |
+| **Pendentes** | 11 (85%) |
 
 ```
-Progresso: [██░░░░░░░░░░░░░░░░░░] 8% (1/13 concluídas)
+Progresso: [███░░░░░░░░░░░░░░░░░] 15% (2/13 concluídas)
 ```
 
 ---
@@ -22,7 +22,7 @@ Progresso: [██░░░░░░░░░░░░░░░░░░] 8% (1/
 | Código | Camada | Título | Especificação | Status Redação | Status Implementação |
 | --- | --- | --- | --- | --- | --- |
 | **AL-01** | Backend | Migrações do schema de alertas, parâmetros operacionais por UBS e fila `outbox_events` (RF022, RF023, RF027, ADR-004, ADR-016) | [al-01-backend-migrations-schema-alertas-parametros-outbox.md](./al-01-backend-migrations-schema-alertas-parametros-outbox.md) | ✅ Redigida | ✅ Concluída |
-| **AL-02** | Backend | API de Parâmetros Operacionais da UBS: consulta, atualização de limiares, auditoria e recálculo imediato (RF026, RF027, RF028) | [al-02-backend-api-parametros-operacionais-ubs.md](./al-02-backend-api-parametros-operacionais-ubs.md) | ✅ Redigida | ⏳ Não iniciada |
+| **AL-02** | Backend | API de Parâmetros Operacionais da UBS: consulta, atualização de limiares, auditoria e recálculo imediato (RF026, RF027, RF028) | [al-02-backend-api-parametros-operacionais-ubs.md](./al-02-backend-api-parametros-operacionais-ubs.md) | ✅ Redigida | ✅ Concluída |
 | **AL-03** | Backend | Motor de Avaliação e API de Alertas: detecção de vencimento próximo e risco de ruptura por cobertura em dias (RF022, RF023) | [al-03-backend-motor-avaliacao-alertas-vencimento-ruptura-api.md](./al-03-backend-motor-avaliacao-alertas-vencimento-ruptura-api.md) | ✅ Redigida | ⏳ Não iniciada |
 | **AL-04** | Backend | Worker Outbox e Notificações por E-mail: processamento assíncrono idempotente de alertas críticos (RF022, RF023, ADR-004) | [al-04-backend-worker-outbox-notificacoes-email.md](./al-04-backend-worker-outbox-notificacoes-email.md) | ✅ Redigida | ⏳ Não iniciada |
 | **AL-05** | Frontend | Sino de Notificações no Cabeçalho e Drawer Rápido: contador de não lidos, pré-visualização e leitura (RF022, RF023, NF001) | [al-05-frontend-sino-notificacoes-header-drawer-resumo.md](./al-05-frontend-sino-notificacoes-header-drawer-resumo.md) | ✅ Redigida | ⏳ Não iniciada |
