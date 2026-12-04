@@ -6,3 +6,4 @@ export * from "./dispensacao";
 export * from "./utils";
 export * from "./estoque";
 export * from "./inventario";
+export * from "./alertas";
