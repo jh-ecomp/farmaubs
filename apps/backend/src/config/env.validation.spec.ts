@@ -1,4 +1,8 @@
-import { isThrottlerEnabled, validateEnv } from "./env.validation";
+import {
+  isAlertasDailyJobEnabled,
+  isThrottlerEnabled,
+  validateEnv,
+} from "./env.validation";
 
 describe("validateEnv (Camada A — RL-01)", () => {
   const validProdEnv = {
@@ -74,5 +78,55 @@ describe("validateEnv (Camada A — RL-01)", () => {
         THROTTLER_ENABLED: "false",
       }),
     ).toBe(false);
+  });
+
+  it("valida ALERTAS_DAILY_JOB_ENABLED e aplica default false em test e true em development/production", () => {
+    expect(isAlertasDailyJobEnabled({ NODE_ENV: "test" })).toBe(false);
+    expect(
+      isAlertasDailyJobEnabled({
+        NODE_ENV: "test",
+        ALERTAS_DAILY_JOB_ENABLED: "true",
+      }),
+    ).toBe(true);
+    expect(isAlertasDailyJobEnabled({ NODE_ENV: "development" })).toBe(true);
+    expect(isAlertasDailyJobEnabled({ NODE_ENV: "production" })).toBe(true);
+    expect(
+      isAlertasDailyJobEnabled({
+        NODE_ENV: "production",
+        ALERTAS_DAILY_JOB_ENABLED: "false",
+      }),
+    ).toBe(false);
+
+    const parsed = validateEnv({
+      NODE_ENV: "development",
+      ALERTAS_DAILY_JOB_ENABLED: "false",
+    });
+    expect(parsed.ALERTAS_DAILY_JOB_ENABLED).toBe("false");
+
+    expect(() =>
+      validateEnv({
+        NODE_ENV: "test",
+        ALERTAS_DAILY_JOB_ENABLED: "",
+      }),
+    ).not.toThrow();
+    expect(
+      isAlertasDailyJobEnabled({
+        NODE_ENV: "test",
+        ALERTAS_DAILY_JOB_ENABLED: "",
+      }),
+    ).toBe(false);
+    expect(
+      isAlertasDailyJobEnabled({
+        NODE_ENV: "production",
+        ALERTAS_DAILY_JOB_ENABLED: "",
+      }),
+    ).toBe(true);
+
+    expect(() =>
+      validateEnv({
+        NODE_ENV: "development",
+        ALERTAS_DAILY_JOB_ENABLED: "sim",
+      }),
+    ).toThrow("ALERTAS_DAILY_JOB_ENABLED");
   });
 });

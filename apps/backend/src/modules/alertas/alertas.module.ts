@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Logger, Module } from "@nestjs/common";
 import { AcessoModule } from "../acesso/acesso.module";
 import {
   AUDIT_REPOSITORY_PORT,
@@ -15,6 +15,10 @@ import { ObterParametrosOperacionaisUseCase } from "./application/use-cases/obte
 import { ObterResumoAlertasUseCase } from "./application/use-cases/obter-resumo-alertas.use-case";
 import { ReavaliarAlertasUbsUseCase } from "./application/use-cases/reavaliar-alertas-ubs.use-case";
 import {
+  ALERTAS_DIARIO_LOGGER_PORT,
+  type AlertasDiarioLoggerPort,
+} from "./domain/ports/alertas-diario-logger.port";
+import {
   REPOSITORIO_ALERTAS_ESTOQUE_PORT,
   type RepositorioAlertasEstoquePort,
 } from "./domain/ports/alertas-estoque.repository.port";
@@ -29,6 +33,7 @@ import {
 import { AlertasEstoquePgRepository } from "./infrastructure/adapters/alertas-estoque-pg.repository";
 import { ParametrosOperacionaisPgRepository } from "./infrastructure/adapters/parametros-operacionais-pg.repository";
 import { RecalculoAlertasRealAdapter } from "./infrastructure/adapters/recalculo-alertas-real.adapter";
+import { AlertasDiarioJob } from "./infrastructure/jobs/alertas-diario.job";
 
 /**
  * [RF022 / RF023 / RF026 / RF027 / RF028]: Módulo de alertas e parâmetros operacionais da UBS.
@@ -146,6 +151,18 @@ import { RecalculoAlertasRealAdapter } from "./infrastructure/adapters/recalculo
         REPOSITORIO_ALERTAS_ESTOQUE_PORT,
       ],
     },
+    {
+      provide: ALERTAS_DIARIO_LOGGER_PORT,
+      useFactory: (): AlertasDiarioLoggerPort => {
+        const logger = new Logger(AlertasDiarioJob.name);
+        return {
+          log: (message: string) => logger.log(message),
+          error: (message: string, trace?: string) =>
+            logger.error(message, trace),
+        };
+      },
+    },
+    AlertasDiarioJob,
   ],
   exports: [RECALCULO_ALERTAS_PORT, AvaliarAlertasUbsUseCase],
 })

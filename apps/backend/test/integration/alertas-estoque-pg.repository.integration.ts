@@ -708,5 +708,10 @@ describe("AlertasEstoquePgRepository - integração (farmaubs_app, RLS)", () => 
       repositorio.obterResumo(UBS_A1),
     );
     expect(resumoFailClosed.totalAtivos).toBe(0);
+
+    const resumoComoMunA = await executarNoTenant(MUN_A, () =>
+      repositorio.obterResumo(UBS_A1),
+    );
+    expect(resumoComoMunA.totalAtivos).toBe(1);
   });
 });
