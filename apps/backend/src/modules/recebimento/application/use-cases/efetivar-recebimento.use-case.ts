@@ -11,6 +11,11 @@ import type {
 } from "../../domain/ports/recebimento.repository.port";
 import type { CatalogoRepositoryPort } from "../../domain/ports/catalogo.repository.port";
 import {
+  recalcularAlertasSemInterromper,
+  type RecalculoAlertasLoggerPort,
+  type RecalculoAlertasPort,
+} from "../../../alertas/domain/ports/recalculo-alertas.port";
+import {
   DocumentoEntradaDuplicadoException,
   DocumentoEntradaInvalidoException,
   FabricanteNaoEncontradoException,
@@ -26,6 +31,8 @@ export class EfetivarRecebimentoUseCase {
   constructor(
     private readonly recebimentoRepo: RecebimentoRepositoryPort,
     private readonly catalogoRepo: CatalogoRepositoryPort,
+    private readonly logger?: RecalculoAlertasLoggerPort,
+    private readonly recalculoAlertas?: RecalculoAlertasPort,
   ) {}
 
   /**
@@ -134,7 +141,7 @@ export class EfetivarRecebimentoUseCase {
       });
     }
 
-    return this.recebimentoRepo.registrarEntradaAtomica({
+    const resultado = await this.recebimentoRepo.registrarEntradaAtomica({
       contexto,
       documento: {
         numeroDocumento,
@@ -148,5 +155,14 @@ export class EfetivarRecebimentoUseCase {
       itens: itensResolvidos,
       avisos,
     });
+
+    await recalcularAlertasSemInterromper(
+      this.recalculoAlertas,
+      this.logger,
+      { municipioId: contexto.municipioId, ubsId: contexto.ubsId },
+      "recebimento",
+    );
+
+    return resultado;
   }
 }
