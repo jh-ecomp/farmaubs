@@ -3,6 +3,7 @@
 ---
 
 - **Épico**: Inventário Mensal (RF009, RF011, RF013, RF014, RF021, RF028, NF005, NF008)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#314`
 - **Camada**: Frontend Web (`apps/frontend`) — Camada D e E2E Full-Stack (Camadas C + D)
 - **Requisitos Funcionais**: RF013 (Contagem Física e Conciliação de Divergências), RF014 (Histórico de Ciclos), RF021 (Ata Oficial e Relatório Mensal XLSX), RF028 (Auditoria de Homologação)
 - **Requisitos Não-Funcionais**: NF005 (Autosave Contínuo e Resiliência a Falhas de Rede), NF008 (Emissão Rápida de Ata e Planilha)

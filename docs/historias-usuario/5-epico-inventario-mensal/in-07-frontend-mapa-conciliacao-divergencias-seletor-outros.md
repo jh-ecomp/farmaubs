@@ -3,6 +3,7 @@
 ---
 
 - **Épico**: Inventário Mensal (RF009, RF011, RF013, RF014, RF021, RF028, NF001, NF002, NF003, NF005, NF007, NF008, NF009, NF015)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#280`
 - **Requisitos Funcionais**: RF013 (Realizar Inventário Mensal - Mapa de Divergências)
 - **Requisitos Não-Funcionais**: NF001 (Interface Intuitiva com Semântica de Cores), NF002 (Design Responsivo), NF007 (Feedback Instantâneo)
 - **ADRs Vinculadas**: ADR-011 (React 19 + Tailwind CSS), ADR-013 (TanStack Query), ADR-022 (`@farmaubs/shared`), ADR-030 (Pirâmide de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA), ADR-034 (Clean Architecture Fullstack), ADR-035 (Monorepo Moonrepo)
