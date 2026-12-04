@@ -220,8 +220,8 @@ Funcionalidade: Integridade e Isolamento RLS do Schema de Alertas e Outbox (Cama
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Migration implementada com métodos `up` e `down` reversíveis sem resíduos.
-- [ ] *Backfill* automático criando parâmetros padrão para todas as UBSs já presentes no banco.
-- [ ] Restrições `CHECK` validando limites mínimos e máximos dos parâmetros operacionais.
-- [ ] Índice único parcial `idx_alerta_unico_nao_resolvido` e chave `idempotency_key` no Outbox testados.
-- [ ] Testes de integração na Camada B validando o isolamento RLS entre UBSs e municípios distintos.
+- [x] Migration implementada com métodos `up` e `down` reversíveis sem resíduos.
+- [x] *Backfill* automático criando parâmetros padrão para todas as UBSs já presentes no banco.
+- [x] Restrições `CHECK` validando limites mínimos e máximos dos parâmetros operacionais.
+- [x] Índice único parcial `idx_alerta_unico_nao_resolvido` e chave `idempotency_key` no Outbox testados.
+- [x] Testes de integração na Camada B validando o isolamento RLS entre UBSs e municípios distintos.
