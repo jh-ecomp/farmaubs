@@ -115,6 +115,6 @@ Funcionalidade: Visão Geral e Histórico de Inventários (Camada D)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Página implementada com Tailwind CSS, skeletons de carregamento e estado vazio amigável.
-- [ ] Indicador de progresso com acessibilidade semântica (`role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`).
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando alternância de estados (com ciclo ativo vs. sem ciclo ativo), acionamento de modais e conformidade `@axe-core/playwright`.
+- [x] Página implementada com Tailwind CSS, skeletons de carregamento e estado vazio amigável.
+- [x] Indicador de progresso com acessibilidade semântica (`role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`).
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando alternância de estados (com ciclo ativo vs. sem ciclo ativo), acionamento de modais e conformidade `@axe-core/playwright`.

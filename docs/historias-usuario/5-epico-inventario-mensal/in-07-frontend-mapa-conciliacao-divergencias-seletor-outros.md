@@ -122,7 +122,7 @@ Funcionalidade: Mapa de Conciliação e Justificativa de Divergências (Camada D
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Tabela de conciliação implementada com semântica de cores de alto contraste (WCAG 2.1 AA).
-- [ ] Validação estrita do motivo "Outros" com contagem dinâmica de caracteres e mensagens acessíveis via `aria-live`.
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando cálculo visual de divergência, comportamento do seletor "Outros", filtros rápidos e acessibilidade WCAG 2.1 AA (`@axe-core/playwright`).
-- [ ] Schema Zod compartilhado consumido de `@farmaubs/shared`.
+- [x] Tabela de conciliação implementada com semântica de cores de alto contraste (WCAG 2.1 AA).
+- [x] Validação estrita do motivo "Outros" com contagem dinâmica de caracteres e mensagens acessíveis via `aria-live`.
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando cálculo visual de divergência, comportamento do seletor "Outros", filtros rápidos e acessibilidade WCAG 2.1 AA (`@axe-core/playwright`).
+- [x] Schema Zod compartilhado consumido de `@farmaubs/shared`.

@@ -138,7 +138,7 @@ Funcionalidade: Homologação, Impressão da Ata e Exportação XLSX (Camada D)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Modais desenvolvidos com foco aprisionado, tecla `Escape` e total acessibilidade WCAG 2.1 AA.
-- [ ] Folha de estilo de impressão testada com formatação oficial e campos de assinatura do SUS via `page.emulateMedia({ media: 'print' })` no Playwright.
-- [ ] Botão de exportação `.xlsx` integrado ao backend para download de arquivo binário sem redirecionamento.
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando bloqueios pré-homologação, emulação de `@media print` e download nativo da planilha (`page.waitForEvent('download')`).
+- [x] Modais desenvolvidos com foco aprisionado, tecla `Escape` e total acessibilidade WCAG 2.1 AA.
+- [x] Folha de estilo de impressão testada com formatação oficial e campos de assinatura do SUS via `page.emulateMedia({ media: 'print' })` no Playwright.
+- [x] Botão de exportação `.xlsx` integrado ao backend para download de arquivo binário sem redirecionamento.
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando bloqueios pré-homologação, emulação de `@media print` e download nativo da planilha (`page.waitForEvent('download')`).

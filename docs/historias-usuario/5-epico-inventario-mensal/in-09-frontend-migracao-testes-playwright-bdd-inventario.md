@@ -66,6 +66,6 @@ Funcionalidade: Ciclo Completo de Inventário Mensal, Autosave, Conciliação e 
 
 ## 5. Checklist de DoD e aceitação
 
-- [ ] Suíte `.feature` de Sistema de Frontend e E2E Full-Stack implementada para `IN-05` a `IN-08` usando Playwright + `playwright-bdd`.
-- [ ] Testes de autosave (`page.clock`), queda de conexão (`context.setOffline`), impressão A4 (`page.emulateMedia({ media: 'print' })`) e download `.xlsx` aprovados.
-- [ ] Auditoria `@axe-core/playwright` sem violações WCAG 2.1 AA em `moon run frontend:test-bdd` e `moon run frontend:test-e2e`.
+- [x] Suíte `.feature` de Sistema de Frontend e E2E Full-Stack implementada para `IN-05` a `IN-08` usando Playwright + `playwright-bdd`.
+- [x] Testes de autosave (`page.clock`), queda de conexão (`context.setOffline`), impressão A4 (`page.emulateMedia({ media: 'print' })`) e download `.xlsx` aprovados.
+- [x] Auditoria `@axe-core/playwright` sem violações WCAG 2.1 AA em `moon run frontend:test-bdd` e `moon run frontend:test-e2e`.

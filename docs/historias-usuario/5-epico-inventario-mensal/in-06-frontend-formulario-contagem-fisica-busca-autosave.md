@@ -96,7 +96,7 @@ Funcionalidade: Formulário de Contagem Física e Autosave (Camada D)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Formulário de contagem implementado com inputs numéricos acessíveis e foco ordenado por teclado.
-- [ ] Mecanismo de autosave com debounce e tratamento de erros de conexão com retenção em estado local.
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando cálculo de divergência na UI, disparo de autosave (`page.clock`) e resiliência a falhas de rede (`context.setOffline(true)`).
-- [ ] Schemas e helpers de validação consumidos de `@farmaubs/shared`.
+- [x] Formulário de contagem implementado com inputs numéricos acessíveis e foco ordenado por teclado.
+- [x] Mecanismo de autosave com debounce e tratamento de erros de conexão com retenção em estado local.
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando cálculo de divergência na UI, disparo de autosave (`page.clock`) e resiliência a falhas de rede (`context.setOffline(true)`).
+- [x] Schemas e helpers de validação consumidos de `@farmaubs/shared`.

@@ -250,19 +250,33 @@ textarea {
   margin-top: 16px;
 }
 
-/* Impressão exclusiva do Termo de Recebimento de Carga SUS (RE-08) */
+/* Impressão exclusiva do Termo de Recebimento SUS (RE-08) e da Ata Oficial de Inventário (IN-08) */
 @media print {
   body * {
     visibility: hidden;
   }
   #termoRecebimentoPrintArea,
-  #termoRecebimentoPrintArea * {
+  #termoRecebimentoPrintArea *,
+  #ataOficialPrintArea,
+  #ataOficialPrintArea * {
     visibility: visible;
   }
-  #termoRecebimentoPrintArea {
+  #termoRecebimentoPrintArea,
+  #ataOficialPrintArea {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
+  }
+  #ataOficialPrintArea {
+    margin: 0;
+    padding: 15mm;
+    background: white;
+    color: black;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .no-print {
+    display: none !important;
   }
 }

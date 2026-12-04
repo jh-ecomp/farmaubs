@@ -103,11 +103,11 @@ Este documento serve como índice consolidado para acompanhar a especificação 
 | IN-02 | Backend | API de Ciclos: início de ciclo, congelamento de saldo e rascunho | ✅ Redigida | ✅ Concluída | — |
 | IN-03 | Backend | API de Contagem: lançamento físico por lote e cálculo de divergências | ✅ Redigida | ✅ Concluída | — |
 | IN-04 | Backend | API de Homologação: acerto de saldos, Ata Oficial e XLSX | ✅ Redigida | ✅ Concluída | — |
-| IN-05 | Frontend | Tela de visão geral: histórico de ciclos, indicador ativo e início | ✅ Redigida | ⏳ Não iniciada | IN-MOB-01 |
-| IN-06 | Frontend | Formulário de contagem física: digitação por lote e salvamento contínuo | ✅ Redigida | ⏳ Não iniciada | IN-MOB-02 |
-| IN-07 | Frontend | Mapa de conciliação: comparação em tempo real e seletor de motivos | ✅ Redigida | ⏳ Não iniciada | IN-MOB-03 |
-| IN-08 | Frontend | Modal de homologação: resumo das diferenças, impressão e XLSX | ✅ Redigida | ⏳ Não iniciada | IN-MOB-04 |
-| IN-09 | Frontend | Suíte integrada Playwright BDD & E2E Full-Stack de Inventário Mensal (substituindo Vitest) | ✅ Redigida | ⏳ Não iniciada | — |
+| IN-05 | Frontend | Tela de visão geral: histórico de ciclos, indicador ativo e início | ✅ Redigida | ✅ Concluída | IN-MOB-01 |
+| IN-06 | Frontend | Formulário de contagem física: digitação por lote e salvamento contínuo | ✅ Redigida | ✅ Concluída | IN-MOB-02 |
+| IN-07 | Frontend | Mapa de conciliação: comparação em tempo real e seletor de motivos | ✅ Redigida | ✅ Concluída | IN-MOB-03 |
+| IN-08 | Frontend | Modal de homologação: resumo das diferenças, impressão e XLSX | ✅ Redigida | ✅ Concluída | IN-MOB-04 |
+| IN-09 | Frontend | Suíte integrada Playwright BDD & E2E Full-Stack de Inventário Mensal (substituindo Vitest) | ✅ Redigida | ✅ Concluída | — |
 | IN-MOB-01 | Mobile | Visão geral dos ciclos de inventário e status no celular | ✅ Redigida | ⏳ Não iniciada | IN-05 |
 | IN-MOB-02 | Mobile | Contagem física nas prateleiras com digitação ágil e salvamento local | ✅ Redigida | ⏳ Não iniciada | IN-06 |
 | IN-MOB-03 | Mobile | Conferência rápida de divergências e justificativas no aparelho | ✅ Redigida | ⏳ Não iniciada | IN-07 |
