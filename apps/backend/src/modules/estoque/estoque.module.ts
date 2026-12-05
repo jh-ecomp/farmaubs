@@ -1,4 +1,9 @@
 import { Logger, Module } from "@nestjs/common";
+import { AlertasModule } from "../alertas/alertas.module";
+import {
+  RECALCULO_ALERTAS_PORT,
+  type RecalculoAlertasPort,
+} from "../alertas/domain/ports/recalculo-alertas.port";
 import { EstoqueAjustesController } from "./api/controllers/estoque-ajustes.controller";
 import { EstoqueAnaliticaController } from "./api/controllers/estoque-analitica.controller";
 import { EstoqueRastreabilidadeController } from "./api/controllers/estoque-rastreabilidade.controller";
@@ -45,6 +50,7 @@ import { ExcelJsGeradorPlanilhaEstoqueAdapter } from "./infrastructure/adapters/
  * puros via useFactory / providers, ligando-os aos adaptadores PG pelas portas de repositório e serviços de infraestrutura.
  */
 @Module({
+  imports: [AlertasModule],
   controllers: [
     EstoqueAnaliticaController,
     EstoqueSaldosController,
@@ -82,9 +88,16 @@ import { ExcelJsGeradorPlanilhaEstoqueAdapter } from "./infrastructure/adapters/
     },
     {
       provide: RegistrarAjusteEstoqueUseCase,
-      useFactory: (repo: RepositorioEstoqueAjustesPort) =>
-        new RegistrarAjusteEstoqueUseCase(repo),
-      inject: [REPOSITORIO_ESTOQUE_AJUSTES_PORT],
+      useFactory: (
+        repo: RepositorioEstoqueAjustesPort,
+        recalculoAlertas: RecalculoAlertasPort,
+      ) =>
+        new RegistrarAjusteEstoqueUseCase(
+          repo,
+          new Logger(RegistrarAjusteEstoqueUseCase.name),
+          recalculoAlertas,
+        ),
+      inject: [REPOSITORIO_ESTOQUE_AJUSTES_PORT, RECALCULO_ALERTAS_PORT],
     },
     EstoqueRastreabilidadePgRepository,
     {

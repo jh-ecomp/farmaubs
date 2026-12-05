@@ -5,6 +5,7 @@ import {
 
 export interface HomologarInventarioResponseDto {
   cicloId: string;
+  ubsId?: string;
   numeroCiclo: string;
   status: "HOMOLOGADO";
   homologadoEm: string;

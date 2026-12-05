@@ -266,6 +266,7 @@ export class InventarioHomologacaoPgRepository
 
     return {
       cicloId: ciclo.id,
+      ubsId: ciclo.ubs_id,
       numeroCiclo: ciclo.numero_ciclo,
       status: "HOMOLOGADO",
       homologadoEm: toIso(cicloAtualizado.homologado_em),

@@ -1,4 +1,9 @@
-import { Module } from "@nestjs/common";
+import { Logger, Module } from "@nestjs/common";
+import { AlertasModule } from "../alertas/alertas.module";
+import {
+  RECALCULO_ALERTAS_PORT,
+  type RecalculoAlertasPort,
+} from "../alertas/domain/ports/recalculo-alertas.port";
 import { InventarioCiclosController } from "./api/controllers/inventario-ciclos.controller";
 import { InventarioContagemController } from "./api/controllers/inventario-contagem.controller";
 import { InventarioHomologacaoController } from "./api/controllers/inventario-homologacao.controller";
@@ -34,6 +39,7 @@ import { InventarioItensPgRepository } from "./infrastructure/adapters/inventari
 import { ExcelJsGeradorPlanilhaInventarioService } from "./infrastructure/services/exceljs-gerador-planilha-inventario.service";
 
 @Module({
+  imports: [AlertasModule],
   controllers: [
     InventarioCiclosController,
     InventarioContagemController,
@@ -104,9 +110,16 @@ import { ExcelJsGeradorPlanilhaInventarioService } from "./infrastructure/servic
     },
     {
       provide: HomologarInventarioUseCase,
-      useFactory: (repo: RepositorioInventarioHomologacaoPort) =>
-        new HomologarInventarioUseCase(repo),
-      inject: [REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT],
+      useFactory: (
+        repo: RepositorioInventarioHomologacaoPort,
+        recalculoAlertas: RecalculoAlertasPort,
+      ) =>
+        new HomologarInventarioUseCase(
+          repo,
+          new Logger(HomologarInventarioUseCase.name),
+          recalculoAlertas,
+        ),
+      inject: [REPOSITORIO_INVENTARIO_HOMOLOGACAO_PORT, RECALCULO_ALERTAS_PORT],
     },
     {
       provide: ConsultarAtaOficialUseCase,

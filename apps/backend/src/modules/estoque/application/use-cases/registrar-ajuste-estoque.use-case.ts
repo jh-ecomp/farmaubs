@@ -15,6 +15,11 @@ import {
   SaldoInsuficienteException,
 } from "../../domain/errors/ajuste-estoque.errors";
 import type { RepositorioEstoqueAjustesPort } from "../../domain/ports/estoque-ajustes.repository.port";
+import {
+  recalcularAlertasSemInterromper,
+  type RecalculoAlertasLoggerPort,
+  type RecalculoAlertasPort,
+} from "../../../alertas/domain/ports/recalculo-alertas.port";
 
 export interface ContextoAjusteEstoque {
   usuarioId: string;
@@ -23,7 +28,11 @@ export interface ContextoAjusteEstoque {
 }
 
 export class RegistrarAjusteEstoqueUseCase {
-  constructor(private readonly repositorio: RepositorioEstoqueAjustesPort) {}
+  constructor(
+    private readonly repositorio: RepositorioEstoqueAjustesPort,
+    private readonly logger?: RecalculoAlertasLoggerPort,
+    private readonly recalculoAlertas?: RecalculoAlertasPort,
+  ) {}
 
   /**
    * [RF009 / RF011 / RF028 / ADR-008]: Registra ajuste manual (+/-) de um lote, com lock pessimista,
@@ -99,6 +108,13 @@ export class RegistrarAjusteEstoqueUseCase {
       motivo: request.motivo,
       justificativa,
     });
+
+    await recalcularAlertasSemInterromper(
+      this.recalculoAlertas,
+      this.logger,
+      { municipioId: lote.municipioId, ubsId: lote.ubsId },
+      "ajuste de estoque",
+    );
 
     return {
       movimentacaoId: movimentacao.id,

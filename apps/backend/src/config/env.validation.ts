@@ -48,6 +48,18 @@ const envValidationSchema = z
       .enum(["true", "false"])
       .optional()
       .or(z.literal("").transform(() => undefined)),
+    ALERTAS_DAILY_JOB_ENABLED: z
+      .enum(["true", "false"])
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+    OUTBOX_WORKER_ENABLED: z
+      .enum(["true", "false"])
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+    OUTBOX_POLL_INTERVAL_MS: optionalPositiveIntString(
+      "OUTBOX_POLL_INTERVAL_MS",
+    ),
+    FRONTEND_URL: z.string().optional(),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .optional()
@@ -119,5 +131,35 @@ export function isThrottlerEnabled(
 ): boolean {
   if (env.THROTTLER_ENABLED === "true") return true;
   if (env.THROTTLER_ENABLED === "false") return false;
+  return env.NODE_ENV !== "test";
+}
+
+/**
+ * [RF022 / RF023]: Determina se o job diário de avaliação de alertas deve agendar à meia-noite.
+ * Desabilitado por padrão em NODE_ENV=test e habilitado em development e production,
+ * podendo ser forçado via ALERTAS_DAILY_JOB_ENABLED=true|false.
+ * @param env - Variáveis de ambiente em execução.
+ * @returns Verdadeiro quando o job diário deve rodar automaticamente.
+ */
+export function isAlertasDailyJobEnabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  if (env.ALERTAS_DAILY_JOB_ENABLED === "true") return true;
+  if (env.ALERTAS_DAILY_JOB_ENABLED === "false") return false;
+  return env.NODE_ENV !== "test";
+}
+
+/**
+ * [AL-04 / RF022 / RF023 / ADR-004]: Determina se o worker in-process do outbox de alertas deve iniciar.
+ * Desabilitado por padrão em NODE_ENV=test e habilitado em development e production,
+ * podendo ser forçado via OUTBOX_WORKER_ENABLED=true|false.
+ * @param env - Variáveis de ambiente em execução.
+ * @returns Verdadeiro quando o worker deve drenar o outbox periodicamente.
+ */
+export function isOutboxWorkerEnabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  if (env.OUTBOX_WORKER_ENABLED === "true") return true;
+  if (env.OUTBOX_WORKER_ENABLED === "false") return false;
   return env.NODE_ENV !== "test";
 }

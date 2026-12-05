@@ -233,4 +233,47 @@ describe("EfetivarRecebimentoUseCase (RF008 / RF024 / RF028)", () => {
     expect(resultado.itens[0].saldoFinalLote).toBe(300);
     expect(resultado.itens[0].produtoNome).toContain("Amoxicilina");
   });
+
+  it("mantém o recebimento efetivado e registra log quando o recálculo de alertas falha", async () => {
+    const logger = { error: jest.fn() };
+    const recalculoFake = {
+      recalcular: jest
+        .fn()
+        .mockRejectedValue(new Error("Falha simulada no motor de alertas")),
+    };
+    const useCaseComAlerta = new EfetivarRecebimentoUseCase(
+      fakeRecebimentoRepo,
+      fakeCatalogoRepo,
+      logger,
+      recalculoFake,
+    );
+
+    const resultado = await useCaseComAlerta.execute(
+      {
+        ...documentoPadrao,
+        itens: [
+          {
+            produtoId: "prod-1",
+            fabricanteId: "fab-1",
+            numeroLote: "LOT-ALERTA-1",
+            dataValidade: "2028-05-15",
+            quantidadeRecebida: 100,
+          },
+        ],
+      },
+      contextoPadrao,
+      new Date("2026-10-21T00:00:00Z"),
+    );
+
+    expect(resultado.numeroDocumento).toBe("NF-99881");
+    expect(fakeRecebimentoRepo.registrarEntradaAtomica).toHaveBeenCalledTimes(1);
+    expect(recalculoFake.recalcular).toHaveBeenCalledWith({
+      municipioId: contextoPadrao.municipioId,
+      ubsId: contextoPadrao.ubsId,
+    });
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("Falha simulada no motor de alertas"),
+      expect.any(String),
+    );
+  });
 });

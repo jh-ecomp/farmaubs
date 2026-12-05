@@ -543,4 +543,65 @@ describe("AL-01 — Integridade do Schema de Alertas, Parâmetros Operacionais e
       await qr.release();
     }
   });
+
+  it("cria índice de lease expirado e funções SECURITY DEFINER do outbox com privilégios restritos a farmaubs_app", async () => {
+    const indices: Array<{ indexname: string }> = await ds.query(
+      `SELECT indexname
+       FROM pg_indexes
+       WHERE schemaname = 'public'
+         AND tablename = 'outbox_events'
+         AND indexname = 'idx_outbox_processando_expirados'`,
+    );
+    expect(indices).toHaveLength(1);
+
+    const nomesFuncoes = [
+      "outbox_reservar_eventos_pendentes",
+      "outbox_concluir_evento",
+      "outbox_agendar_retentativa",
+      "outbox_ler_preferencias_email_ubs",
+      "outbox_buscar_destinatarios_alerta",
+    ];
+    const funcoes: Array<{
+      proname: string;
+      prosecdef: boolean;
+      proconfig: string[] | null;
+      pub_exec: boolean;
+      app_exec: boolean;
+    }> = await ds.query(
+      `SELECT p.proname,
+              p.prosecdef,
+              p.proconfig,
+              has_function_privilege('public', p.oid, 'EXECUTE') AS pub_exec,
+              has_function_privilege('farmaubs_app', p.oid, 'EXECUTE') AS app_exec
+       FROM pg_proc p
+       JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'public'
+         AND p.proname = ANY($1::text[])
+       ORDER BY p.proname`,
+      [nomesFuncoes],
+    );
+
+    expect(funcoes).toHaveLength(5);
+    for (const fn of funcoes) {
+      expect(fn.prosecdef).toBe(true);
+      expect(fn.proconfig).toEqual(
+        expect.arrayContaining(["search_path=public, pg_temp"]),
+      );
+      expect(fn.pub_exec).toBe(false);
+      expect(fn.app_exec).toBe(true);
+    }
+
+    // Reverte a migration AL-04 e confirma remoção sem resíduos, depois reaplica
+    await ds.undoLastMigration();
+    const aposUndo: Array<{ proname: string }> = await ds.query(
+      `SELECT p.proname
+       FROM pg_proc p
+       JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'public' AND p.proname = ANY($1::text[])`,
+      [nomesFuncoes],
+    );
+    expect(aposUndo).toHaveLength(0);
+
+    await ds.runMigrations();
+  });
 });
