@@ -1,5 +1,6 @@
 import {
   isAlertasDailyJobEnabled,
+  isOutboxWorkerEnabled,
   isThrottlerEnabled,
   validateEnv,
 } from "./env.validation";
@@ -128,5 +129,38 @@ describe("validateEnv (Camada A — RL-01)", () => {
         ALERTAS_DAILY_JOB_ENABLED: "sim",
       }),
     ).toThrow("ALERTAS_DAILY_JOB_ENABLED");
+  });
+
+  it("valida OUTBOX_WORKER_ENABLED e OUTBOX_POLL_INTERVAL_MS", () => {
+    expect(isOutboxWorkerEnabled({ NODE_ENV: "test" })).toBe(false);
+    expect(
+      isOutboxWorkerEnabled({
+        NODE_ENV: "test",
+        OUTBOX_WORKER_ENABLED: "true",
+      }),
+    ).toBe(true);
+    expect(isOutboxWorkerEnabled({ NODE_ENV: "development" })).toBe(true);
+    expect(isOutboxWorkerEnabled({ NODE_ENV: "production" })).toBe(true);
+    expect(
+      isOutboxWorkerEnabled({
+        NODE_ENV: "production",
+        OUTBOX_WORKER_ENABLED: "false",
+      }),
+    ).toBe(false);
+
+    const parsed = validateEnv({
+      NODE_ENV: "development",
+      OUTBOX_WORKER_ENABLED: "false",
+      OUTBOX_POLL_INTERVAL_MS: "15000",
+    });
+    expect(parsed.OUTBOX_WORKER_ENABLED).toBe("false");
+    expect(parsed.OUTBOX_POLL_INTERVAL_MS).toBe("15000");
+
+    expect(() =>
+      validateEnv({
+        NODE_ENV: "development",
+        OUTBOX_POLL_INTERVAL_MS: "0",
+      }),
+    ).toThrow("OUTBOX_POLL_INTERVAL_MS");
   });
 });
