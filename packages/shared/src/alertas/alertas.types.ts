@@ -117,6 +117,20 @@ export interface PayloadEventoAlertaOutbox {
   detectadoEm: string;
 }
 
+export interface DestinatarioAlertaEmail {
+  nome: string;
+  email: string;
+}
+
+/** Contrato do payload de notificação por e-mail de alerta sanitário (AL-04 seção 3). */
+export interface NotificacaoAlertaEmailDto {
+  destinatarios: DestinatarioAlertaEmail[];
+  ubsNome: string;
+  assunto: string;
+  corpoTexto: string;
+  corpoHtml: string;
+}
+
 export interface ResultadoAvaliacaoVencimento {
   tipoAlerta: "VENCIDO" | "VENCIMENTO_PROXIMO";
   severidade: SeveridadeAlertaEstoque;
