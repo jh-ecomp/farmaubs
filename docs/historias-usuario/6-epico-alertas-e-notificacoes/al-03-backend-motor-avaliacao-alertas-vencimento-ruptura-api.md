@@ -158,8 +158,15 @@ Funcionalidade: Motor de Avaliação de Alertas de Vencimento e Ruptura (RF022, 
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Calculadoras puras de cobertura e vencimento implementadas e testadas em `@farmaubs/shared`.
-- [ ] `AvaliarAlertasUbsUseCase` integrado via porta com os módulos de Dispensação, Recebimento, Estoque e Inventário.
-- [ ] Regra de soma consolidada de lotes válidos respeitada (evitando falsos alertas quando há múltiplos lotes).
-- [ ] Auto-resolução testada quando o estoque é reabastecido ou o lote próximo ao vencimento é zerado.
-- [ ] Testes nas camadas A, B e C passando sem regressões.
+- [x] Calculadoras puras de cobertura e vencimento implementadas e testadas em `@farmaubs/shared` (`apps/backend/src/modules/alertas/domain/alertas-helpers.spec.ts`, importando de `@farmaubs/shared`).
+- [ ] `AvaliarAlertasUbsUseCase` integrado via porta com os módulos de Dispensação, Recebimento, Estoque e Inventário (parcial: só o ajuste de estoque possui teste E2E em `apps/backend/test/alertas-gatilhos.e2e-spec.ts`; recebimento em `efetivar-recebimento.use-case.spec.ts`, dispensação em `efetivar-dispensacao.use-case.spec.ts`, ajuste unitário em `registrar-ajuste-estoque.use-case.spec.ts`, homologação em `inventario-homologacao.use-cases.spec.ts` e `recalculo-alertas-real.adapter.spec.ts` possuem apenas teste de camada A).
+- [x] Regra de soma consolidada de lotes válidos respeitada (evitando falsos alertas quando há múltiplos lotes) (`apps/backend/src/modules/alertas/application/use-cases/avaliar-alertas-ubs.use-case.spec.ts`, `apps/backend/test/integration/alertas-estoque-pg.repository.integration.ts` e `apps/backend/test/features/motor_alertas.feature`).
+- [ ] Auto-resolução testada quando o estoque é reabastecido ou o lote próximo ao vencimento é zerado (parcial: reabastecimento de ruptura provado em `apps/backend/src/modules/alertas/application/use-cases/avaliar-alertas-ubs.use-case.spec.ts:347` [`it("resolve automaticamente o alerta quando o estoque é normalizado")`] e em `apps/backend/test/features/motor_alertas.feature:21` [`Cenário: Auto-resolução de alerta de ruptura ao regularizar saldo válido e exercitar o motor diretamente`], além de `resolverAlertas` no PostgreSQL em `apps/backend/test/integration/alertas-estoque-pg.repository.integration.ts:552`; não há teste específico para zerar lote próximo ao vencimento nem E2E de auto-resolução).
+- [ ] Testes nas camadas A, B e C passando sem regressões (parcial: Camada A em `alertas-helpers.spec.ts`, `avaliar-alertas-ubs.use-case.spec.ts`, `alertas-consulta-leitura.use-case.spec.ts` e `alertas-diario.job.spec.ts` e Camada B em `alertas-estoque-pg.repository.integration.ts`, `alertas-diario-job.integration.ts` e `motor_alertas.feature`; na Camada C só há E2E de ajuste + `GET /api/v1/alertas` em `apps/backend/test/alertas-gatilhos.e2e-spec.ts`, sem E2E dos demais endpoints de `/alertas` e gatilhos de recebimento/dispensação/inventário).
+
+---
+
+## 7. Notas de decisão e débitos
+
+- **Regra de `VENCIDO` (Opção A registrada como decisão e débito documental)**: o código em `packages/shared/src/alertas/alertas-helpers.ts` classifica `VENCIDO` apenas quando `diasParaVencer < 0` (mantendo `diasParaVencer === 0` como `VENCIMENTO_PROXIMO` `CRITICO`, testado em `alertas-helpers.spec.ts` e `avaliar-alertas-ubs.use-case.spec.ts:232`). A seção 2 item 3 acima permanece literalmente inalterada (`diasParaVencer <= 0`) e a divergência fica registrada como débito de alinhamento da especificação.
+- **Cobertura E2E pendente (Camada C)**: falta E2E cobrindo gatilhos reais em Recebimento, Dispensação e Homologação de Inventário, além dos endpoints `GET /api/v1/alertas/resumo`, `POST /api/v1/alertas/reavaliar`, `PATCH /api/v1/alertas/:id/lido` e `POST /api/v1/alertas/marcar-todos-lidos`, bem como teste de zerar saldo de lote próximo ao vencimento.
