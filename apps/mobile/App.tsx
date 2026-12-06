@@ -15,6 +15,7 @@ import { AberturaGuiaScreen } from "./src/screens/AberturaGuiaScreen";
 import { ConferenciaItensScreen } from "./src/screens/ConferenciaItensScreen";
 import { ComprovanteEntradaScreen, RevisaoEntradaScreen } from "./src/screens/RevisaoEntradaScreen";
 import { HistoricoRecebimentosScreen } from "./src/screens/recebimento/HistoricoRecebimentosScreen";
+import { EstoqueScreen } from "./src/screens/estoque/EstoqueScreen";
 import type { ReciboEntrada } from "./src/screens/revisao-entrada";
 import { ComprovanteDispensacaoScreen, RevisaoDispensacaoScreen } from "./src/screens/FechamentoDispensacaoScreen";
 import { incluirNoCarrinho, type ItemCarrinho } from "./src/screens/carrinho";
@@ -57,7 +58,7 @@ import { theme } from "./src/theme/tokens";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
 
-type Destino = "login" | "trocar-senha" | "dashboard" | "dispensar" | "historico" | "recebimento";
+type Destino = "login" | "trocar-senha" | "dashboard" | "dispensar" | "historico" | "recebimento" | "estoque";
 type EtapaDispensa = "paciente" | "medicamento" | "carrinho" | "revisao" | "recibo";
 
 export default function App() {
@@ -478,6 +479,7 @@ export default function App() {
               }}
               onHistorico={() => setDestino("historico")}
               onRecebimento={() => setDestino("recebimento")}
+              onEstoque={() => setDestino("estoque")}
             />
           </ScrollView>
         </SafeAreaView>
@@ -568,6 +570,27 @@ export default function App() {
                 }}
               />
             )}
+          </View>
+        </SafeAreaView>
+      )}
+      {autenticado && destino === "estoque" && (
+        <SafeAreaView style={styles.autenticado}>
+          <SeletorUbs
+            unidades={unidades}
+            ativaId={unidadeAtivaId}
+            aviso={avisoUnidade}
+            onAlternar={alternarUnidade}
+            onSair={pedirSaida}
+            reservaTopo={!bannerAberto}
+          />
+          <View style={styles.miolo}>
+            <EstoqueScreen
+              key={unidadeAtivaId ?? "sem-unidade"}
+              apiBaseUrl={API_BASE_URL}
+              unidadeId={unidadeAtivaId}
+              semConexao={semConexao}
+              onVoltar={() => setDestino("dashboard")}
+            />
           </View>
         </SafeAreaView>
       )}
@@ -673,12 +696,14 @@ function Dashboard({
   onDispensar,
   onHistorico,
   onRecebimento,
+  onEstoque,
 }: {
   nome?: string;
   alertaIndisponivel?: boolean;
   onDispensar: () => void;
   onHistorico: () => void;
   onRecebimento: () => void;
+  onEstoque: () => void;
 }) {
   return (
     <View style={styles.gradeAviso}>
@@ -695,7 +720,11 @@ function Dashboard({
           texto="Abertura da guia de remessa e conferência da carga."
           onPress={onRecebimento}
         />
-        <Atalho titulo="Estoque" texto="Controle de lotes, validades e entradas de medicamentos." />
+        <Atalho
+          titulo="Estoque"
+          texto="Indicadores da UBS, risco de ruptura e validades do mês."
+          onPress={onEstoque}
+        />
         <Atalho
           titulo="Dispensas"
           texto="Registro e consulta de dispensações a pacientes do SUS."
