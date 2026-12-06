@@ -8,6 +8,7 @@ import {
   aplicarCategoria,
   aplicarChip,
   CATEGORIAS_ESTOQUE,
+  CHIPS_ESTOQUE,
   chipAtivo,
   consultaSaldos,
   contarFiltrosAvancados,
@@ -134,6 +135,7 @@ assert.equal(aplicarChip(limpo, "TODOS"), limpo);
 assert.equal(mensagemListaVazia({ statusEstoque: "ZERADO" }), "Nenhum medicamento zerado.");
 assert.equal(mensagemListaVazia({ termo: "ami" }), "Nenhum medicamento encontrado com esses filtros.");
 assert.equal(rotuloLista({ filtroValidade: "VALIDADE_90D" }), "Medicamentos · validade curta");
+assert.equal(CHIPS_ESTOQUE.find((chip) => chip.id === "VALIDADE_90D")?.rotulo, "Validade Curta");
 
 let visto: string | undefined = "pendente";
 programarBusca("  Dipirona ", (termo) => {

@@ -12,6 +12,8 @@ import {
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { formatarDataIsoParaBr } from "@farmaubs/shared";
 import { theme } from "../theme/tokens";
+import { BotaoVoltar } from "./components/BotaoVoltar";
+import { useCampoVisivel } from "./useFolgaTeclado";
 import {
   MENSAGEM_CARD_ANTIMICROBIANO,
   MENSAGEM_DATA_FUTURA,
@@ -40,6 +42,8 @@ type CarrinhoScreenProps = {
  * [DI-MOB-03]: Lista do atendimento, posologia e bloqueio da receita de antimicrobiano.
  */
 export function CarrinhoScreen({ itens, dataReceita, onMudarItens, onMudarData, onVoltar, onRevisar }: CarrinhoScreenProps) {
+  // 12px: o Revisar já fica entre a lista e o Início. A folga de 72 afastava o campo do teclado.
+  const { folga: folgaTeclado, guardar, aoMedir, aoFocar } = useCampoVisivel(12);
   const [calendarioAberto, setCalendarioAberto] = useState(false);
   const antibiotico = contemAntimicrobiano(itens);
   const validacao = validarReceitaDoCarrinho(itens, dataReceita);
@@ -69,11 +73,10 @@ export function CarrinhoScreen({ itens, dataReceita, onMudarItens, onMudarData, 
 
   return (
     <View style={styles.flex}>
-      <ScrollView style={styles.flex} contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.voltarTexto}>Voltar aos medicamentos</Text>
-        </Pressable>
-        <Text style={styles.titulo}>3. Medicamentos do Atendimento</Text>
+      <ScrollView ref={guardar} onLayout={aoMedir} style={styles.flex} contentContainerStyle={[styles.conteudo, { paddingBottom: 16 + folgaTeclado }]} keyboardShouldPersistTaps="handled">
+        <BotaoVoltar onPress={onVoltar} rotulo="Voltar aos medicamentos">
+          <Text style={styles.titulo}>3. Medicamentos do Atendimento</Text>
+        </BotaoVoltar>
         <Text style={styles.subtitulo}>Confira quantidades e a orientação de uso de cada item</Text>
 
         {antibiotico ? (
@@ -140,15 +143,14 @@ export function CarrinhoScreen({ itens, dataReceita, onMudarItens, onMudarData, 
                 </Pressable>
               </View>
               <Text style={styles.legenda}>Posologia</Text>
-              <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.posologiaCaixa}>
-                <TextInput
-                  value={item.posologia}
-                  onChangeText={(texto) => onMudarItens(alterarPosologia(itens, item.medicamento.id, item.lote.id, texto))}
-                  placeholder="Ex.: 1 cp a cada 8h por 5 dias"
-                  multiline
-                  style={styles.posologia}
-                />
-              </ScrollView>
+              <TextInput
+                value={item.posologia}
+                onChangeText={(texto) => onMudarItens(alterarPosologia(itens, item.medicamento.id, item.lote.id, texto))}
+                onFocus={aoFocar}
+                placeholder="Ex.: 1 comprimido a cada 8h por 5 dias"
+                multiline
+                style={styles.posologia}
+              />
             </View>
           );
         })}
@@ -182,7 +184,7 @@ export function CarrinhoScreen({ itens, dataReceita, onMudarItens, onMudarData, 
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#F8FAFC" },
-  conteudo: { padding: theme.spacing.md, paddingBottom: 196, gap: theme.spacing.sm },
+  conteudo: { padding: theme.spacing.md, paddingTop: 4, paddingBottom: 16, gap: theme.spacing.sm },
   voltar: { minHeight: 44, justifyContent: "center" },
   voltarTexto: { color: "#1D4ED8", fontWeight: "700" },
   titulo: { fontSize: 16, fontWeight: "600", color: "#0F172A" },
@@ -242,15 +244,12 @@ const styles = StyleSheet.create({
   },
   passoTexto: { fontSize: 20, fontWeight: "700", color: "#0F172A" },
   quantidade: { minWidth: 36, textAlign: "center", fontSize: 16, fontWeight: "700", color: "#0F172A" },
-  posologiaCaixa: {
+  posologia: {
     height: 96,
     borderWidth: 1,
     borderColor: "#CBD5E1",
     borderRadius: 8,
     backgroundColor: "#FFFFFF",
-  },
-  posologia: {
-    minHeight: 96,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
@@ -293,8 +292,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     paddingHorizontal: theme.spacing.md,
     paddingTop: theme.spacing.sm,
-    // shortcut: barra de 3 botões do Android cobre o rodapé; o SafeAreaView do RN não aplica esse inset
-    paddingBottom: Platform.OS === "android" ? 56 : theme.spacing.md,
+    // O Início invade 26px da lista e cobria o botão.
+    paddingBottom: theme.spacing.sm + 26,
     gap: theme.spacing.sm,
   },
   total: { fontSize: 14, fontWeight: "700", color: "#0F172A" },

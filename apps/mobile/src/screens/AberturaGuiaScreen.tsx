@@ -25,6 +25,7 @@ import {
   montarCabecalho,
   podeProsseguirGuia,
 } from "./abertura-guia";
+import { BotaoVoltar } from "./components/BotaoVoltar";
 import { alturaCobertaPeloTeclado } from "./teclado";
 
 type AberturaGuiaScreenProps = {
@@ -54,13 +55,17 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
   const posicoes = useRef<Record<string, number>>({});
   const campo = useRef("numero");
 
+  function revelarCampo(id: string) {
+    campo.current = id;
+    setTimeout(() => {
+      const y = posicoes.current[id] ?? 0;
+      scroll.current?.scrollTo({ y: Math.max(0, y - 56), animated: true });
+    }, 180);
+  }
+
   useEffect(() => {
     const mostrar = Keyboard.addListener("keyboardDidShow", (evento) => {
       setTeclado(alturaCobertaPeloTeclado(Dimensions.get("window").height, Dimensions.get("screen").height, evento.endCoordinates));
-      setTimeout(() => {
-        const y = posicoes.current[campo.current] ?? 0;
-        scroll.current?.scrollTo({ y: Math.max(0, y - 36), animated: true });
-      }, 150);
     });
     const esconder = Keyboard.addListener("keyboardDidHide", () => setTeclado(0));
     return () => {
@@ -68,6 +73,15 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
       esconder.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (teclado === 0) return;
+    const espera = setTimeout(() => {
+      const y = posicoes.current[campo.current] ?? 0;
+      scroll.current?.scrollTo({ y: Math.max(0, y - 56), animated: true });
+    }, 50);
+    return () => clearTimeout(espera);
+  }, [teclado]);
 
   const pode = podeProsseguirGuia(numero, tipo, fornecedor, quando, observacoes);
   const erroNumero = erroNumeroDocumento(numero);
@@ -104,15 +118,20 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
   return (
     <View style={styles.flex}>
       <View style={styles.topo}>
-        <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.voltarTexto}>Voltar ao painel</Text>
-        </Pressable>
-        <Text style={styles.titulo}>Dados da Guia ou Nota Fiscal</Text>
+        <BotaoVoltar onPress={onVoltar} rotulo="Voltar">
+          <Text style={styles.titulo}>Dados da Guia ou Nota Fiscal</Text>
+        </BotaoVoltar>
         <Text style={styles.subtitulo}>Identifique o documento antes de conferir os medicamentos.</Text>
       </View>
 
-      <View style={[styles.flex, { paddingBottom: teclado }]}>
-          <ScrollView ref={scroll} style={styles.flex} contentContainerStyle={styles.formulario} keyboardShouldPersistTaps="handled">
+      <View style={styles.flex}>
+          {/* shortcut: 48 cobre o Início que invade a página; o teclado entra só no conteúdo rolável */}
+          <ScrollView
+            ref={scroll}
+            style={styles.flex}
+            contentContainerStyle={[styles.formulario, { paddingBottom: 48 + teclado }]}
+            keyboardShouldPersistTaps="handled"
+          >
             <Text style={[styles.status, pode ? styles.statusOk : styles.statusPendente]}>
               {pode
                 ? "Cabeçalho preenchido — pronto para incluir itens"
@@ -124,9 +143,7 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
               value={numero}
               onChangeText={setNumero}
               onBlur={() => setTocouNumero(true)}
-              onFocus={() => {
-                campo.current = "numero";
-              }}
+              onFocus={() => revelarCampo("numero")}
               onLayout={(evento) => {
                 posicoes.current.numero = evento.nativeEvent.layout.y;
               }}
@@ -172,9 +189,7 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
             <TextInput
               value={observacoes}
               onChangeText={setObservacoes}
-              onFocus={() => {
-                campo.current = "observacoes";
-              }}
+              onFocus={() => revelarCampo("observacoes")}
               onLayout={(evento) => {
                 posicoes.current.observacoes = evento.nativeEvent.layout.y;
               }}
@@ -183,9 +198,6 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
               style={styles.campo}
             />
             {erroNota ? <Text style={styles.erro} accessibilityRole="alert">{erroNota}</Text> : null}
-          </ScrollView>
-
-          <View style={[styles.rodape, teclado > 0 && styles.rodapeComTeclado]}>
             <Pressable
               onPress={prosseguir}
               accessibilityRole="button"
@@ -194,7 +206,7 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
             >
               <Text style={styles.botaoTexto}>Prosseguir para Conferência de Medicamentos</Text>
             </Pressable>
-          </View>
+          </ScrollView>
         </View>
 
       <FornecedorPickerSheet
@@ -223,12 +235,12 @@ export function AberturaGuiaScreen({ inicial, onVoltar, onProsseguir }: Abertura
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#F8FAFC" },
-  topo: { paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.md, gap: 4 },
+  topo: { paddingHorizontal: theme.spacing.md, paddingTop: 4, gap: 2 },
   voltar: { minHeight: 44, justifyContent: "center" },
   voltarTexto: { color: "#1D4ED8", fontWeight: "700" },
   titulo: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
   subtitulo: { fontSize: 12, color: "#64748B", marginBottom: theme.spacing.sm },
-  formulario: { padding: theme.spacing.md, paddingBottom: 24, gap: theme.spacing.sm },
+  formulario: { padding: theme.spacing.md, gap: theme.spacing.sm },
   status: { borderRadius: 999, overflow: "hidden", paddingHorizontal: 12, paddingVertical: 6, fontSize: 12, fontWeight: "700" },
   statusOk: { backgroundColor: "#D1FAE5", color: "#065F46" },
   statusPendente: { backgroundColor: "#FEF3C7", color: "#92400E" },
@@ -253,15 +265,6 @@ const styles = StyleSheet.create({
   chipAtivo: { backgroundColor: "#1D4ED8" },
   chipTexto: { color: "#334155", fontWeight: "700", fontSize: 13 },
   chipTextoAtivo: { color: "#FFFFFF" },
-  rodape: {
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: Platform.OS === "android" ? 56 : theme.spacing.md,
-  },
-  rodapeComTeclado: { paddingBottom: theme.spacing.sm },
   botao: {
     minHeight: 44,
     borderRadius: 8,

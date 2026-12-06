@@ -25,6 +25,7 @@ import { SessaoExpirada, TempoEsgotado } from "../../services/api";
 import { MENSAGEM_ACAO_OFFLINE } from "../../services/conectividade";
 import { catalogoRecebimentoService } from "../../services/catalogo-recebimento.service";
 import { MENSAGEM_REDE } from "../login-form";
+import { BotaoVoltar } from "../components/BotaoVoltar";
 import { alturaCobertaPeloTeclado } from "../teclado";
 import {
   CHIPS_RECEBIMENTO,
@@ -172,10 +173,9 @@ export function HistoricoRecebimentosScreen({ apiBaseUrl, semConexao = false, on
   return (
     <View style={[styles.flex, { paddingBottom: teclado }]}>
       <View style={styles.topo}>
-        <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.link}>Voltar ao painel</Text>
-        </Pressable>
-        <Text style={styles.titulo}>Histórico de Recebimentos</Text>
+        <BotaoVoltar onPress={onVoltar} rotulo="Voltar">
+          <Text style={styles.titulo}>Histórico de Recebimentos</Text>
+        </BotaoVoltar>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {CHIPS_RECEBIMENTO.map((chip) => {
             const ativo = chip.id === historico.periodo;
@@ -295,7 +295,7 @@ export function HistoricoRecebimentosScreen({ apiBaseUrl, semConexao = false, on
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  topo: { paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.sm, gap: theme.spacing.sm },
+  topo: { paddingHorizontal: theme.spacing.md, paddingTop: 4, gap: theme.spacing.sm },
   titulo: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
   chips: { gap: theme.spacing.sm },
   chip: {
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     color: "#0F172A",
     fontSize: 14,
   },
-  lista: { padding: theme.spacing.md, paddingBottom: Platform.OS === "android" ? 96 : theme.spacing.md },
+  lista: { padding: theme.spacing.md, paddingBottom: theme.spacing.lg },
   card: {
     backgroundColor: "#FFFFFF",
     borderWidth: 1,

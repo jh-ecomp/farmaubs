@@ -93,6 +93,14 @@ export function pacientePronto(cns: string, cpf: string, nome: string, data: str
   );
 }
 
+export const ITENS_POR_PAGINA_HISTORICO = 10;
+
+/** [DI-MOB-01]: Dez retiradas por vez, para a lista não empurrar o avanço para longe. */
+export function fatiaHistorico<T>(itens: readonly T[], pagina: number): T[] {
+  const inicio = Math.max(0, Math.floor(pagina)) * ITENS_POR_PAGINA_HISTORICO;
+  return itens.slice(inicio, inicio + ITENS_POR_PAGINA_HISTORICO);
+}
+
 /** [DI-MOB-01]: O cartão fica âmbar quando a retirada tem menos de 25 dias. */
 export function retiradaRecente(item: Pick<RetiradaRecente, "diasDesdeUltimaRetirada" | "possivelUsoIrracional">): boolean {
   return item.possivelUsoIrracional || item.diasDesdeUltimaRetirada < DIAS_ALERTA_RETIRADA;

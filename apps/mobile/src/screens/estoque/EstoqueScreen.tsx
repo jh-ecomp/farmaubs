@@ -14,6 +14,7 @@ import { SessaoExpirada, TempoEsgotado } from "../../services/api";
 import { estoqueService } from "../../services/estoque.service";
 import { MENSAGEM_REDE } from "../login-form";
 import { FichaRastreabilidadeLoteMobile } from "./components/FichaRastreabilidadeLoteMobile";
+import { BotaoVoltar } from "../components/BotaoVoltar";
 import { ModalAjusteEstoqueMobile } from "./components/ModalAjusteEstoqueMobile";
 import { EstoqueFiltrosBottomSheet } from "./components/EstoqueFiltrosBottomSheet";
 import { EstoqueFiltrosChipsMobile } from "./components/EstoqueFiltrosChipsMobile";
@@ -180,10 +181,9 @@ export function EstoqueScreen({ apiBaseUrl, unidadeId, semConexao = false, onVol
   return (
     <View style={styles.flex}>
       <View style={styles.topo}>
-        <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.voltarTexto}>Voltar ao painel</Text>
-        </Pressable>
-        <Text style={styles.titulo}>Estoque</Text>
+        <BotaoVoltar onPress={onVoltar} rotulo="Voltar">
+          <Text style={styles.titulo}>Estoque</Text>
+        </BotaoVoltar>
         <Text style={styles.subtitulo}>Indicadores e saldos da UBS ativa</Text>
         <EstoqueFiltrosChipsMobile
           texto={textoBusca}
@@ -260,7 +260,7 @@ export function EstoqueScreen({ apiBaseUrl, unidadeId, semConexao = false, onVol
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: theme.colors.background },
-  topo: { paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.md, gap: theme.spacing.sm },
+  topo: { paddingHorizontal: theme.spacing.md, paddingTop: 4, gap: theme.spacing.sm },
   voltar: { minHeight: 44, justifyContent: "center" },
   voltarTexto: { color: theme.colors.action, fontWeight: "700" },
   titulo: { fontSize: 22, fontWeight: "700", color: theme.colors.text.primary },

@@ -8,6 +8,7 @@ import {
   lerListaPacientes,
   mensagemAlertaRetirada,
   MENSAGEM_CPF_INVALIDO,
+  fatiaHistorico,
   pacientePronto,
   retiradaRecente,
 } from "./paciente-form.ts";
@@ -25,6 +26,8 @@ assert.equal(
 );
 assert.equal(pacientePronto("123456789012345", "111.222.333-44", "Ana Souza", "01/01/1990"), false);
 assert.equal(pacientePronto("123456789012345", "529.982.247-25", "An", "01/01/1990"), false);
+assert.equal(fatiaHistorico([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 0).length, 10);
+assert.equal(fatiaHistorico([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 1)[0], 11);
 
 assert.equal(
   mensagemAlertaRetirada(12),

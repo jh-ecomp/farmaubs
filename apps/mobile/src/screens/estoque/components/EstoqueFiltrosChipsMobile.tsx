@@ -70,6 +70,7 @@ export function EstoqueFiltrosChipsMobile({
               onPress={() => onChip(item.id)}
               accessibilityRole="button"
               accessibilityState={{ selected: ativo }}
+              accessibilityLabel={item.id === "VALIDADE_90D" ? "Validade Curta, menos de 90 dias" : item.rotulo}
               style={[styles.chip, { backgroundColor: visual.fundo, borderColor: visual.borda }]}
             >
               {visual.ponto ? <View style={[styles.ponto, { backgroundColor: visual.ponto }]} /> : null}
@@ -78,6 +79,9 @@ export function EstoqueFiltrosChipsMobile({
           );
         })}
       </ScrollView>
+      {chip === "VALIDADE_90D" ? (
+        <Text style={styles.nota}>Menos de 90 dias até o vencimento.</Text>
+      ) : null}
     </View>
   );
 }
@@ -139,4 +143,5 @@ const styles = StyleSheet.create({
   },
   ponto: { width: 8, height: 8, borderRadius: 4 },
   chipTexto: { fontWeight: "700", fontSize: 13 },
+  nota: { fontSize: 13, color: "#92400E" },
 });

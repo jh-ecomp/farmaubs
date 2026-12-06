@@ -25,6 +25,8 @@ import {
   type PacienteDispensacaoRequest,
 } from "@farmaubs/shared";
 import { theme } from "../theme/tokens";
+import { BotaoVoltar } from "./components/BotaoVoltar";
+import { useCampoVisivel } from "./useFolgaTeclado";
 import { MENSAGEM_REDE } from "./login-form";
 import { MENSAGEM_ACAO_OFFLINE } from "../services/conectividade";
 import { TempoEsgotado } from "../services/api";
@@ -35,6 +37,8 @@ import {
   DEBOUNCE_BUSCA_MS,
   erroCnsAoSair,
   erroCpfAoSair,
+  fatiaHistorico,
+  ITENS_POR_PAGINA_HISTORICO,
   mensagemAlertaRetirada,
   pacientePronto,
   retiradaRecente,
@@ -59,6 +63,7 @@ export function IdentificacaoPacienteScreen({
   onVoltar,
   onAvancar,
 }: IdentificacaoPacienteScreenProps) {
+  const { folga: folgaTeclado, guardar, aoMedir, aoFocar } = useCampoVisivel();
   const [cns, setCns] = useState("");
   const [cpf, setCpf] = useState("");
   const [nome, setNome] = useState("");
@@ -69,6 +74,7 @@ export function IdentificacaoPacienteScreen({
   const [pacienteId, setPacienteId] = useState<string | null>(null);
   const [historico, setHistorico] = useState<RetiradaRecente[]>([]);
   const [historicoAberto, setHistoricoAberto] = useState(true);
+  const [paginaHistorico, setPaginaHistorico] = useState(0);
   const [buscando, setBuscando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const buscaAtual = useRef(0);
@@ -120,6 +126,7 @@ export function IdentificacaoPacienteScreen({
   function limparEncontrado() {
     setPacienteId(null);
     setHistorico([]);
+    setPaginaHistorico(0);
   }
 
   function agendarBusca(digitos: string) {
@@ -150,6 +157,7 @@ export function IdentificacaoPacienteScreen({
       const itens = await pacienteService.historico(apiBaseUrl, encontrado.id);
       if (ordem !== buscaAtual.current) return;
       setHistorico(itens);
+      setPaginaHistorico(0);
       setHistoricoAberto(true);
     } catch (falha) {
       if (ordem !== buscaAtual.current) return;
@@ -216,6 +224,7 @@ export function IdentificacaoPacienteScreen({
       });
       setPacienteId(criado.id);
       setHistorico([]);
+      setPaginaHistorico(0);
       setHistoricoAberto(true);
     } catch (falha) {
       setErro(falha instanceof TempoEsgotado ? MENSAGEM_REDE : falha instanceof Error ? falha.message : MENSAGEM_REDE);
@@ -227,9 +236,14 @@ export function IdentificacaoPacienteScreen({
   return (
     <View style={styles.flex}>
       <ScrollView
+        ref={guardar}
+        onLayout={aoMedir}
         style={styles.flex}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.conteudo}
+        contentContainerStyle={[
+          styles.conteudo,
+          { paddingBottom: 48 + folgaTeclado, paddingTop: pacienteId ? 4 : 64 },
+        ]}
         showsVerticalScrollIndicator
         scrollEventThrottle={16}
         overScrollMode="always"
@@ -242,12 +256,11 @@ export function IdentificacaoPacienteScreen({
         {/* shortcut: elástico manual no fim, o Android desta tela só faz um brilho nativo */}
         <Animated.View style={{ transform: [{ translateY: pull }] }}>
           <View style={styles.formulario}>
-            <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-              <Text style={styles.voltarTexto}>Voltar ao painel</Text>
-            </Pressable>
             <View style={styles.cabecalho}>
               <View style={styles.cabecalhoTexto}>
-                <Text style={styles.titulo}>1. Identificação do Paciente</Text>
+                <BotaoVoltar onPress={onVoltar} rotulo="Voltar">
+                  <Text style={styles.titulo}>1. Identificação do Paciente</Text>
+                </BotaoVoltar>
                 <Text style={styles.subtitulo}>
                   Informe os dados do paciente para localizar o cadastro e consultar retiradas anteriores
                 </Text>
@@ -266,6 +279,7 @@ export function IdentificacaoPacienteScreen({
             <TextInput
               value={cpf}
               onChangeText={aoMudarCpf}
+              onFocus={aoFocar}
               onBlur={() => setErroCpf(erroCpfAoSair(limparNaoNumericos(cpf)))}
               keyboardType="number-pad"
               maxLength={14}
@@ -280,6 +294,7 @@ export function IdentificacaoPacienteScreen({
             <TextInput
               value={cns}
               onChangeText={aoMudarCns}
+              onFocus={aoFocar}
               onBlur={() => setErroCns(erroCnsAoSair(limparNaoNumericos(cns)))}
               keyboardType="number-pad"
               maxLength={18}
@@ -292,6 +307,7 @@ export function IdentificacaoPacienteScreen({
             <TextInput
               value={nome}
               onChangeText={setNome}
+              onFocus={aoFocar}
               autoCapitalize="words"
               placeholder="Nome completo do paciente"
               style={styles.campo}
@@ -306,6 +322,7 @@ export function IdentificacaoPacienteScreen({
             <TextInput
               value={nascimento}
               onChangeText={(valor) => setNascimento(formatarMascaraDataBr(valor))}
+              onFocus={aoFocar}
               keyboardType="number-pad"
               placeholder="DD/MM/AAAA"
               style={styles.campo}
@@ -331,7 +348,7 @@ export function IdentificacaoPacienteScreen({
                   <Text style={styles.vazio}>Nenhuma retirada registrada nos últimos 90 dias neste município.</Text>
                 ) : null}
                 {historicoAberto
-                  ? historico.map((item, indice) => (
+                  ? fatiaHistorico(historico, paginaHistorico).map((item, indice) => (
                       <View key={`${item.dispensacaoId}:${item.medicamentoNome}:${indice}`} style={styles.linhaHistorico}>
                         {retiradaRecente(item) ? (
                           <Text style={styles.alerta} accessibilityRole="alert">
@@ -349,6 +366,38 @@ export function IdentificacaoPacienteScreen({
                       </View>
                     ))
                   : null}
+                {historicoAberto && historico.length > ITENS_POR_PAGINA_HISTORICO ? (
+                  <View style={styles.paginas}>
+                    <Pressable
+                      onPress={() => setPaginaHistorico((atual) => Math.max(0, atual - 1))}
+                      disabled={paginaHistorico === 0}
+                      accessibilityRole="button"
+                      accessibilityLabel="Página anterior do histórico"
+                      style={styles.paginaBotao}
+                    >
+                      <Text style={[styles.paginaTexto, paginaHistorico === 0 && styles.paginaOff]}>Anterior</Text>
+                    </Pressable>
+                    <Text style={styles.paginaIndice}>
+                      {paginaHistorico + 1} de {Math.ceil(historico.length / ITENS_POR_PAGINA_HISTORICO)}
+                    </Text>
+                    <Pressable
+                      onPress={() => setPaginaHistorico((atual) => atual + 1)}
+                      disabled={(paginaHistorico + 1) * ITENS_POR_PAGINA_HISTORICO >= historico.length}
+                      accessibilityRole="button"
+                      accessibilityLabel="Próxima página do histórico"
+                      style={styles.paginaBotao}
+                    >
+                      <Text
+                        style={[
+                          styles.paginaTexto,
+                          (paginaHistorico + 1) * ITENS_POR_PAGINA_HISTORICO >= historico.length && styles.paginaOff,
+                        ]}
+                      >
+                        Próxima
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : null}
               </View>
             ) : null}
             <Pressable
@@ -373,7 +422,7 @@ export function IdentificacaoPacienteScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#F8FAFC" },
-  conteudo: { padding: theme.spacing.md, paddingBottom: 48 },
+  conteudo: { padding: theme.spacing.md, paddingTop: 4, paddingBottom: 48 },
   formulario: {
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
@@ -445,6 +494,11 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
   },
   historicoTopo: { flexDirection: "row", justifyContent: "space-between", gap: theme.spacing.sm },
+  paginas: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
+  paginaBotao: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
+  paginaTexto: { color: "#1D4ED8", fontWeight: "700", fontSize: 14 },
+  paginaOff: { color: "#94A3B8" },
+  paginaIndice: { fontSize: 13, fontWeight: "600", color: "#334155" },
   historicoTitulo: { fontSize: 14, fontWeight: "600", color: "#0F172A" },
   pacienteNome: { fontSize: 12, color: "#475569", marginTop: 2 },
   seloContagem: {

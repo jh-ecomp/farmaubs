@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   conteudo: {
     padding: theme.spacing.md,
     // shortcut: a barra de 3 botões do Android cobre o fim da rolagem; o SafeAreaView não aplica esse inset
-    paddingBottom: Platform.OS === "android" ? 96 : theme.spacing.lg,
+    paddingBottom: theme.spacing.lg,
   },
   espera: { marginTop: theme.spacing.md },
   vazio: { color: "#64748B", fontSize: 14 },

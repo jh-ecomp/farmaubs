@@ -28,7 +28,7 @@ export type ChipEstoque = "TODOS" | "MES_CORRENTE" | "VALIDADE_90D" | "BAIXO_EST
 export const CHIPS_ESTOQUE: readonly { id: ChipEstoque; rotulo: string }[] = [
   { id: "TODOS", rotulo: "Todos" },
   { id: "MES_CORRENTE", rotulo: "Vencendo no Mês" },
-  { id: "VALIDADE_90D", rotulo: "Validade Curta (< 90d)" },
+  { id: "VALIDADE_90D", rotulo: "Validade Curta" },
   { id: "BAIXO_ESTOQUE", rotulo: "Baixo Estoque" },
   { id: "ZERADO", rotulo: "Zerados" },
 ];
