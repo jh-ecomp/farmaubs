@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { theme } from "../theme/tokens";
 import { podeAlternarUnidade, type UnidadeResumo } from "../services/unidade-ativa";
+import { IconePessoa, IconeSair, IconeSino, MarcaFarma } from "./components/IconesLinha";
 
 type SeletorUbsProps = {
   unidades: UnidadeResumo[];
@@ -10,6 +11,8 @@ type SeletorUbsProps = {
   onAlternar: (id: string) => void;
   onSair: () => void;
   reservaTopo?: boolean;
+  nomeUsuario: string;
+  online: boolean;
 };
 
 /**
@@ -22,8 +25,12 @@ export function SeletorUbs({
   onAlternar,
   onSair,
   reservaTopo = true,
+  nomeUsuario,
+  online,
 }: SeletorUbsProps) {
   const [aberto, setAberto] = useState(false);
+  const [conta, setConta] = useState(false);
+  const [alerta, setAlerta] = useState(false);
   const ativa = unidades.find((unidade) => unidade.id === ativaId) ?? null;
   const nome = ativa?.nome ?? "Carregando unidade";
   const alterna = podeAlternarUnidade(unidades.length);
@@ -33,8 +40,7 @@ export function SeletorUbs({
     if (id !== ativaId) onAlternar(id);
   }
 
-  const folgaTopo =
-    (reservaTopo && Platform.OS === "android" ? (StatusBar.currentHeight ?? 24) : 0) + theme.spacing.md;
+  const folgaTopo = reservaTopo && Platform.OS === "android" ? (StatusBar.currentHeight ?? 24) : 0;
 
   const unidade = alterna ? (
     <Pressable
@@ -43,28 +49,71 @@ export function SeletorUbs({
       accessibilityLabel={`UBS ativa ${nome}. Toque para trocar.`}
       style={styles.troca}
     >
-      <Text style={styles.ativa}>UBS Ativa: {nome}</Text>
+      <Text style={styles.ativa} numberOfLines={1}>{nome}</Text>
     </Pressable>
   ) : (
-    <Text style={styles.ativa} accessibilityRole="text">
-      UBS Ativa: {nome}
+    <Text style={styles.ativa} numberOfLines={1} accessibilityRole="text">
+      {nome}
     </Text>
   );
 
   return (
-    <View style={[styles.barra, { paddingTop: folgaTopo }]}>
+    <View style={[styles.barra, { paddingTop: folgaTopo + theme.spacing.sm }]}>
       <View style={styles.linha}>
-        <Text style={styles.marca}>FarmaUBS</Text>
+        <View style={styles.marcaBloco}>
+          <MarcaFarma />
+          <View style={styles.marcaTexto}>
+            <View style={styles.nomeLinha}>
+              <Text style={styles.marca}>FarmaUBS</Text>
+              <View style={[styles.selo, online ? styles.seloOn : styles.seloOff]}>
+                <View style={[styles.ponto, { backgroundColor: online ? "#16A34A" : "#CA8A04" }]} />
+                <Text style={[styles.seloTexto, { color: online ? "#065F46" : "#92400E" }]}>
+                  {online ? "Online" : "Sem conexão"}
+                </Text>
+              </View>
+            </View>
+            {unidade}
+          </View>
+        </View>
         <Pressable
-          onPress={onSair}
+          onPress={() => {
+            setConta(false);
+            setAlerta((aberto) => !aberto);
+          }}
           accessibilityRole="button"
-          accessibilityLabel="Sair do Sistema"
-          style={styles.sair}
+          accessibilityLabel="Notificações"
+          style={styles.icone}
         >
-          <Text style={styles.sairTexto}>Sair do Sistema</Text>
+          <IconeSino cor={theme.colors.action} />
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            setAlerta(false);
+            setConta((aberto) => !aberto);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={nomeUsuario ? `Conta de ${nomeUsuario}` : "Conta"}
+          style={styles.avatar}
+        >
+          <IconePessoa cor="#FFFFFF" />
         </Pressable>
       </View>
-      {unidade}
+      {alerta ? (
+        <Text style={styles.nota} accessibilityRole="text">
+          Os alertas da unidade ainda não estão nesta versão.
+        </Text>
+      ) : null}
+      <Modal visible={conta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setConta(false)}>
+        <View style={styles.velo}>
+          <Pressable style={styles.fechaConta} onPress={() => setConta(false)} accessibilityLabel="Fechar conta" />
+          <View style={[styles.conta, { top: folgaTopo + 58 }]}>
+            <Pressable onPress={onSair} accessibilityRole="button" accessibilityLabel="Sair do Sistema" style={styles.sair}>
+              <IconeSair cor={theme.colors.status.danger} />
+              <Text style={styles.sairTexto}>Sair</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       {aviso ? (
         <Text style={styles.aviso} accessibilityRole="alert">
           {aviso}
@@ -79,24 +128,20 @@ export function SeletorUbs({
         onRequestClose={() => setAberto(false)}
       >
         <View style={styles.fundo}>
-          <Pressable
-            style={styles.fecha}
-            onPress={() => setAberto(false)}
-            accessibilityLabel="Fechar escolha de UBS"
-          />
+          <Pressable style={styles.fecha} onPress={() => setAberto(false)} accessibilityLabel="Fechar escolha de UBS" />
           <View style={styles.folha}>
             <Text style={styles.titulo}>Escolher UBS</Text>
-            {unidades.map((unidade) => (
+            {unidades.map((item) => (
               <Pressable
-                key={unidade.id}
-                onPress={() => escolher(unidade.id)}
+                key={item.id}
+                onPress={() => escolher(item.id)}
                 accessibilityRole="button"
-                accessibilityState={{ selected: unidade.id === ativaId }}
+                accessibilityState={{ selected: item.id === ativaId }}
                 style={styles.item}
               >
                 <Text style={styles.itemTexto}>
-                  {unidade.id === ativaId ? "✓ " : ""}
-                  {unidade.nome}
+                  {item.id === ativaId ? "✓ " : ""}
+                  {item.nome}
                 </Text>
               </Pressable>
             ))}
@@ -111,71 +156,76 @@ const styles = StyleSheet.create({
   barra: {
     gap: theme.spacing.sm,
     paddingHorizontal: theme.spacing.md,
-    paddingBottom: theme.spacing.md,
-    backgroundColor: theme.colors.surface,
+    paddingBottom: theme.spacing.sm,
+    backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
   },
   linha: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: theme.spacing.sm,
   },
-  marca: {
-    flexShrink: 1,
-    fontSize: 14,
-    fontWeight: "700",
-    color: theme.colors.action,
+  marcaBloco: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.sm,
   },
-  troca: {
-    alignSelf: "stretch",
+  marcaTexto: { flex: 1, gap: 2 },
+  nomeLinha: { flexDirection: "row", alignItems: "center", gap: theme.spacing.sm, flexWrap: "wrap" },
+  marca: { fontSize: 20, fontWeight: "700", color: theme.colors.action },
+  selo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: theme.borderRadius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
-  ativa: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: theme.colors.text.primary,
-  },
-  sair: {
-    minHeight: 44,
+  seloOn: { backgroundColor: "#D1FAE5" },
+  seloOff: { backgroundColor: "#FEF3C7" },
+  ponto: { width: 8, height: 8, borderRadius: 4 },
+  seloTexto: { fontSize: 12, fontWeight: "700" },
+  troca: { alignSelf: "stretch", minHeight: 28, justifyContent: "center" },
+  ativa: { fontSize: 14, color: theme.colors.text.secondary },
+  icone: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: theme.colors.action,
+    alignItems: "center",
     justifyContent: "center",
   },
-  sairTexto: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: theme.colors.status.danger,
+  nota: { fontSize: 15, lineHeight: 21, color: theme.colors.text.primary },
+  velo: { flex: 1 },
+  fechaConta: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+  conta: {
+    position: "absolute",
+    right: theme.spacing.md,
+    width: 132,
+    backgroundColor: "#FFFFFF",
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.sm,
+    gap: 2,
   },
-  aviso: {
-    alignSelf: "stretch",
-    color: theme.colors.secondary.dark,
-  },
-  fundo: {
-    flex: 1,
-    justifyContent: "flex-end",
-    backgroundColor: "rgba(15, 23, 42, 0.4)",
-  },
-  fecha: {
-    flex: 1,
-  },
+  sair: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm },
+  sairTexto: { fontSize: 16, fontWeight: "700", color: theme.colors.status.danger },
+  aviso: { color: theme.colors.secondary.dark, fontSize: 15 },
+  fundo: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15, 23, 42, 0.4)" },
+  fecha: { flex: 1 },
   folha: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: "#FFFFFF",
     paddingTop: theme.spacing.lg,
     paddingHorizontal: theme.spacing.lg,
-    paddingBottom: theme.spacing.md + (Platform.OS === "android" ? 12 : 0),
+    paddingBottom: theme.spacing.md + (Platform.OS === "android" ? 48 : 0),
     borderTopLeftRadius: theme.borderRadius.lg,
     borderTopRightRadius: theme.borderRadius.lg,
   },
-  titulo: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: theme.colors.text.primary,
-    marginBottom: theme.spacing.md,
-  },
-  item: {
-    paddingVertical: theme.spacing.md,
-  },
-  itemTexto: {
-    fontSize: 16,
-    color: theme.colors.text.primary,
-  },
+  titulo: { fontSize: 18, fontWeight: "700", color: theme.colors.text.primary, marginBottom: theme.spacing.md },
+  item: { minHeight: 52, justifyContent: "center" },
+  itemTexto: { fontSize: 17, color: theme.colors.text.primary },
 });

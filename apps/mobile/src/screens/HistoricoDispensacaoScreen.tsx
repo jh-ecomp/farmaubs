@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { formatarCPF, type DispensacaoItemListaDto } from "@farmaubs/shared";
 import { theme } from "../theme/tokens";
+import { BotaoVoltar } from "./components/BotaoVoltar";
 import { SessaoExpirada, TempoEsgotado } from "../services/api";
 import { MENSAGEM_ACAO_OFFLINE } from "../services/conectividade";
 import { dispensacaoService, FalhaDispensacao } from "../services/dispensacao.service";
@@ -115,12 +116,12 @@ export function HistoricoDispensacaoScreen({
   }
 
   return (
+    // A folga do teclado pintava a faixa cinza. A busca fica no topo e não precisa dela.
     <View style={styles.flex}>
       <View style={styles.topo}>
-        <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.voltarTexto}>Voltar ao painel</Text>
-        </Pressable>
-        <Text style={styles.titulo}>Histórico de Atendimentos da Unidade</Text>
+        <BotaoVoltar onPress={onVoltar} rotulo="Voltar">
+          <Text style={styles.titulo}>Histórico de Atendimentos da Unidade</Text>
+        </BotaoVoltar>
         <Text style={styles.subtitulo}>Consulte as dispensações da UBS ativa</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {CHIPS_HISTORICO.map((chip) => {
@@ -213,7 +214,7 @@ export function HistoricoDispensacaoScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#F8FAFC" },
-  topo: { paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.md, gap: theme.spacing.sm },
+  topo: { paddingHorizontal: theme.spacing.md, paddingTop: 4, paddingBottom: theme.spacing.md, gap: theme.spacing.sm },
   voltar: { minHeight: 44, justifyContent: "center" },
   voltarTexto: { color: "#1D4ED8", fontWeight: "700" },
   titulo: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
