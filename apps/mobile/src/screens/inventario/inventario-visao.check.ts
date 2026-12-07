@@ -1,7 +1,7 @@
 /// <reference path="../../types/node-assert.d.ts" />
 import assert from "node:assert/strict";
 import { calcularProgressoInventario } from "@farmaubs/shared";
-import { lerCicloAtivo, lerHistoricoInventario, mesReferencia, textoErroHttp } from "./inventario-visao.ts";
+import { lerAta, lerCicloAtivo, lerHistoricoInventario, mesReferencia, textoErroHttp } from "./inventario-visao.ts";
 
 assert.equal(calcularProgressoInventario(100, 45), 45);
 assert.equal(calcularProgressoInventario(0, 10), 0);
@@ -44,3 +44,13 @@ assert.equal(
   "Não foi possível carregar o inventário da unidade.",
 );
 assert.equal(textoErroHttp(403, "Sem permissão", "padrao"), "Sem permissão");
+const ata = lerAta({
+  numeroAta: "ATA-INV-2026/010",
+  numeroCiclo: "INV-2026/10",
+  dataEmissao: "2026-10-31T12:00:00.000Z",
+  farmaceuticoResponsavel: { nome: "Ana" },
+  resumo: { totalUnidadesSobra: 2, totalUnidadesFalta: 4 },
+});
+assert.equal(ata?.numeroAta, "ATA-INV-2026/010");
+assert.equal(ata?.totalFaltas, 4);
+assert.equal(lerAta({ numeroAta: "ATA" }), null);

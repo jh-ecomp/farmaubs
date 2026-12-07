@@ -113,6 +113,32 @@ function itemHistorico(bruto: Record<string, unknown>): CicloHistoricoItemDto | 
   };
 }
 
+export type AtaResumo = {
+  numeroAta: string;
+  numeroCiclo: string;
+  dataEmissao: string;
+  farmaceuticoNome: string;
+  totalSobras: number;
+  totalFaltas: number;
+};
+
+/** A ata oficial traz número, sobras e faltas. O histórico do ciclo não traz. */
+export function lerAta(corpo: unknown): AtaResumo | null {
+  if (!corpo || typeof corpo !== "object") return null;
+  const bruto = corpo as Record<string, unknown>;
+  const resumo = bruto.resumo;
+  const farma = bruto.farmaceuticoResponsavel;
+  if (!resumo || typeof resumo !== "object" || !farma || typeof farma !== "object") return null;
+  const numeroAta = texto(bruto.numeroAta);
+  const numeroCiclo = texto(bruto.numeroCiclo);
+  const dataEmissao = texto(bruto.dataEmissao);
+  const farmaceuticoNome = texto((farma as { nome?: unknown }).nome);
+  const totalSobras = inteiro((resumo as { totalUnidadesSobra?: unknown }).totalUnidadesSobra);
+  const totalFaltas = inteiro((resumo as { totalUnidadesFalta?: unknown }).totalUnidadesFalta);
+  if (!numeroAta || !numeroCiclo || !dataEmissao || !farmaceuticoNome || totalSobras === null || totalFaltas === null) return null;
+  return { numeroAta, numeroCiclo, dataEmissao, farmaceuticoNome, totalSobras, totalFaltas };
+}
+
 /** Rota que o Nest ainda não tem responde "Cannot GET /...". Isso não vai para a tela. */
 export function textoErroHttp(status: number, message: string, padrao: string): string {
   if (status === 404 && message.startsWith("Cannot ")) return padrao;

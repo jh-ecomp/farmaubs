@@ -655,6 +655,7 @@ export default function App() {
             <InventarioVisaoGeralScreen
               key={unidadeAtivaId ?? "sem-unidade"}
               apiBaseUrl={API_BASE_URL}
+              ubsId={unidadeAtivaId}
               semConexao={semConexao}
               onVoltar={() => setDestino("dashboard")}
             />

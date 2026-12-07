@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -9,13 +9,17 @@ import {
   View,
 } from "react-native";
 import { formatarDataIsoParaBr, type CicloAtivoResponseDto, type CicloHistoricoItemDto } from "@farmaubs/shared";
+import { SessaoExpirada, TempoEsgotado } from "../../services/api";
+import { inventarioService } from "../../services/inventario.service";
 import { theme } from "../../theme/tokens";
+import { MENSAGEM_REDE } from "../login-form";
 import { BotaoVoltar } from "../components/BotaoVoltar";
-import { mesReferencia } from "./inventario-visao";
+import { mesReferencia, type AtaResumo } from "./inventario-visao";
 import { useCicloAtivo } from "./useCicloAtivo";
 
 type InventarioVisaoGeralScreenProps = {
   apiBaseUrl: string;
+  ubsId: string | null;
   semConexao?: boolean;
   onVoltar: () => void;
 };
@@ -23,8 +27,8 @@ type InventarioVisaoGeralScreenProps = {
 /**
  * [IN-MOB-01]: Ciclo em andamento, progresso das contagens e os três inventários homologados.
  */
-export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onVoltar }: InventarioVisaoGeralScreenProps) {
-  const { ciclo, historico, carregando, atualizando, erro, erroHistorico, recarregar } = useCicloAtivo(apiBaseUrl, semConexao);
+export function InventarioVisaoGeralScreen({ apiBaseUrl, ubsId, semConexao = false, onVoltar }: InventarioVisaoGeralScreenProps) {
+  const { ciclo, historico, carregando, atualizando, erro, erroHistorico, recarregar } = useCicloAtivo(apiBaseUrl, semConexao, ubsId);
   const [contagem, setContagem] = useState<CicloAtivoResponseDto | null>(null);
   const [ata, setAta] = useState<CicloHistoricoItemDto | null>(null);
 
@@ -39,7 +43,7 @@ export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onV
         </View>
         <View style={styles.miolo}>
           <Text style={styles.vazio}>
-            As caixas deste ciclo aparecem aqui quando o inventário estiver aberto no servidor.
+            Ciclo {contagem.numeroCiclo}. A lista das caixas não vem nesta consulta. Ela entra na contagem física.
           </Text>
         </View>
       </View>
@@ -57,12 +61,7 @@ export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onV
           <Text style={styles.subtitulo}>{mes || "Inventário homologado"}</Text>
         </View>
         <View style={styles.miolo}>
-          <View style={styles.cartao}>
-            <Text style={styles.linha}>Homologada em {formatarDataIsoParaBr(ata.homologadoEm ?? "")}</Text>
-            <Text style={styles.linha}>Farmacêutico: {ata.homologadoPor?.nome}</Text>
-            <Text style={styles.linha}>{ata.itensConferidos} de {ata.totalItens} itens contados</Text>
-            <Text style={styles.linha}>{ata.totalDivergencias === 1 ? "1 divergência" : `${ata.totalDivergencias} divergências`}</Text>
-          </View>
+          <AtaOficial apiBaseUrl={apiBaseUrl} cicloId={ata.id} />
         </View>
       </View>
     );
@@ -113,6 +112,40 @@ export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onV
   );
 }
 
+function AtaOficial({ apiBaseUrl, cicloId }: { apiBaseUrl: string; cicloId: string }) {
+  const [ata, setAta] = useState<AtaResumo | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    inventarioService.obterAta(apiBaseUrl, cicloId).then(
+      (dados) => {
+        if (vivo) setAta(dados);
+      },
+      (falha: unknown) => {
+        if (!vivo || falha instanceof SessaoExpirada) return;
+        const texto = falha instanceof TempoEsgotado ? MENSAGEM_REDE : falha instanceof Error ? falha.message : MENSAGEM_REDE;
+        setErro(texto);
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [apiBaseUrl, cicloId]);
+
+  if (erro) return <Text style={styles.erro} accessibilityRole="alert">{erro}</Text>;
+  if (!ata) return <ActivityIndicator color="#1D4ED8" style={styles.espera} />;
+  return (
+    <View style={styles.cartao}>
+      <Text style={styles.nome}>Ata {ata.numeroAta}</Text>
+      <Text style={styles.linha}>Emitida em {formatarDataIsoParaBr(ata.dataEmissao)}</Text>
+      <Text style={styles.linha}>Farmacêutico: {ata.farmaceuticoNome}</Text>
+      <Text style={styles.linha}>Sobras: {ata.totalSobras}</Text>
+      <Text style={styles.linha}>Faltas: {ata.totalFaltas}</Text>
+    </View>
+  );
+}
+
 function CartaoCiclo({ ciclo, onContar }: { ciclo: CicloAtivoResponseDto; onContar: () => void }) {
   const mes = mesReferencia(ciclo.numeroCiclo);
   const percentual = ciclo.percentualConcluido;
@@ -145,7 +178,8 @@ const styles = StyleSheet.create({
   topo: { paddingHorizontal: theme.spacing.md, paddingTop: 4, paddingBottom: theme.spacing.md, gap: theme.spacing.sm },
   titulo: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
   subtitulo: { fontSize: 12, color: "#64748B" },
-  conteudo: { padding: theme.spacing.md, paddingTop: 0, paddingBottom: 48, gap: theme.spacing.sm },
+  // 48 de respiro + 26 do ícone Home que invade a lista
+  conteudo: { padding: theme.spacing.md, paddingTop: 0, paddingBottom: 74, gap: theme.spacing.sm },
   miolo: { flex: 1, padding: theme.spacing.md },
   espera: { marginVertical: theme.spacing.md },
   erro: {

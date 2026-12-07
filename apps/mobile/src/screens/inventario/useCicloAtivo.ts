@@ -6,7 +6,7 @@ import { inventarioService } from "../../services/inventario.service";
 import { MENSAGEM_REDE } from "../login-form";
 
 /** [IN-MOB-01]: Ciclo ativo e os três últimos homologados. Sem TanStack: o app móvel usa fetchApi. */
-export function useCicloAtivo(apiBaseUrl: string, semConexao: boolean) {
+export function useCicloAtivo(apiBaseUrl: string, semConexao: boolean, ubsId: string | null) {
   const [ciclo, setCiclo] = useState<CicloAtivoResponseDto | null>(null);
   const [historico, setHistorico] = useState<CicloHistoricoItemDto[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -27,8 +27,8 @@ export function useCicloAtivo(apiBaseUrl: string, semConexao: boolean) {
     setErroHistorico(null);
     try {
       const [ativo, anteriores] = await Promise.allSettled([
-        inventarioService.obterCicloAtivo(apiBaseUrl),
-        inventarioService.listarHomologados(apiBaseUrl),
+        inventarioService.obterCicloAtivo(apiBaseUrl, ubsId),
+        inventarioService.listarHomologados(apiBaseUrl, ubsId),
       ]);
       if (ativo.status === "rejected") {
         if (ativo.reason instanceof SessaoExpirada) return;
@@ -49,7 +49,7 @@ export function useCicloAtivo(apiBaseUrl: string, semConexao: boolean) {
       setCarregando(false);
       setAtualizando(false);
     }
-  }, [apiBaseUrl, semConexao]);
+  }, [apiBaseUrl, semConexao, ubsId]);
 
   useEffect(() => {
     void carregar(false);
