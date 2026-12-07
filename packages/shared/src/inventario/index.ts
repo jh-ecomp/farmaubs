@@ -1,2 +1,3 @@
 export * from "./ciclos.types";
-export * from "./progresso";
+export * from "./contagem.types";
+export * from "./homologacao.types";

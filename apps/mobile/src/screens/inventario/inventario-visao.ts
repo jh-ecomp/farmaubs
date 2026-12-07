@@ -1,4 +1,4 @@
-import type { InventarioCicloAtivoDTO, InventarioHistoricoItemDTO } from "@farmaubs/shared";
+import type { CicloAtivoResponseDto, CicloHistoricoItemDto } from "@farmaubs/shared";
 import { calcularProgressoInventario } from "@farmaubs/shared";
 
 const MESES = [
@@ -34,26 +34,33 @@ function inteiro(valor: unknown): number | null {
   return typeof valor === "number" && Number.isFinite(valor) ? Math.trunc(valor) : null;
 }
 
-function cicloDe(bruto: Record<string, unknown>): InventarioCicloAtivoDTO | null {
+function responsavel(valor: unknown): { id: string; nome: string } | null {
+  if (!valor || typeof valor !== "object") return null;
+  const id = texto((valor as { id?: unknown }).id);
+  const nome = texto((valor as { nome?: unknown }).nome);
+  if (!id || !nome) return null;
+  return { id, nome };
+}
+
+function cicloDe(bruto: Record<string, unknown>): CicloAtivoResponseDto | null {
   const id = texto(bruto.id);
   const numeroCiclo = texto(bruto.numeroCiclo);
   const iniciadoEm = texto(bruto.iniciadoEm);
-  const abertoPor = bruto.abertoPor;
-  const abertoPorNome =
-    texto(bruto.abertoPorNome) ||
-    (abertoPor && typeof abertoPor === "object" ? texto((abertoPor as { nome?: unknown }).nome) : "");
+  const abertoPor = responsavel(bruto.abertoPor);
   const totalItens = inteiro(bruto.totalItens);
   const itensConferidos = inteiro(bruto.itensConferidos);
   const totalDivergencias = inteiro(bruto.totalDivergencias);
-  if (!id || !numeroCiclo || !iniciadoEm || !abertoPorNome || totalItens === null || itensConferidos === null || totalDivergencias === null) {
+  if (!id || !numeroCiclo || !iniciadoEm || !abertoPor || totalItens === null || itensConferidos === null || totalDivergencias === null) {
     return null;
   }
   return {
     id,
+    ubsId: texto(bruto.ubsId),
     numeroCiclo,
     status: "EM_ANDAMENTO",
     iniciadoEm,
-    abertoPorNome,
+    observacoesAbertura: typeof bruto.observacoesAbertura === "string" ? bruto.observacoesAbertura : null,
+    abertoPor,
     totalItens,
     itensConferidos,
     percentualConcluido: calcularProgressoInventario(totalItens, itensConferidos),
@@ -62,7 +69,7 @@ function cicloDe(bruto: Record<string, unknown>): InventarioCicloAtivoDTO | null
 }
 
 /** `null` é ciclo fechado. `undefined` é corpo que não dá para ler. */
-export function lerCicloAtivo(corpo: unknown): InventarioCicloAtivoDTO | null | undefined {
+export function lerCicloAtivo(corpo: unknown): CicloAtivoResponseDto | null | undefined {
   if (corpo === null) return null;
   if (!corpo || typeof corpo !== "object") return undefined;
   const bruto = corpo as Record<string, unknown>;
@@ -74,20 +81,36 @@ export function lerCicloAtivo(corpo: unknown): InventarioCicloAtivoDTO | null | 
   return cicloDe(bruto) ?? undefined;
 }
 
-function itemHistorico(bruto: Record<string, unknown>): InventarioHistoricoItemDTO | null {
-  const status = texto(bruto.status);
-  if (status && status !== "HOMOLOGADO") return null;
+function itemHistorico(bruto: Record<string, unknown>): CicloHistoricoItemDto | null {
+  if (texto(bruto.status) !== "HOMOLOGADO") return null;
   const id = texto(bruto.id);
   const numeroCiclo = texto(bruto.numeroCiclo);
-  const numeroAta = texto(bruto.numeroAta);
+  const iniciadoEm = texto(bruto.iniciadoEm);
   const homologadoEm = texto(bruto.homologadoEm);
-  const farmaceuticoNome = texto(bruto.farmaceuticoNome);
-  const totalSobras = inteiro(bruto.totalSobras);
-  const totalFaltas = inteiro(bruto.totalFaltas);
-  if (!id || !numeroCiclo || !numeroAta || !homologadoEm || !farmaceuticoNome || totalSobras === null || totalFaltas === null) {
+  const abertoPor = responsavel(bruto.abertoPor);
+  const homologadoPor = responsavel(bruto.homologadoPor);
+  const totalItens = inteiro(bruto.totalItens);
+  const itensConferidos = inteiro(bruto.itensConferidos);
+  const totalDivergencias = inteiro(bruto.totalDivergencias);
+  if (!id || !numeroCiclo || !iniciadoEm || !homologadoEm || !abertoPor || !homologadoPor || totalItens === null || itensConferidos === null || totalDivergencias === null) {
     return null;
   }
-  return { id, numeroCiclo, numeroAta, homologadoEm, farmaceuticoNome, totalSobras, totalFaltas };
+  return {
+    id,
+    ubsId: texto(bruto.ubsId),
+    numeroCiclo,
+    status: "HOMOLOGADO",
+    iniciadoEm,
+    homologadoEm,
+    observacoesAbertura: typeof bruto.observacoesAbertura === "string" ? bruto.observacoesAbertura : null,
+    motivoCancelamento: typeof bruto.motivoCancelamento === "string" ? bruto.motivoCancelamento : null,
+    abertoPor,
+    homologadoPor,
+    totalItens,
+    itensConferidos,
+    percentualConcluido: calcularProgressoInventario(totalItens, itensConferidos),
+    totalDivergencias,
+  };
 }
 
 /** Rota que o Nest ainda não tem responde "Cannot GET /...". Isso não vai para a tela. */
@@ -97,16 +120,14 @@ export function textoErroHttp(status: number, message: string, padrao: string): 
 }
 
 /** Os três últimos homologados. `null` quando a lista não veio no formato da API. */
-export function lerHistoricoInventario(corpo: unknown): InventarioHistoricoItemDTO[] | null {
+export function lerHistoricoInventario(corpo: unknown): CicloHistoricoItemDto[] | null {
   const lista = Array.isArray(corpo)
     ? corpo
-    : corpo && typeof corpo === "object" && Array.isArray((corpo as { itens?: unknown }).itens)
-      ? (corpo as { itens: unknown[] }).itens
-      : corpo && typeof corpo === "object" && Array.isArray((corpo as { ciclos?: unknown }).ciclos)
-        ? (corpo as { ciclos: unknown[] }).ciclos
-        : null;
+    : corpo && typeof corpo === "object" && Array.isArray((corpo as { items?: unknown }).items)
+      ? (corpo as { items: unknown[] }).items
+      : null;
   if (!lista) return null;
-  const homologados: InventarioHistoricoItemDTO[] = [];
+  const homologados: CicloHistoricoItemDto[] = [];
   for (const item of lista) {
     if (!item || typeof item !== "object") continue;
     const lido = itemHistorico(item as Record<string, unknown>);

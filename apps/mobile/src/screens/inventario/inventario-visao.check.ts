@@ -11,25 +11,31 @@ assert.equal(mesReferencia("sem-mes"), "");
 
 assert.equal(lerCicloAtivo({ cicloAtivo: null }), null);
 const ciclo = lerCicloAtivo({
-  id: "c1",
-  numeroCiclo: "2026/10",
-  iniciadoEm: "2026-10-01T12:00:00.000Z",
-  abertoPor: { id: "u1", nome: "Ana" },
-  totalItens: 100,
-  itensConferidos: 45,
-  percentualConcluido: 1,
-  totalDivergencias: 2,
+  cicloAtivo: {
+    id: "c1",
+    ubsId: "ubs",
+    numeroCiclo: "2026/10",
+    iniciadoEm: "2026-10-01T12:00:00.000Z",
+    abertoPor: { id: "u1", nome: "Ana" },
+    totalItens: 100,
+    itensConferidos: 45,
+    percentualConcluido: 1,
+    totalDivergencias: 2,
+  },
 });
 assert.equal(ciclo?.percentualConcluido, 45);
-assert.equal(ciclo?.abertoPorNome, "Ana");
+assert.equal(ciclo?.abertoPor.nome, "Ana");
 assert.equal(lerCicloAtivo({ cicloAtivo: { id: "" } }), undefined);
 
 const historico = lerHistoricoInventario({
-  itens: [
-    { id: "1", numeroCiclo: "2026/09", numeroAta: "ATA-1", homologadoEm: "2026-09-30", farmaceuticoNome: "Ana", totalSobras: 1, totalFaltas: 0, status: "HOMOLOGADO" },
-    { id: "2", numeroCiclo: "2026/08", numeroAta: "ATA-2", homologadoEm: "2026-08-30", farmaceuticoNome: "Bia", totalSobras: 0, totalFaltas: 3, status: "CANCELADO" },
-    { id: "3", numeroCiclo: "2026/07", numeroAta: "ATA-3", homologadoEm: "2026-07-30", farmaceuticoNome: "Caio", totalSobras: 0, totalFaltas: 0 },
+  items: [
+    { id: "1", ubsId: "ubs", numeroCiclo: "2026/09", status: "HOMOLOGADO", iniciadoEm: "2026-09-01", homologadoEm: "2026-09-30", abertoPor: { id: "a", nome: "Ana" }, homologadoPor: { id: "a", nome: "Ana" }, totalItens: 10, itensConferidos: 10, percentualConcluido: 1, totalDivergencias: 1 },
+    { id: "2", ubsId: "ubs", numeroCiclo: "2026/08", status: "CANCELADO", iniciadoEm: "2026-08-01", homologadoEm: null, abertoPor: { id: "b", nome: "Bia" }, homologadoPor: null, totalItens: 10, itensConferidos: 0, percentualConcluido: 0, totalDivergencias: 3 },
+    { id: "3", ubsId: "ubs", numeroCiclo: "2026/07", status: "HOMOLOGADO", iniciadoEm: "2026-07-01", homologadoEm: "2026-07-30", abertoPor: { id: "c", nome: "Caio" }, homologadoPor: { id: "c", nome: "Caio" }, totalItens: 8, itensConferidos: 8, percentualConcluido: 1, totalDivergencias: 0 },
   ],
+  total: 3,
+  page: 1,
+  limit: 20,
 });
 assert.deepEqual(historico?.map((item) => item.id), ["1", "3"]);
 assert.equal(lerHistoricoInventario({ outra: true }), null);

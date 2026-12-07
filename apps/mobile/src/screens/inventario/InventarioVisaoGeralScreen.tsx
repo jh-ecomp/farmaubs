@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { formatarDataIsoParaBr, type InventarioCicloAtivoDTO, type InventarioHistoricoItemDTO } from "@farmaubs/shared";
+import { formatarDataIsoParaBr, type CicloAtivoResponseDto, type CicloHistoricoItemDto } from "@farmaubs/shared";
 import { theme } from "../../theme/tokens";
 import { BotaoVoltar } from "../components/BotaoVoltar";
 import { mesReferencia } from "./inventario-visao";
@@ -25,8 +25,8 @@ type InventarioVisaoGeralScreenProps = {
  */
 export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onVoltar }: InventarioVisaoGeralScreenProps) {
   const { ciclo, historico, carregando, atualizando, erro, erroHistorico, recarregar } = useCicloAtivo(apiBaseUrl, semConexao);
-  const [contagem, setContagem] = useState<InventarioCicloAtivoDTO | null>(null);
-  const [ata, setAta] = useState<InventarioHistoricoItemDTO | null>(null);
+  const [contagem, setContagem] = useState<CicloAtivoResponseDto | null>(null);
+  const [ata, setAta] = useState<CicloHistoricoItemDto | null>(null);
 
   if (contagem) {
     return (
@@ -52,16 +52,16 @@ export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onV
       <View style={styles.flex}>
         <View style={styles.topo}>
           <BotaoVoltar onPress={() => setAta(null)} rotulo="Voltar à visão geral">
-            <Text style={styles.titulo}>Ata {ata.numeroAta}</Text>
+            <Text style={styles.titulo}>{ata.numeroCiclo}</Text>
           </BotaoVoltar>
-          <Text style={styles.subtitulo}>{mes ? `${ata.numeroCiclo} · ${mes}` : ata.numeroCiclo}</Text>
+          <Text style={styles.subtitulo}>{mes || "Inventário homologado"}</Text>
         </View>
         <View style={styles.miolo}>
           <View style={styles.cartao}>
-            <Text style={styles.linha}>Homologada em {formatarDataIsoParaBr(ata.homologadoEm)}</Text>
-            <Text style={styles.linha}>Farmacêutico: {ata.farmaceuticoNome}</Text>
-            <Text style={styles.linha}>Sobras: {ata.totalSobras}</Text>
-            <Text style={styles.linha}>Faltas: {ata.totalFaltas}</Text>
+            <Text style={styles.linha}>Homologada em {formatarDataIsoParaBr(ata.homologadoEm ?? "")}</Text>
+            <Text style={styles.linha}>Farmacêutico: {ata.homologadoPor?.nome}</Text>
+            <Text style={styles.linha}>{ata.itensConferidos} de {ata.totalItens} itens contados</Text>
+            <Text style={styles.linha}>{ata.totalDivergencias === 1 ? "1 divergência" : `${ata.totalDivergencias} divergências`}</Text>
           </View>
         </View>
       </View>
@@ -101,9 +101,9 @@ export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onV
             <Pressable key={item.id} onPress={() => setAta(item)} accessibilityRole="button" style={styles.cartao}>
               <Text style={styles.nome}>{item.numeroCiclo}</Text>
               {mes ? <Text style={styles.detalhe}>{mes}</Text> : null}
-              <Text style={styles.detalhe}>Ata {item.numeroAta} · {formatarDataIsoParaBr(item.homologadoEm)}</Text>
-              <Text style={styles.detalhe}>{item.farmaceuticoNome}</Text>
-              <Text style={styles.detalhe}>Sobras {item.totalSobras} · Faltas {item.totalFaltas}</Text>
+              <Text style={styles.detalhe}>{formatarDataIsoParaBr(item.homologadoEm ?? "")}</Text>
+              <Text style={styles.detalhe}>{item.homologadoPor?.nome}</Text>
+              <Text style={styles.detalhe}>{item.totalDivergencias === 1 ? "1 divergência" : `${item.totalDivergencias} divergências`}</Text>
               <Text style={styles.link}>Ver ata</Text>
             </Pressable>
           );
@@ -113,14 +113,14 @@ export function InventarioVisaoGeralScreen({ apiBaseUrl, semConexao = false, onV
   );
 }
 
-function CartaoCiclo({ ciclo, onContar }: { ciclo: InventarioCicloAtivoDTO; onContar: () => void }) {
+function CartaoCiclo({ ciclo, onContar }: { ciclo: CicloAtivoResponseDto; onContar: () => void }) {
   const mes = mesReferencia(ciclo.numeroCiclo);
   const percentual = ciclo.percentualConcluido;
   return (
     <View style={styles.ciclo}>
       <Text style={styles.nome}>{ciclo.numeroCiclo}</Text>
       {mes ? <Text style={styles.detalhe}>{mes}</Text> : null}
-      <Text style={styles.detalhe}>Aberto em {formatarDataIsoParaBr(ciclo.iniciadoEm)} por {ciclo.abertoPorNome}</Text>
+      <Text style={styles.detalhe}>Aberto em {formatarDataIsoParaBr(ciclo.iniciadoEm)} por {ciclo.abertoPor.nome}</Text>
       <View
         style={styles.trilho}
         accessibilityRole="progressbar"

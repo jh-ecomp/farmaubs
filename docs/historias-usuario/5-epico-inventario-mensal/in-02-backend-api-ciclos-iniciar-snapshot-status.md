@@ -135,7 +135,7 @@ Funcionalidade: Ciclos de Inventário Mensal (Camadas A e C)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Caso de uso `IniciarCicloInventarioUseCase` implementado com inserção em lote (`batch insert`) de snapshot para performance.
-- [ ] Endpoints documentados com OpenAPI/Swagger.
-- [ ] Testes unitários (Camada A) cobrindo travas de unicidade de ciclo ativo e cálculo de percentual de conclusão.
-- [ ] Testes E2E (Camada C) validando fluxo de abertura, verificação de ativo e cancelamento.
+- [x] Caso de uso `IniciarCicloInventarioUseCase` implementado com inserção em lote (`batch insert`) de snapshot para performance.
+- [x] Endpoints documentados com OpenAPI/Swagger.
+- [x] Testes unitários (Camada A) cobrindo travas de unicidade de ciclo ativo e cálculo de percentual de conclusão.
+- [x] Testes E2E (Camada C) validando fluxo de abertura, verificação de ativo e cancelamento.

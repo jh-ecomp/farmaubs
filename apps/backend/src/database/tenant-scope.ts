@@ -111,4 +111,23 @@ export const TABLE_SCOPES: TableScope[] = [
     justification:
       "Itens dispensados vinculados ao atendimento e isolados por município (RF010, NF015, ADR-002).",
   },
+  // Módulo de inventário mensal (Épico 5 — IN-01):
+  {
+    table: "ciclos_inventario",
+    scope: "municipio",
+    justification:
+      "Ciclos de inventário mensal isolados por município/UBS (RF013, RF014, NF015, ADR-002).",
+  },
+  {
+    table: "inventario_itens",
+    scope: "municipio",
+    justification:
+      "Snapshot de saldos teóricos e contagens físicas por lote isolados por município/UBS (RF013, NF015, ADR-002).",
+  },
+  {
+    table: "atas_inventario",
+    scope: "municipio",
+    justification:
+      "Atas oficiais imutáveis de homologação de inventário isoladas por município/UBS (RF021, RF028, NF015, ADR-002).",
+  },
 ];

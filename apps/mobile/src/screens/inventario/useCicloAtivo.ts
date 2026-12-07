@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { InventarioCicloAtivoDTO, InventarioHistoricoItemDTO } from "@farmaubs/shared";
+import type { CicloAtivoResponseDto, CicloHistoricoItemDto } from "@farmaubs/shared";
 import { SessaoExpirada, TempoEsgotado } from "../../services/api";
 import { MENSAGEM_ACAO_OFFLINE } from "../../services/conectividade";
 import { inventarioService } from "../../services/inventario.service";
@@ -7,8 +7,8 @@ import { MENSAGEM_REDE } from "../login-form";
 
 /** [IN-MOB-01]: Ciclo ativo e os três últimos homologados. Sem TanStack: o app móvel usa fetchApi. */
 export function useCicloAtivo(apiBaseUrl: string, semConexao: boolean) {
-  const [ciclo, setCiclo] = useState<InventarioCicloAtivoDTO | null>(null);
-  const [historico, setHistorico] = useState<InventarioHistoricoItemDTO[]>([]);
+  const [ciclo, setCiclo] = useState<CicloAtivoResponseDto | null>(null);
+  const [historico, setHistorico] = useState<CicloHistoricoItemDto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
