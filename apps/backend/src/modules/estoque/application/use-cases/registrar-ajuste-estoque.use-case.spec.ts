@@ -194,4 +194,41 @@ describe("RegistrarAjusteEstoqueUseCase", () => {
       }),
     ).rejects.toBeInstanceOf(DadosAjusteInvalidosException);
   });
+
+  it("mantém o ajuste persistido e registra log quando o recálculo de alertas falha", async () => {
+    const repo = criarRepo(lotePadrao(50));
+    const logger = { error: jest.fn() };
+    const recalculoFake = {
+      recalcular: jest
+        .fn()
+        .mockRejectedValue(new Error("Falha simulada no ajuste")),
+    };
+
+    const resultado = await new RegistrarAjusteEstoqueUseCase(
+      repo,
+      logger,
+      recalculoFake,
+    ).execute(
+      "lote-1",
+      entrada({
+        tipoOperacao: "SAIDA",
+        quantidade: 5,
+        motivo: "AVARIA_FISICA",
+        justificativa: "Avaria física registrada para teste de resiliência",
+      }),
+      contexto,
+    );
+
+    expect(resultado.saldoAtualizado).toBe(45);
+    expect(repo.atualizarSaldo).toHaveBeenCalledWith("lote-1", 45);
+    expect(repo.registrarMovimentacao).toHaveBeenCalledTimes(1);
+    expect(recalculoFake.recalcular).toHaveBeenCalledWith({
+      municipioId: "mun-1",
+      ubsId: UBS,
+    });
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("Falha simulada no ajuste"),
+      expect.any(String),
+    );
+  });
 });

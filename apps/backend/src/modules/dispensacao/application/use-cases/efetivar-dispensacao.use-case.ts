@@ -22,6 +22,11 @@ import type {
   ItemPersistirDispensacao,
   LoteBloqueadoDispensacao,
 } from "../../domain/ports/dispensacao.repository.port";
+import {
+  recalcularAlertasSemInterromper,
+  type RecalculoAlertasLoggerPort,
+  type RecalculoAlertasPort,
+} from "../../../alertas/domain/ports/recalculo-alertas.port";
 
 export interface ContextoAtendimentoDispensacao {
   municipioId: string;
@@ -33,6 +38,8 @@ export interface ContextoAtendimentoDispensacao {
 export class EfetivarDispensacaoUseCase {
   constructor(
     private readonly dispensacaoRepository: DispensacaoRepositoryPort,
+    private readonly logger?: RecalculoAlertasLoggerPort,
+    private readonly recalculoAlertas?: RecalculoAlertasPort,
   ) {}
 
   /**
@@ -153,7 +160,7 @@ export class EfetivarDispensacaoUseCase {
       });
     }
 
-    return this.dispensacaoRepository.registrarDispensacaoAtomica({
+    const resultado = await this.dispensacaoRepository.registrarDispensacaoAtomica({
       municipioId: contexto.municipioId,
       unidadeId: contexto.unidadeId,
       dispensadorId: contexto.dispensadorId,
@@ -162,6 +169,15 @@ export class EfetivarDispensacaoUseCase {
       receitaEmissaoEm: request.receitaEmissaoEm,
       itens: itensPersistir,
     });
+
+    await recalcularAlertasSemInterromper(
+      this.recalculoAlertas,
+      this.logger,
+      { municipioId: contexto.municipioId, ubsId: contexto.unidadeId },
+      "dispensação",
+    );
+
+    return resultado;
   }
 
   private validarDadosPaciente(
