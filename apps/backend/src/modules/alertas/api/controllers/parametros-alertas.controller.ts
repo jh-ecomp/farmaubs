@@ -142,7 +142,11 @@ export class ParametrosAlertasController {
     }
   }
 
-  /** Monta o contexto do use case a partir da sessão (o CurrentUser já normaliza id). */
+  /**
+   * [NF009 / NF015]: Extrai o contexto mínimo de autorização e escopo da sessão autenticada.
+   * @param user - Payload da sessão já normalizado pelo CurrentUser.
+   * @returns Contexto de usuário consumido pelos casos de uso de parâmetros.
+   */
   private montarContexto(
     user: AuthenticatedUserPayload,
   ): ContextoUsuarioParametros {
@@ -154,7 +158,11 @@ export class ParametrosAlertasController {
     };
   }
 
-  /** Converte erros de domínio em exceções HTTP; erros desconhecidos seguem sem alteração. */
+  /**
+   * [RF027]: Traduz exceções puras de domínio em exceções HTTP sem mascarar falhas inesperadas.
+   * @param error - Erro capturado na execução do caso de uso.
+   * @returns Exceção HTTP correspondente (400, 403, 404) ou o próprio erro original.
+   */
   private mapearErro(error: unknown): unknown {
     if (
       error instanceof UbsNaoInformadaException ||

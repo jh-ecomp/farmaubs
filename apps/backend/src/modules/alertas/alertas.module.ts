@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
 import { AcessoModule } from "../acesso/acesso.module";
 import {
   AUDIT_REPOSITORY_PORT,
@@ -17,6 +18,9 @@ import {
 } from "./domain/ports/recalculo-alertas.port";
 import { ParametrosOperacionaisPgRepository } from "./infrastructure/adapters/parametros-operacionais-pg.repository";
 import { RecalculoAlertasProvisorioAdapter } from "./infrastructure/adapters/recalculo-alertas-provisorio.adapter";
+import { AlertaEstoqueEntity } from "./infrastructure/persistence/entities/alerta-estoque.entity";
+import { OutboxEventEntity } from "./infrastructure/persistence/entities/outbox-event.entity";
+import { ParametroOperacionalUbsEntity } from "./infrastructure/persistence/entities/parametro-operacional-ubs.entity";
 
 /**
  * [RF026 / RF027 / RF028]: Módulo de alertas e parâmetros operacionais da UBS. Instancia os casos de uso
@@ -24,7 +28,14 @@ import { RecalculoAlertasProvisorioAdapter } from "./infrastructure/adapters/rec
  * até a AL-03; a auditoria vem do AcessoModule.
  */
 @Module({
-  imports: [AcessoModule],
+  imports: [
+    TypeOrmModule.forFeature([
+      ParametroOperacionalUbsEntity,
+      AlertaEstoqueEntity,
+      OutboxEventEntity,
+    ]),
+    AcessoModule,
+  ],
   controllers: [ParametrosAlertasController],
   providers: [
     ParametrosOperacionaisPgRepository,
