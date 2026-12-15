@@ -262,7 +262,11 @@ describe("IN-01 — Integridade do Schema de Inventário Mensal (Camada B)", () 
       `DELETE FROM movimentacoes_estoque WHERE tipo_movimentacao IN ('AJUSTE_ENTRADA_INVENTARIO', 'AJUSTE_SAIDA_INVENTARIO')`,
     );
 
-    await ds.undoLastMigration();
+    // Reverte da mais recente até a de inventário: migrations posteriores (ex.: AL-01)
+    // não podem fazer o teste desfazer a migration errada.
+    while (await tableExists(ds, "ciclos_inventario")) {
+      await ds.undoLastMigration();
+    }
 
     for (const tabela of TABELAS_INVENTARIO) {
       expect(await tableExists(ds, tabela)).toBe(false);
