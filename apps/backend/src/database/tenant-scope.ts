@@ -14,6 +14,25 @@ export interface TableScope {
  * schema divergente, quebra o teste.
  */
 export const TABLE_SCOPES: TableScope[] = [
+  // Módulo de alertas e notificações (Épico 6 — AL-01):
+  {
+    table: "parametros_operacionais_ubs",
+    scope: "municipio",
+    justification:
+      "Limiares de alerta e preferências de e-mail por UBS, isolados por município (RF027, NF015, ADR-002, ADR-016).",
+  },
+  {
+    table: "alertas_estoque",
+    scope: "municipio",
+    justification:
+      "Ocorrências de alerta de vencimento e ruptura por UBS, isoladas por município (RF022, RF023, NF015, ADR-002, ADR-016).",
+  },
+  {
+    table: "outbox_events",
+    scope: "municipio",
+    justification:
+      "Fila Transactional Outbox de eventos de alerta, isolada por município; histórico preservado (ADR-004, RF028, NF015).",
+  },
   // Módulo de acesso (ADR-006): globais, pois definem identidade e escopo
   {
     table: "municipios",

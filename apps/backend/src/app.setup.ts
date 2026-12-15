@@ -111,6 +111,10 @@ export function configureApp(app: INestApplication): void {
         "Estoque",
         "Controle de saldos, ajustes, rastreabilidade e relatórios (RF005, RF020, RF028)",
       )
+      .addTag(
+        "Alertas e Parâmetros",
+        "Parâmetros operacionais da UBS e alertas de estoque (RF022, RF023, RF027)",
+      )
       .addTag("health", "Verificação de saúde do serviço e banco de dados")
       .addBearerAuth(
         {
