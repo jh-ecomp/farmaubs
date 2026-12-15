@@ -61,6 +61,8 @@ describe("ParametrosOperacionaisUbs", () => {
     [0, 1],
     [10, 10],
     [120, 60],
+    [Number.NaN, 15],
+    [Number.POSITIVE_INFINITY, 15],
   ])("padrão com CAF da UBS %s usa %s", (cafUbs, esperado) => {
     expect(
       ParametrosOperacionaisUbs.padrao(cafUbs).valores.cafLeadTimeDays,

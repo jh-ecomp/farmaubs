@@ -1,5 +1,6 @@
 import { Logger, Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { TypeOrmModule } from "@nestjs/typeorm";
 import { AcessoModule } from "../acesso/acesso.module";
 import {
   AUDIT_REPOSITORY_PORT,
@@ -47,13 +48,23 @@ import { ParametrosOperacionaisPgRepository } from "./infrastructure/adapters/pa
 import { RecalculoAlertasRealAdapter } from "./infrastructure/adapters/recalculo-alertas-real.adapter";
 import { AlertasDiarioJob } from "./infrastructure/jobs/alertas-diario.job";
 import { OutboxAlertasWorker } from "./infrastructure/jobs/outbox-alertas.worker";
+import { AlertaEstoqueEntity } from "./infrastructure/persistence/entities/alerta-estoque.entity";
+import { OutboxEventEntity } from "./infrastructure/persistence/entities/outbox-event.entity";
+import { ParametroOperacionalUbsEntity } from "./infrastructure/persistence/entities/parametro-operacional-ubs.entity";
 
 /**
  * [RF022 / RF023 / RF026 / RF027 / RF028]: Módulo de alertas e parâmetros operacionais da UBS.
  * Instancia os casos de uso puros via useFactory, ligando-os aos adaptadores PG pelas portas.
  */
 @Module({
-  imports: [AcessoModule],
+  imports: [
+    TypeOrmModule.forFeature([
+      ParametroOperacionalUbsEntity,
+      AlertaEstoqueEntity,
+      OutboxEventEntity,
+    ]),
+    AcessoModule,
+  ],
   controllers: [ParametrosAlertasController, AlertasController],
   providers: [
     ParametrosOperacionaisPgRepository,

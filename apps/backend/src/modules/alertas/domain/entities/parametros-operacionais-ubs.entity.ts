@@ -46,13 +46,19 @@ export class ParametrosOperacionaisUbs {
    */
   static padrao(cafLeadTimeDaysUbs: number): ParametrosOperacionaisUbs {
     const { min, max } = FAIXAS_PARAMETROS_UBS.cafLeadTimeDays;
+    const cafNormalizado = Number.isFinite(cafLeadTimeDaysUbs)
+      ? Math.min(Math.max(Math.trunc(cafLeadTimeDaysUbs), min), max)
+      : PADROES_PARAMETROS_UBS.cafLeadTimeDays;
     return ParametrosOperacionaisUbs.criar({
       ...PADROES_PARAMETROS_UBS,
-      cafLeadTimeDays: Math.min(Math.max(cafLeadTimeDaysUbs, min), max),
+      cafLeadTimeDays: cafNormalizado,
     });
   }
 
-  /** [RF027]: Ponto de pedido em dias (CAF + segurança). */
+  /**
+   * [RF027]: Calcula o ponto de pedido da UBS em dias de cobertura (CAF + segurança).
+   * @returns Soma de cafLeadTimeDays e estoqueSegurancaDias.
+   */
   get pontoPedidoDias(): number {
     return calcularPontoPedidoDias(
       this.valores.cafLeadTimeDays,

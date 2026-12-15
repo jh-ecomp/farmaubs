@@ -139,6 +139,12 @@ export class ParametrosOperacionaisPgRepository implements RepositorioParametros
     }
   }
 
+  /**
+   * [RF027 / ADR-008]: Consulta a UBS na transação ativa, opcionalmente travando a linha para escrita.
+   * @param ubsId - UUID da UBS consultada.
+   * @param bloquear - Quando true, aplica FOR UPDATE OF u para serializar atualizações concorrentes.
+   * @returns Dados operacionais da UBS ou null se inexistente/fora do tenant (RLS).
+   */
   private async carregarUbs(
     ubsId: string,
     bloquear: boolean,
