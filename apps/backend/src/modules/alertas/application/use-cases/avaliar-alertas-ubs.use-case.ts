@@ -194,6 +194,17 @@ export class AvaliarAlertasUbsUseCase {
     };
   }
 
+  /**
+   * [AL-03 / RF022 / RF023]: Avalia todos os lotes e produtos do snapshot e produz os alertas vigentes.
+   * @param contexto - Lotes com saldo e histórico consolidado da UBS.
+   * @param hoje - Data civil de referência (AAAA-MM-DD em America/Sao_Paulo).
+   * @param limiarVencimentoDias - Limiar de vencimento configurado na UBS.
+   * @param janelaConsumoDias - Janela de apuração do consumo médio diário.
+   * @param cafLeadTimeDays - Prazo médio de entrega da CAF.
+   * @param estoqueSegurancaDias - Margem de estoque de segurança.
+   * @param pontoPedidoDias - Soma de CAF + estoque de segurança.
+   * @returns Lista de candidatos a alerta para upsert no banco.
+   */
   private montarCandidatos(
     contexto: Awaited<
       ReturnType<RepositorioAlertasEstoquePort["carregarContextoAvaliacao"]>
@@ -294,6 +305,18 @@ export class AvaliarAlertasUbsUseCase {
     return candidatos;
   }
 
+  /**
+   * [AL-03 / RF022 / NF003]: Monta título e descrição em português para alertas de validade por lote.
+   * @param tipoAlerta - VENCIDO ou VENCIMENTO_PROXIMO.
+   * @param diasParaVencer - Dias restantes até a validade (negativo quando vencido).
+   * @param numeroLote - Código do lote avaliado.
+   * @param produtoNome - Nome comercial ou princípio ativo do medicamento.
+   * @param apresentacao - Apresentação farmacêutica.
+   * @param dataValidade - Data de validade ISO (AAAA-MM-DD).
+   * @param saldoAtual - Quantidade atual no lote.
+   * @param unidadeMedida - Unidade de medida do medicamento.
+   * @returns Título truncado ao limite do banco e descrição detalhada.
+   */
   private descreverVencimento(
     tipoAlerta: "VENCIDO" | "VENCIMENTO_PROXIMO",
     diasParaVencer: number,
@@ -330,6 +353,20 @@ export class AvaliarAlertasUbsUseCase {
     };
   }
 
+  /**
+   * [AL-03 / RF023 / NF003]: Monta título e descrição em português para alertas consolidados de ruptura.
+   * @param tipoAlerta - ESTOQUE_ZERADO ou RISCO_RUPTURA.
+   * @param severidade - CRITICO ou ATENCAO.
+   * @param coberturaDias - Cobertura estimada em dias.
+   * @param produtoNome - Nome do medicamento.
+   * @param apresentacao - Apresentação farmacêutica.
+   * @param saldoValido - Soma dos saldos dos lotes não vencidos.
+   * @param unidadeMedida - Unidade de medida do medicamento.
+   * @param cmd - Consumo médio diário arredondado.
+   * @param cafLeadTimeDays - Prazo médio de entrega da CAF.
+   * @param pontoPedidoDias - Ponto de pedido em dias (CAF + segurança).
+   * @returns Título truncado ao limite do banco e descrição detalhada.
+   */
   private descreverRuptura(
     tipoAlerta: "ESTOQUE_ZERADO" | "RISCO_RUPTURA",
     severidade: SeveridadeAlertaEstoque,

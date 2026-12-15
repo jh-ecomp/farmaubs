@@ -29,9 +29,9 @@
      - Se $\text{CoberturaDias} \le \text{cafLeadTimeDays}$: alerta `RISCO_RUPTURA` com severidade `CRITICO`;
      - Se $\text{cafLeadTimeDays} < \text{CoberturaDias} \le (\text{cafLeadTimeDays} + \text{estoqueSegurancaDias})$: alerta `RISCO_RUPTURA` com severidade `ATENCAO`.
 3. **Regra de Avaliação por Lote para Vencimento (RF022)**:
-   - Avalia individualmente cada lote com `saldo_atual > 0`:
-     - Se $\text{diasParaVencer} \le 0$: tipo `VENCIDO`, severidade `CRITICO`;
-     - Se $0 < \text{diasParaVencer} \le 30$: tipo `VENCIMENTO_PROXIMO`, severidade `CRITICO`;
+   - Avalia individualmente cada lote com `saldo_atual > 0` (alinhado ao FEFO: lote válido tem `data_validade >= hoje`):
+     - Se $\text{diasParaVencer} < 0$: tipo `VENCIDO`, severidade `CRITICO`;
+     - Se $0 \le \text{diasParaVencer} \le 30$: tipo `VENCIMENTO_PROXIMO`, severidade `CRITICO`;
      - Se $30 < \text{diasParaVencer} \le \text{limiarVencimentoDias}$: tipo `VENCIMENTO_PROXIMO`, severidade `ATENCAO`.
 4. **Gatilhos de Avaliação e Auto-Resolução**:
    - O motor é acionado:

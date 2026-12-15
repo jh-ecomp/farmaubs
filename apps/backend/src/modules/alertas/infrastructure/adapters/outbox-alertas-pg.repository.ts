@@ -167,6 +167,11 @@ export class OutboxAlertasPgRepository implements OutboxAlertasRepositoryPort {
     return Boolean(rows[0]?.ok);
   }
 
+  /**
+   * [AL-04]: Converte uma linha SQL de `outbox_events` para o modelo de domínio do evento.
+   * @param row - Registro retornado pela função `outbox_reservar_eventos_pendentes`.
+   * @returns Evento outbox tipado com datas convertidas para `Date`.
+   */
   private mapearEvento(row: OutboxRow): EventoOutboxAlerta {
     return {
       id: row.id,

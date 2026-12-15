@@ -36,6 +36,11 @@ const TIPOS_VENCIMENTO = new Set<TipoAlertaEstoque>([
   "VENCIDO",
 ]);
 
+/**
+ * [AL-04 / NF003]: Escapa caracteres especiais HTML para evitar injeção no template de e-mail.
+ * @param valor - Texto livre vindo de dados da UBS ou medicamento.
+ * @returns Texto seguro para interpolação em HTML.
+ */
 function escaparHtml(valor: string): string {
   return valor
     .replace(/&/g, "&amp;")
@@ -45,6 +50,11 @@ function escaparHtml(valor: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/**
+ * [AL-04 / NF003]: Traduz o código do tipo de alerta para rótulo legível em português.
+ * @param tipo - Código do tipo de alerta de estoque.
+ * @returns Rótulo amigável para assunto e corpo do e-mail.
+ */
 function rotuloTipoAlerta(tipo: TipoAlertaEstoque): string {
   switch (tipo) {
     case "VENCIDO":
@@ -58,6 +68,11 @@ function rotuloTipoAlerta(tipo: TipoAlertaEstoque): string {
   }
 }
 
+/**
+ * [AL-04 / NF003]: Converte data ISO (AAAA-MM-DD) para formato brasileiro (DD/MM/AAAA).
+ * @param dataIso - Data ISO opcional.
+ * @returns Data formatada em pt-BR ou "Não informada" quando nula.
+ */
 function formatarDataPtBr(dataIso: string | null): string {
   if (!dataIso) return "Não informada";
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dataIso);
@@ -65,6 +80,11 @@ function formatarDataPtBr(dataIso: string | null): string {
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
+/**
+ * [AL-04 / ADR-004]: Calcula o atraso de backoff exponencial (2^tentativas * 30s).
+ * @param tentativasJaIncrementadas - Contador de tentativas já incrementado após a falha.
+ * @returns Atraso em segundos até a próxima tentativa.
+ */
 function calcularAtrasoBackoffSegundos(tentativasJaIncrementadas: number): number {
   return 2 ** tentativasJaIncrementadas * BACKOFF_BASE_SEGUNDOS;
 }
@@ -122,6 +142,12 @@ export class ProcessarEventosOutboxAlertasUseCase {
     return resumo;
   }
 
+  /**
+   * [AL-04 / RF027 / ADR-004]: Processa um evento reservado verificando preferências, destinatários e backoff em falha.
+   * @param evento - Evento outbox já reservado em status PROCESSANDO.
+   * @param agora - Instante de referência do ciclo.
+   * @param resumo - Acumulador de métricas do lote atualizado por efeito colateral.
+   */
   private async processarEvento(
     evento: EventoOutboxAlerta,
     agora: Date,
@@ -203,6 +229,12 @@ export class ProcessarEventosOutboxAlertasUseCase {
     }
   }
 
+  /**
+   * [AL-04 / RF027]: Verifica se a UBS habilitou notificação por e-mail para a categoria do alerta.
+   * @param tipoAlerta - Tipo de alerta de vencimento ou ruptura.
+   * @param preferencias - Preferências gravadas da UBS (ou null para padrão habilitado).
+   * @returns Verdadeiro quando o envio está autorizado pela UBS.
+   */
   private notificacaoHabilitada(
     tipoAlerta: TipoAlertaEstoque,
     preferencias: PreferenciasEmailUbs | null,
@@ -216,6 +248,12 @@ export class ProcessarEventosOutboxAlertasUseCase {
       : prefs.notificarEmailRuptura;
   }
 
+  /**
+   * [AL-04 / NF003]: Monta assunto, corpo em texto plano e HTML escapado para o e-mail de alerta sanitário.
+   * @param payload - Dados do evento gravado em outbox_events.
+   * @param destinatarios - Farmacêuticos responsáveis ativos da UBS.
+   * @returns DTO pronto para envio pela porta de notificação.
+   */
   private montarNotificacaoEmail(
     payload: PayloadEventoAlertaOutbox,
     destinatarios: Array<{ nome: string; email: string }>,

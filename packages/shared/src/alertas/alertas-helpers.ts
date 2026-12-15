@@ -10,6 +10,12 @@ export const LIMIAR_VENCIMENTO_CRITICO_DIAS = 30;
 const MS_POR_DIA = 86_400_000;
 const FORMATO_DATA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+/**
+ * [AL-03 / RF022]: Converte string civil 'AAAA-MM-DD' em timestamp UTC validando data existente no calendário.
+ * @param data - Data civil no formato ISO curto.
+ * @returns Milissegundos UTC correspondentes à 00h00 da data informada.
+ * @throws {RangeError} Quando o formato é inválido ou a data não existe (ex.: 2026-02-30).
+ */
 function parseDataCivilUtc(data: string): number {
   const match = FORMATO_DATA_ISO.exec(data);
   if (!match) {
@@ -77,6 +83,11 @@ export function avaliarSeveridadeVencimento(
   return { tipoAlerta: "VENCIMENTO_PROXIMO", severidade: "ATENCAO" };
 }
 
+/**
+ * [AL-03 / ADR-010]: Garante que todos os parâmetros numéricos recebidos são finitos e não negativos.
+ * @param pares - Lista de tuplas [nomeDoCampo, valor] a validar.
+ * @throws {RangeError} Se qualquer valor for NaN, infinito ou menor que zero.
+ */
 function validarNaoNegativos(
   pares: ReadonlyArray<readonly [string, number]>,
 ): void {
@@ -87,6 +98,16 @@ function validarNaoNegativos(
   }
 }
 
+/**
+ * [AL-03 / RF023 / ADR-010]: Classifica o alerta de ruptura a partir do saldo válido e da cobertura calculada.
+ * @param saldoValido - Soma dos saldos dos lotes não vencidos.
+ * @param cmd - Consumo médio diário para exibição.
+ * @param coberturaDias - Cobertura inteira em dias, ou null quando CMD é zero.
+ * @param leadTimeDias - Prazo médio de entrega da CAF.
+ * @param segurancaDias - Estoque de segurança em dias.
+ * @param possuiHistorico - Indica se o produto já possui lote ou movimentação na UBS.
+ * @returns Alerta de ESTOQUE_ZERADO/RISCO_RUPTURA ou null se a cobertura estiver segura.
+ */
 function classificarRupturaPorCobertura(
   saldoValido: number,
   cmd: number,

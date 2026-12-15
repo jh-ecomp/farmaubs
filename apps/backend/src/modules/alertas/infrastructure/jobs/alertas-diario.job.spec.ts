@@ -205,14 +205,14 @@ describe("AlertasDiarioJob (Camada A)", () => {
       expect(qrListagem.release).toHaveBeenCalledTimes(1);
 
       expect(qrUbs1.query).toHaveBeenCalledWith(
-        "SELECT set_config('app.municipio_id', $1, true)",
+        "SELECT set_config('app.municipio_id', $1, true), set_config('app.is_admin', 'false', true)",
         ["mun-1"],
       );
       expect(qrUbs1.rollbackTransaction).toHaveBeenCalledTimes(1);
       expect(qrUbs1.release).toHaveBeenCalledTimes(1);
 
       expect(qrUbs2.query).toHaveBeenCalledWith(
-        "SELECT set_config('app.municipio_id', $1, true)",
+        "SELECT set_config('app.municipio_id', $1, true), set_config('app.is_admin', 'false', true)",
         ["mun-2"],
       );
       expect(qrUbs2.commitTransaction).toHaveBeenCalledTimes(1);

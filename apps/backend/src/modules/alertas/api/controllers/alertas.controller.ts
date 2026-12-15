@@ -276,6 +276,11 @@ export class AlertasController {
     }
   }
 
+  /**
+   * [NF009 / NF015]: Extrai o contexto mínimo de autorização e escopo da sessão autenticada.
+   * @param user - Payload da sessão já normalizado pelo CurrentUser.
+   * @returns Contexto de usuário consumido pelos casos de uso de alertas.
+   */
   private montarContexto(
     user: AuthenticatedUserPayload,
   ): ContextoUsuarioParametros {
@@ -287,6 +292,11 @@ export class AlertasController {
     };
   }
 
+  /**
+   * [AL-03 / RF022 / RF023]: Traduz exceções puras de domínio em exceções HTTP sem mascarar falhas inesperadas.
+   * @param error - Erro capturado na execução do caso de uso.
+   * @returns Exceção HTTP correspondente (400, 403, 404) ou o próprio erro original.
+   */
   private mapearErro(error: unknown): unknown {
     if (error instanceof UbsNaoInformadaException) {
       return new BadRequestException(error.message);

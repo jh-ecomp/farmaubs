@@ -127,9 +127,6 @@ export class ResendEmailServiceAdapter implements ServicoEmailPort {
       });
 
       if (!response.ok) {
-        this.logger.error(
-          `Falha HTTP ${response.status} ao enviar e-mail transacional (destinatarios=${destinatarios.length}${ref})`,
-        );
         throw new Error(`Provedor de e-mail retornou HTTP ${response.status}`);
       }
 

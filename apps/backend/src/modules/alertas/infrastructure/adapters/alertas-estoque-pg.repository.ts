@@ -30,6 +30,11 @@ const CARACTER_ESCAPE = "!";
 const normalizarColuna = (coluna: string): string =>
   `translate(lower(COALESCE(${coluna}, '')), '${ACENTOS}', '${SEM_ACENTOS}')`;
 
+/**
+ * [AL-03 / NF003]: Normaliza termo de busca removendo acentos e escapando curingas LIKE (`!`, `%`, `_`).
+ * @param termo - Texto livre informado pelo usuário no filtro de alertas.
+ * @returns Padrão seguro para uso em `LIKE ... ESCAPE '!'`.
+ */
 function montarPadraoBusca(termo: string): string {
   const normalizado = termo
     .normalize("NFD")
@@ -39,12 +44,22 @@ function montarPadraoBusca(termo: string): string {
   return `%${normalizado}%`;
 }
 
+/**
+ * [AL-03]: Converte valor de timestamp retornado pelo driver pg para string ISO 8601.
+ * @param valor - Instância `Date` ou string de data/hora.
+ * @returns Carimbo de tempo formatado em ISO 8601.
+ */
 function toIsoString(valor: Date | string): string {
   return valor instanceof Date
     ? valor.toISOString()
     : new Date(valor).toISOString();
 }
 
+/**
+ * [AL-03]: Normaliza coluna DATE do driver pg para string civil `AAAA-MM-DD`.
+ * @param valor - Instância `Date` ou string de data.
+ * @returns Data civil no formato ISO curto.
+ */
 function toDateIso(valor: Date | string): string {
   return valor instanceof Date
     ? valor.toISOString().slice(0, 10)

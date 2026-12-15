@@ -36,6 +36,9 @@ export class OutboxAlertasWorker implements OnModuleInit, OnModuleDestroy {
     private readonly logger?: AlertasDiarioLoggerPort,
   ) {}
 
+  /**
+   * [AL-04]: Inicia o polling periódico do outbox na subida do módulo quando habilitado.
+   */
   onModuleInit(): void {
     this.destruido = false;
     if (!this.isEnabled()) {
@@ -44,6 +47,9 @@ export class OutboxAlertasWorker implements OnModuleInit, OnModuleDestroy {
     this.agendarProximoCiclo();
   }
 
+  /**
+   * [AL-04]: Interrompe o agendamento de novos ciclos no encerramento gracioso do módulo.
+   */
   onModuleDestroy(): void {
     this.destruido = true;
     if (this.timer) {
@@ -71,6 +77,10 @@ export class OutboxAlertasWorker implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /**
+   * [AL-04]: Verifica na configuração de ambiente se o worker do outbox está habilitado.
+   * @returns Verdadeiro quando o worker deve rodar neste processo.
+   */
   private isEnabled(): boolean {
     return isOutboxWorkerEnabled({
       NODE_ENV: this.config.get<string>("NODE_ENV"),
@@ -78,6 +88,10 @@ export class OutboxAlertasWorker implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * [AL-04]: Lê `OUTBOX_POLL_INTERVAL_MS` aplicando fallback seguro para 15000 ms.
+   * @returns Intervalo positivo em milissegundos entre ciclos de polling.
+   */
   private obterIntervaloMs(): number {
     const bruto = this.config.get<string>("OUTBOX_POLL_INTERVAL_MS");
     const parsed = bruto ? parseInt(bruto, 10) : NaN;
@@ -86,6 +100,9 @@ export class OutboxAlertasWorker implements OnModuleInit, OnModuleDestroy {
       : DEFAULT_OUTBOX_POLL_INTERVAL_MS;
   }
 
+  /**
+   * [AL-04]: Agenda o próximo ciclo com `setTimeout().unref()` para não bloquear shutdown/testes.
+   */
   private agendarProximoCiclo(): void {
     if (this.destruido) {
       return;
@@ -97,6 +114,9 @@ export class OutboxAlertasWorker implements OnModuleInit, OnModuleDestroy {
     this.timer.unref();
   }
 
+  /**
+   * [AL-04]: Executa um ciclo do worker registrando eventuais falhas e reagenda no `finally`.
+   */
   private async dispararCicloEReagendar(): Promise<void> {
     try {
       await this.executarCiclo();

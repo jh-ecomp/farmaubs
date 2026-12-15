@@ -31,6 +31,12 @@ export interface ResumoCicloDiarioAlertas {
   falhas: number;
 }
 
+/**
+ * [RF022 / NF003]: Calcula o deslocamento UTC em milissegundos de um fuso IANA no instante informado.
+ * @param instante - Data de referência para leitura das partes locais.
+ * @param timeZone - Identificador IANA (ex.: America/Sao_Paulo).
+ * @returns Offset em milissegundos (negativo para fusos a oeste de UTC).
+ */
 function obterOffsetFusoMs(instante: Date, timeZone: string): number {
   const partes = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -97,6 +103,9 @@ export class AlertasDiarioJob implements OnModuleInit, OnModuleDestroy {
     private readonly logger?: AlertasDiarioLoggerPort,
   ) {}
 
+  /**
+   * [AL-03]: Inicializa o agendamento diário na subida do módulo quando habilitado por ambiente.
+   */
   onModuleInit(): void {
     this.destruido = false;
     if (!this.isEnabled()) {
@@ -105,6 +114,9 @@ export class AlertasDiarioJob implements OnModuleInit, OnModuleDestroy {
     this.agendarProximoCiclo();
   }
 
+  /**
+   * [AL-03]: Cancela o timer pendente no encerramento gracioso do módulo.
+   */
   onModuleDestroy(): void {
     this.destruido = true;
     if (this.timer) {
@@ -153,6 +165,10 @@ export class AlertasDiarioJob implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  /**
+   * [AL-03]: Consulta a flag de ambiente para decidir se o job diário deve rodar neste processo.
+   * @returns Verdadeiro quando o job diário está habilitado.
+   */
   private isEnabled(): boolean {
     return isAlertasDailyJobEnabled({
       NODE_ENV: this.config.get<string>("NODE_ENV"),
@@ -162,6 +178,9 @@ export class AlertasDiarioJob implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * [AL-03 / NF003]: Agenda o próximo disparo para 00h00 em America/Sao_Paulo com timer `.unref()`.
+   */
   private agendarProximoCiclo(): void {
     if (this.destruido) {
       return;
@@ -173,6 +192,9 @@ export class AlertasDiarioJob implements OnModuleInit, OnModuleDestroy {
     this.timer.unref();
   }
 
+  /**
+   * [AL-03]: Executa o ciclo diário tratando falhas globais e reagenda o próximo dia no `finally`.
+   */
   private async dispararCicloEReagendar(): Promise<void> {
     try {
       await this.executarCicloDiario();
@@ -219,14 +241,20 @@ export class AlertasDiarioJob implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /**
+   * [AL-03 / ADR-016]: Avalia uma UBS em QueryRunner e transação isolados com RLS municipal explícito.
+   * @param ubs - Identificadores da UBS e de seu município.
+   * @param agora - Instante de referência do ciclo.
+   */
   private async processarUbs(ubs: UbsAlvoDiario, agora: Date): Promise<void> {
     const qr: QueryRunner = this.dataSource.createQueryRunner();
     await qr.connect();
     await qr.startTransaction();
     try {
-      await qr.query(`SELECT set_config('app.municipio_id', $1, true)`, [
-        ubs.municipioId,
-      ]);
+      await qr.query(
+        `SELECT set_config('app.municipio_id', $1, true), set_config('app.is_admin', 'false', true)`,
+        [ubs.municipioId],
+      );
       await this.transactionContext.run(qr, () =>
         this.avaliarAlertasUbsUseCase.execute(ubs.id, agora),
       );
