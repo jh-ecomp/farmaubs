@@ -99,10 +99,10 @@ Este documento serve como índice consolidado para acompanhar a especificação 
 ## Épico 5: Inventário Mensal
 | ID | Camada | Título | Redação (.md) | Implementação | Contra-parte |
 | --- | --- | --- | --- | --- | --- |
-| IN-01 | Backend | Migrações do schema de inventário (`ciclos_inventario`, `atas`, etc.) | ✅ Redigida | ⏳ Não iniciada | — |
-| IN-02 | Backend | API de Ciclos: início de ciclo, congelamento de saldo e rascunho | ✅ Redigida | ⏳ Não iniciada | — |
-| IN-03 | Backend | API de Contagem: lançamento físico por lote e cálculo de divergências | ✅ Redigida | ⏳ Não iniciada | — |
-| IN-04 | Backend | API de Homologação: acerto de saldos, Ata Oficial e XLSX | ✅ Redigida | ⏳ Não iniciada | — |
+| IN-01 | Backend | Migrações do schema de inventário (`ciclos_inventario`, `atas`, etc.) | ✅ Redigida | ✅ Concluída | — |
+| IN-02 | Backend | API de Ciclos: início de ciclo, congelamento de saldo e rascunho | ✅ Redigida | ✅ Concluída | — |
+| IN-03 | Backend | API de Contagem: lançamento físico por lote e cálculo de divergências | ✅ Redigida | ✅ Concluída | — |
+| IN-04 | Backend | API de Homologação: acerto de saldos, Ata Oficial e XLSX | ✅ Redigida | ✅ Concluída | — |
 | IN-05 | Frontend | Tela de visão geral: histórico de ciclos, indicador ativo e início | ✅ Redigida | ⏳ Não iniciada | IN-MOB-01 |
 | IN-06 | Frontend | Formulário de contagem física: digitação por lote e salvamento contínuo | ✅ Redigida | ⏳ Não iniciada | IN-MOB-02 |
 | IN-07 | Frontend | Mapa de conciliação: comparação em tempo real e seletor de motivos | ✅ Redigida | ⏳ Não iniciada | IN-MOB-03 |
@@ -118,10 +118,10 @@ Este documento serve como índice consolidado para acompanhar a especificação 
 ## Épico 6: Alertas, Notificações e Parâmetros Operacionais (Novo Incremento 2)
 | ID | Camada | Título | Redação (.md) | Implementação | Contra-parte |
 | --- | --- | --- | --- | --- | --- |
-| AL-01 | Backend | Migrações do schema de alertas, parâmetros operacionais por UBS e fila `outbox_events` (RF022, RF023, RF027, ADR-004) | ✅ Redigida | ⏳ Não iniciada | — |
-| AL-02 | Backend | API de Parâmetros Operacionais da UBS: consulta, atualização validada, auditoria e recálculo imediato (RF026, RF027, RF028) | ✅ Redigida | ⏳ Não iniciada | — |
-| AL-03 | Backend | Motor de Avaliação e API de Alertas: detecção contínua de vencimento próximo e risco de ruptura por cobertura em dias (RF022, RF023) | ✅ Redigida | ⏳ Não iniciada | — |
-| AL-04 | Backend | Worker Outbox e Notificações por E-mail: processamento assíncrono idempotente de alertas críticos (RF022, RF023, ADR-004) | ✅ Redigida | ⏳ Não iniciada | — |
+| AL-01 | Backend | Migrações do schema de alertas, parâmetros operacionais por UBS e fila `outbox_events` (RF022, RF023, RF027, ADR-004) | ✅ Redigida | ✅ Concluída | — |
+| AL-02 | Backend | API de Parâmetros Operacionais da UBS: consulta, atualização validada, auditoria e recálculo imediato (RF026, RF027, RF028) | ✅ Redigida | ✅ Concluída | — |
+| AL-03 | Backend | Motor de Avaliação e API de Alertas: detecção contínua de vencimento próximo e risco de ruptura por cobertura em dias (RF022, RF023) | ✅ Redigida | 🚧 Em andamento | — |
+| AL-04 | Backend | Worker Outbox e Notificações por E-mail: processamento assíncrono idempotente de alertas críticos (RF022, RF023, ADR-004) | ✅ Redigida | 🚧 Em andamento | — |
 | AL-05 | Frontend | Sino de Notificações no Cabeçalho e Drawer Rápido: contador de não lidos, pré-visualização e marcação de leitura (RF022, RF023) | ✅ Redigida | ⏳ Não iniciada | AL-MOB-01 |
 | AL-06 | Frontend | Tela Central de Alertas: abas de Vencimento Próximo e Risco de Ruptura, filtros de criticidade e atalhos operacionais (RF022, RF023) | ✅ Redigida | ⏳ Não iniciada | AL-MOB-01 |
 | AL-07 | Frontend | Configuração de Parâmetros Operacionais da UBS: limiar de vencimento, estoque de segurança e *lead time* CAF (RF027, NF009) | ✅ Redigida | ⏳ Não iniciada | AL-MOB-03 |

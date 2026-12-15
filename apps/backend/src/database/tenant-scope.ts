@@ -14,6 +14,25 @@ export interface TableScope {
  * schema divergente, quebra o teste.
  */
 export const TABLE_SCOPES: TableScope[] = [
+  // Módulo de alertas e notificações (Épico 6 — AL-01):
+  {
+    table: "parametros_operacionais_ubs",
+    scope: "municipio",
+    justification:
+      "Limiares de alerta e preferências de e-mail por UBS, isolados por município (RF027, NF015, ADR-002, ADR-016).",
+  },
+  {
+    table: "alertas_estoque",
+    scope: "municipio",
+    justification:
+      "Ocorrências de alerta de vencimento e ruptura por UBS, isoladas por município (RF022, RF023, NF015, ADR-002, ADR-016).",
+  },
+  {
+    table: "outbox_events",
+    scope: "municipio",
+    justification:
+      "Fila Transactional Outbox de eventos de alerta, isolada por município; histórico preservado (ADR-004, RF028, NF015).",
+  },
   // Módulo de acesso (ADR-006): globais, pois definem identidade e escopo
   {
     table: "municipios",
@@ -110,5 +129,24 @@ export const TABLE_SCOPES: TableScope[] = [
     scope: "municipio",
     justification:
       "Itens dispensados vinculados ao atendimento e isolados por município (RF010, NF015, ADR-002).",
+  },
+  // Módulo de inventário mensal (Épico 5 — IN-01):
+  {
+    table: "ciclos_inventario",
+    scope: "municipio",
+    justification:
+      "Ciclos de inventário mensal isolados por município/UBS (RF013, RF014, NF015, ADR-002).",
+  },
+  {
+    table: "inventario_itens",
+    scope: "municipio",
+    justification:
+      "Snapshot de saldos teóricos e contagens físicas por lote isolados por município/UBS (RF013, NF015, ADR-002).",
+  },
+  {
+    table: "atas_inventario",
+    scope: "municipio",
+    justification:
+      "Atas oficiais imutáveis de homologação de inventário isoladas por município/UBS (RF021, RF028, NF015, ADR-002).",
   },
 ];

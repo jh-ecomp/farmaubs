@@ -163,9 +163,9 @@ Funcionalidade: Homologação de Inventário e Emissão de Ata Oficial (Camadas 
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Caso de uso `HomologarInventarioUseCase` implementado com lock pessimista em transação TypeORM.
-- [ ] Geração do número de Ata sequencial com trava de concorrência por tenant e ano.
-- [ ] Exportação `.xlsx` estruturada com formatação profissional via ExcelJS.
-- [ ] Testes unitários (Camada A) cobrindo bloqueios de divergência não justificada.
-- [ ] Testes transacionais (Camada B) assegurando rollback total se houver erro no ajuste de qualquer lote.
-- [ ] Testes E2E (Camada C) validando fluxo completo de homologação e download da planilha.
+- [x] Caso de uso `HomologarInventarioUseCase` implementado com lock pessimista em transação TypeORM.
+- [x] Geração do número de Ata sequencial com trava de concorrência por tenant e ano.
+- [x] Exportação `.xlsx` estruturada com formatação profissional via ExcelJS.
+- [x] Testes unitários (Camada A) cobrindo bloqueios de divergência não justificada.
+- [x] Testes transacionais (Camada B) assegurando rollback total se houver erro no ajuste de qualquer lote.
+- [x] Testes E2E (Camada C) validando fluxo completo de homologação e download da planilha.

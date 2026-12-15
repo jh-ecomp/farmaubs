@@ -1,4 +1,9 @@
-import { Module } from "@nestjs/common";
+import { Logger, Module } from "@nestjs/common";
+import { AlertasModule } from "../alertas/alertas.module";
+import {
+  RECALCULO_ALERTAS_PORT,
+  type RecalculoAlertasPort,
+} from "../alertas/domain/ports/recalculo-alertas.port";
 import { CatalogoController } from "./api/controllers/catalogo.controller";
 import { RecebimentoController } from "./api/controllers/recebimento.controller";
 import { HistoricoRecebimentoController } from "./api/controllers/historico-recebimento.controller";
@@ -35,6 +40,7 @@ import { MovimentacaoEstoqueEntity } from "./infrastructure/persistence/entities
 
 @Module({
   imports: [
+    AlertasModule,
     TypeOrmModule.forFeature([
       ProdutoEntity,
       FabricanteEntity,
@@ -88,8 +94,19 @@ import { MovimentacaoEstoqueEntity } from "./infrastructure/persistence/entities
       useFactory: (
         recebimentoRepo: RecebimentoRepositoryPort,
         catalogoRepo: CatalogoRepositoryPort,
-      ) => new EfetivarRecebimentoUseCase(recebimentoRepo, catalogoRepo),
-      inject: [RECEBIMENTO_REPOSITORY_PORT, CATALOGO_REPOSITORY_PORT],
+        recalculoAlertas: RecalculoAlertasPort,
+      ) =>
+        new EfetivarRecebimentoUseCase(
+          recebimentoRepo,
+          catalogoRepo,
+          new Logger(EfetivarRecebimentoUseCase.name),
+          recalculoAlertas,
+        ),
+      inject: [
+        RECEBIMENTO_REPOSITORY_PORT,
+        CATALOGO_REPOSITORY_PORT,
+        RECALCULO_ALERTAS_PORT,
+      ],
     },
     {
       provide: ListarHistoricoRecebimentoUseCase,

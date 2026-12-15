@@ -157,6 +157,6 @@ Funcionalidade: Lançamento de Contagens e Gestão de Divergências (Camadas A e
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Endpoints implementados com validação condicional em classe DTO / validator personalizado.
-- [ ] Testes unitários (Camada A) cobrindo regras de obrigatoriedade de justificativa em divergências e limite de 15 caracteres para "OUTROS".
-- [ ] Testes E2E (Camada C) validando lançamentos individuais, em lote e consulta de mapa de divergências.
+- [x] Endpoints implementados com validação condicional em classe DTO / validator personalizado.
+- [x] Testes unitários (Camada A) cobrindo regras de obrigatoriedade de justificativa em divergências e limite de 15 caracteres para "OUTROS".
+- [x] Testes E2E (Camada C) validando lançamentos individuais, em lote e consulta de mapa de divergências.
