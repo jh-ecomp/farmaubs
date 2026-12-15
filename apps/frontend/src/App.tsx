@@ -14,6 +14,8 @@ import { AdminUsuarios } from "./pages/AdminUsuarios";
 import { Dispensacao } from "./pages/Dispensacao";
 import { RecebimentoPage } from "./features/recebimento/pages/RecebimentoPage";
 import { EstoquePage } from "./features/estoque/pages/EstoquePage";
+import { CentralAlertasPage } from "./pages/Alertas";
+import { ParametrosOperacionaisModal } from "./pages/Alertas/components/ParametrosOperacionaisModal";
 import { AccessDenied } from "./pages/AccessDenied";
 import { ServerError } from "./pages/ServerError";
 import Privacidade from "./pages/Privacidade";
@@ -133,6 +135,20 @@ export default function App() {
             }
           />
 
+          {/* Central de Alertas de Estoque (AL-06) */}
+          <Route
+            path="/alertas"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowedRoles={MATRIZ_PERMISSOES_ROTAS["/alertas"]}>
+                  <MainLayout titulo="Central de Alertas">
+                    <CentralAlertasPage />
+                  </MainLayout>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+
           <Route
             path="/indicadores"
             element={
@@ -172,10 +188,7 @@ export default function App() {
               <ProtectedRoute>
                 <RoleRoute allowedRoles={MATRIZ_PERMISSOES_ROTAS["/parametros"]}>
                   <MainLayout titulo="Parâmetros do Sistema">
-                    <EmDesenvolvimento
-                      titulo="Parâmetros"
-                      descricao="Módulo de limiares de alerta e estoque de segurança em desenvolvimento."
-                    />
+                    <ParametrosOperacionaisModal comoModal={false} />
                   </MainLayout>
                 </RoleRoute>
               </ProtectedRoute>

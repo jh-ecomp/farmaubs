@@ -6,8 +6,13 @@
 import * as http from "node:http";
 import * as crypto from "node:crypto";
 import {
+  PADROES_PARAMETROS_UBS,
   PerfilCodigo,
+  calcularPontoPedidoDias,
+  lotePossuiValidadeCurtaNoRecebimento,
   selecionarLoteSugeridoFEFO,
+  type AlertaEstoqueItemDto,
+  type AtualizarParametrosOperacionaisComando,
   type CriarEntradaEstoqueRequest,
   type DetalhesRecebimentoCompleto,
   type DispensacaoItemListaDto,
@@ -19,8 +24,10 @@ import {
   type MedicamentoSaldoItemDto,
   type MovimentacaoLoteItemDto,
   type PacienteDto,
+  type ParametrosOperacionaisUbsDto,
   type ProdutoCatalogoResponseDto,
   type RegistrarAjusteLoteInputDto,
+  type ResumoAlertasUbsDto,
 } from "@farmaubs/shared";
 
 interface LoteEmEstoque extends LoteDisponivelDto {
@@ -51,6 +58,18 @@ let produtosCatalogoRecebimento: ProdutoCatalogoResponseDto[] = [];
 let fabricantesRecebimento: FabricanteResponseDto[] = [];
 let historicoRecebimentosInMem: ItemResumoHistoricoRecebimento[] = [];
 let detalhesRecebimentosInMem: Record<string, DetalhesRecebimentoCompleto> = {};
+let alertasInMem: AlertaEstoqueItemDto[] = [];
+let parametrosUbsInMem: ParametrosOperacionaisUbsDto = {
+  ...PADROES_PARAMETROS_UBS,
+  ubsId: "01950000-0000-7000-8000-000000000001",
+  ubsNome: "UBS Centro — Parnaíba/PI",
+  pontoPedidoDias: calcularPontoPedidoDias(
+    PADROES_PARAMETROS_UBS.cafLeadTimeDays,
+    PADROES_PARAMETROS_UBS.estoqueSegurancaDias,
+  ),
+  atualizadoEm: null,
+  atualizadoPorNome: null,
+};
 let contadorAtendimentos = 100;
 
 let sessaoAutenticadaAtiva = false;
@@ -290,6 +309,73 @@ function resetarEstadoInicial(): void {
       ],
     },
   };
+
+  // Estado inicial de Alertas e Parâmetros da UBS (AL-05 a AL-09)
+  parametrosUbsInMem = {
+    ...PADROES_PARAMETROS_UBS,
+    ubsId: UBS_PARNAIBA_ID,
+    ubsNome: "UBS Centro — Parnaíba/PI",
+    pontoPedidoDias: calcularPontoPedidoDias(
+      PADROES_PARAMETROS_UBS.cafLeadTimeDays,
+      PADROES_PARAMETROS_UBS.estoqueSegurancaDias,
+    ),
+    atualizadoEm: null,
+    atualizadoPorNome: null,
+  };
+
+  const validadeCurtaMes = `${mesCorrentePrefix}-28`;
+  alertasInMem = [
+    {
+      id: "01950000-0000-7000-8000-000000000901",
+      ubsId: UBS_PARNAIBA_ID,
+      produtoId: "01950000-0000-7000-8000-000000000101",
+      produtoNome: "Losartana Potássica 50mg",
+      principioAtivo: "Losartana Potássica",
+      apresentacao: "50mg Comprimido",
+      unidadeMedida: "comp",
+      loteId: "01950000-0000-7000-8000-000000000201",
+      numeroLote: "LT-LOS-01",
+      fabricanteNome: "Farmanguinhos / Fiocruz",
+      tipoAlerta: "VENCIMENTO_PROXIMO",
+      severidade: "CRITICO",
+      status: "ATIVO",
+      titulo: "Lote próximo ao vencimento",
+      descricao: "Lote LT-LOS-01 vence em 13 dias (50 unid.)",
+      saldoAtual: 50,
+      consumoMedioDiario: null,
+      coberturaDias: null,
+      diasParaVencer: 13,
+      dataValidade: validadeCurtaMes,
+      lidoEm: null,
+      criadoEm: hojeIso,
+      atualizadoEm: hojeIso,
+    },
+    {
+      id: "01950000-0000-7000-8000-000000000902",
+      ubsId: UBS_PARNAIBA_ID,
+      produtoId: "01950000-0000-7000-8000-000000000102",
+      produtoNome: "Amoxicilina 500mg",
+      principioAtivo: "Amoxicilina",
+      apresentacao: "500mg Cápsula",
+      unidadeMedida: "caps",
+      loteId: null,
+      numeroLote: null,
+      fabricanteNome: null,
+      tipoAlerta: "RISCO_RUPTURA",
+      severidade: "ATENCAO",
+      status: "ATIVO",
+      titulo: "Risco de ruptura de estoque",
+      descricao: "Cobertura estimada para 18 dias (abaixo do ponto de pedido de 22 dias)",
+      saldoAtual: 15,
+      consumoMedioDiario: 0.83,
+      coberturaDias: 18,
+      diasParaVencer: null,
+      dataValidade: null,
+      lidoEm: null,
+      criadoEm: hojeIso,
+      atualizadoEm: hojeIso,
+    },
+  ];
 }
 
 resetarEstadoInicial();
@@ -944,6 +1030,53 @@ const server = http.createServer(async (req, res) => {
       }),
     };
 
+    // Gera alerta se algum item recebido tiver validade dentro do limiar da UBS
+    for (const [idx, it] of body.itens.entries()) {
+      const prod =
+        produtosCatalogoRecebimento.find((p) => p.id === it.produtoId) ??
+        produtosCatalogoRecebimento[0];
+      const fab =
+        fabricantesRecebimento.find((f) => f.id === it.fabricanteId) ??
+        fabricantesRecebimento[0];
+      const analiseValidade = lotePossuiValidadeCurtaNoRecebimento(
+        it.dataValidade,
+      );
+      if (
+        analiseValidade.diasRestantes <=
+        parametrosUbsInMem.limiarVencimentoDias
+      ) {
+        alertasInMem.unshift({
+          id: `01950000-0000-7000-8000-0000000009${alertasInMem.length + 10}`,
+          ubsId: UBS_PARNAIBA_ID,
+          produtoId: prod.id,
+          produtoNome: prod.nomeGenerico,
+          principioAtivo: prod.principioAtivo,
+          apresentacao: `${prod.concentracao} ${prod.formaFarmaceutica}`,
+          unidadeMedida: prod.unidadeMedida,
+          loteId: `lote-${idx + 1}`,
+          numeroLote: it.numeroLote,
+          fabricanteNome: fab.nomeFantasia ?? fab.razaoSocial,
+          tipoAlerta:
+            analiseValidade.diasRestantes < 0
+              ? "VENCIDO"
+              : "VENCIMENTO_PROXIMO",
+          severidade:
+            analiseValidade.diasRestantes <= 30 ? "CRITICO" : "ATENCAO",
+          status: "ATIVO",
+          titulo: "Lote recebido com validade dentro do limiar",
+          descricao: `Lote ${it.numeroLote} vence em ${analiseValidade.diasRestantes} dias (${it.quantidadeRecebida} unid.)`,
+          saldoAtual: it.quantidadeRecebida,
+          consumoMedioDiario: null,
+          coberturaDias: null,
+          diasParaVencer: analiseValidade.diasRestantes,
+          dataValidade: it.dataValidade,
+          lidoEm: null,
+          criadoEm: agoraIso,
+          atualizadoEm: agoraIso,
+        });
+      }
+    }
+
     responderJson(res, 201, {
       entradaId,
       numeroDocumento: body.numeroDocumento,
@@ -1041,6 +1174,167 @@ const server = http.createServer(async (req, res) => {
       motivoEstorno: body.motivo ?? "",
       dataEstorno: new Date().toISOString(),
       unidadesRevertidas: item.totalUnidades,
+    });
+    return;
+  }
+
+  // =========================================================================
+  // MÓDULO DE ALERTAS E PARÂMETROS OPERACIONAIS (AL-02 / AL-03 / AL-05 a AL-09)
+  // =========================================================================
+
+  const calcularResumoAlertasInMem = (): ResumoAlertasUbsDto => {
+    const abertos = alertasInMem.filter((a) => a.status !== "RESOLVIDO");
+    const naoLidos = abertos.filter((a) => a.status === "ATIVO");
+    const isVenc = (a: AlertaEstoqueItemDto) =>
+      a.tipoAlerta === "VENCIMENTO_PROXIMO" || a.tipoAlerta === "VENCIDO";
+    return {
+      totalAtivos: abertos.length,
+      totalNaoLidos: naoLidos.length,
+      totalCriticos: naoLidos.filter((a) => a.severidade === "CRITICO").length,
+      totalAtencao: naoLidos.filter((a) => a.severidade === "ATENCAO").length,
+      porCategoria: {
+        vencimentoCritico: abertos.filter(
+          (a) => isVenc(a) && a.severidade === "CRITICO",
+        ).length,
+        vencimentoAtencao: abertos.filter(
+          (a) => isVenc(a) && a.severidade === "ATENCAO",
+        ).length,
+        rupturaCritica: abertos.filter(
+          (a) => !isVenc(a) && a.severidade === "CRITICO",
+        ).length,
+        rupturaAtencao: abertos.filter(
+          (a) => !isVenc(a) && a.severidade === "ATENCAO",
+        ).length,
+      },
+    };
+  };
+
+  // 24. GET /api/v1/alertas/resumo
+  if (method === "GET" && pathname === "/api/v1/alertas/resumo") {
+    responderJson(res, 200, calcularResumoAlertasInMem());
+    return;
+  }
+
+  // 25. GET /api/v1/alertas
+  if (method === "GET" && pathname === "/api/v1/alertas") {
+    const aba = url.searchParams.get("aba") ?? "TODOS";
+    const severidade = url.searchParams.get("severidade") ?? "";
+    const apenasNaoLidos =
+      url.searchParams.get("apenasNaoLidos") === "true";
+    const busca = (url.searchParams.get("busca") ?? "").toLowerCase();
+
+    const filtrados = alertasInMem.filter((a) => {
+      if (a.status === "RESOLVIDO") return false;
+      const isVenc =
+        a.tipoAlerta === "VENCIMENTO_PROXIMO" || a.tipoAlerta === "VENCIDO";
+      if (aba === "VENCIMENTO" && !isVenc) return false;
+      if (aba === "RUPTURA" && isVenc) return false;
+      if (severidade && a.severidade !== severidade) return false;
+      if (apenasNaoLidos && a.status !== "ATIVO") return false;
+      if (
+        busca &&
+        !a.produtoNome.toLowerCase().includes(busca) &&
+        !(a.numeroLote ?? "").toLowerCase().includes(busca)
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    responderJson(res, 200, {
+      itens: filtrados,
+      total: filtrados.length,
+      pagina: 1,
+      limite: 20,
+      totalPaginas: 1,
+    });
+    return;
+  }
+
+  // 26. POST /api/v1/alertas/reavaliar
+  if (method === "POST" && pathname === "/api/v1/alertas/reavaliar") {
+    responderJson(res, 200, calcularResumoAlertasInMem());
+    return;
+  }
+
+  // 27. POST /api/v1/alertas/marcar-todos-lidos
+  if (method === "POST" && pathname === "/api/v1/alertas/marcar-todos-lidos") {
+    const agoraIso = new Date().toISOString();
+    let atualizados = 0;
+    for (const alerta of alertasInMem) {
+      if (alerta.status === "ATIVO") {
+        alerta.status = "LIDO";
+        alerta.lidoEm = agoraIso;
+        atualizados += 1;
+      }
+    }
+    responderJson(res, 200, { atualizados, lidoEm: agoraIso });
+    return;
+  }
+
+  // 28. PATCH /api/v1/alertas/:id/lido
+  const matchAlertaLido = pathname.match(
+    /^\/api\/v1\/alertas\/([^/]+)\/lido$/,
+  );
+  if (method === "PATCH" && matchAlertaLido) {
+    const alertaId = matchAlertaLido[1];
+    const alvo = alertasInMem.find((a) => a.id === alertaId);
+    if (!alvo) {
+      responderJson(res, 404, { message: "Alerta não encontrado." });
+      return;
+    }
+    const agoraIso = new Date().toISOString();
+    alvo.status = "LIDO";
+    alvo.lidoEm = agoraIso;
+    responderJson(res, 200, {
+      id: alvo.id,
+      status: "LIDO",
+      lidoEm: agoraIso,
+      lidoPorId: USUARIO_FARMACEUTICO.id,
+    });
+    return;
+  }
+
+  // 29. GET /api/v1/alertas/parametros
+  if (method === "GET" && pathname === "/api/v1/alertas/parametros") {
+    responderJson(res, 200, parametrosUbsInMem);
+    return;
+  }
+
+  // 30. PUT /api/v1/alertas/parametros
+  if (method === "PUT" && pathname === "/api/v1/alertas/parametros") {
+    const body = await lerJsonBody<AtualizarParametrosOperacionaisComando>(req);
+    const pontoPedidoDias = calcularPontoPedidoDias(
+      body.cafLeadTimeDays,
+      body.estoqueSegurancaDias,
+    );
+    parametrosUbsInMem = {
+      ...parametrosUbsInMem,
+      ...body,
+      pontoPedidoDias,
+      atualizadoEm: new Date().toISOString(),
+      atualizadoPorNome: USUARIO_FARMACEUTICO.nomeCompleto,
+    };
+
+    // Simula recálculo: se leadTime >= 18, Amoxicilina (cobertura 18d) passa para CRITICO
+    let alertasAbertos = 0;
+    const amox = alertasInMem.find(
+      (a) => a.produtoId === "01950000-0000-7000-8000-000000000102",
+    );
+    if (amox && (amox.coberturaDias ?? 99) <= body.cafLeadTimeDays) {
+      amox.severidade = "CRITICO";
+      amox.status = "ATIVO";
+      amox.lidoEm = null;
+      alertasAbertos += 1;
+    }
+
+    responderJson(res, 200, {
+      parametros: parametrosUbsInMem,
+      resumoRecalculo: {
+        alertasAbertos,
+        alertasResolvidos: 0,
+        totalAtivos: alertasInMem.filter((a) => a.status !== "RESOLVIDO").length,
+      },
     });
     return;
   }

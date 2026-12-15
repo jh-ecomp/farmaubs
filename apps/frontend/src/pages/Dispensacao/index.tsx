@@ -165,6 +165,8 @@ function ConteudoTelaDispensacao() {
       if (queryClient) {
         void queryClient.invalidateQueries({ queryKey: ["estoque-saldos"] });
         void queryClient.invalidateQueries({ queryKey: ["ultimas-dispensas"] });
+        void queryClient.invalidateQueries({ queryKey: ["alertas"] });
+        void queryClient.invalidateQueries({ queryKey: ["alertas-resumo"] });
       }
 
       setModalConfirmacaoAberto(false);

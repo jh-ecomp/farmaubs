@@ -39,6 +39,7 @@ describe("Sidebar — Renderização Dinâmica de Menu por Perfil RBAC (NF009 / 
     expect(screen.getByRole("link", { name: /recebimento/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^estoque$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /dispensas/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /alertas/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /indicadores/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /relatórios/i })).toBeInTheDocument();
 
@@ -85,6 +86,7 @@ describe("Sidebar — Renderização Dinâmica de Menu por Perfil RBAC (NF009 / 
     expect(screen.getByRole("link", { name: /recebimento/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^estoque$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /dispensas/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /alertas/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /indicadores/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /relatórios/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /parâmetros/i })).toBeInTheDocument();
@@ -146,6 +148,7 @@ describe("Sidebar — Renderização Dinâmica de Menu por Perfil RBAC (NF009 / 
     expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /recebimento/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /dispensas/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /alertas/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /gestão de usuários/i })).toBeInTheDocument();
 
     // Módulos de incrementos futuros ficam ocultos

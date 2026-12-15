@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { UserMenu } from "./UserMenu";
+import { HeaderAlertasBell } from "../features/alertas/components/HeaderAlertasBell";
 
 interface MainLayoutProps {
   children?: ReactNode;
@@ -111,7 +112,10 @@ export function MainLayout({ children, titulo }: MainLayoutProps) {
             </div>
           </div>
 
-          <UserMenu />
+          <div className="flex items-center gap-3 shrink-0">
+            <HeaderAlertasBell />
+            <UserMenu />
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 p-space-md overflow-y-auto">

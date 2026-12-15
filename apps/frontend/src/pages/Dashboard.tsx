@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { MainLayout } from "../components/MainLayout";
 import { useAuth } from "../contexts/AuthContext";
 import { isFutureModulesEnabled } from "../utils/featureFlags";
+import { DashboardAlertasWidget } from "./Dashboard/components/DashboardAlertasWidget";
 
 /**
  * [RF002 / NF001 / RL-07]: Painel principal / Dashboard operacional do FarmaUBS.
@@ -64,6 +65,8 @@ export default function Dashboard() {
             </Link>
           )}
         </div>
+
+        <DashboardAlertasWidget />
       </div>
     </MainLayout>
   );

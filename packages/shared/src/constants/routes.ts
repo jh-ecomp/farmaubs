@@ -12,6 +12,13 @@ export const API_ROUTES = {
     UNIDADES: "/api/v1/administracao/unidades-saude",
     USUARIOS: "/api/v1/administracao/usuarios",
   },
+  ALERTAS: {
+    LISTAR: "/api/v1/alertas",
+    RESUMO: "/api/v1/alertas/resumo",
+    REAVALIAR: "/api/v1/alertas/reavaliar",
+    MARCAR_TODOS_LIDOS: "/api/v1/alertas/marcar-todos-lidos",
+    PARAMETROS: "/api/v1/alertas/parametros",
+  },
 } as const;
 
 export const PAGINATION_DEFAULTS = {

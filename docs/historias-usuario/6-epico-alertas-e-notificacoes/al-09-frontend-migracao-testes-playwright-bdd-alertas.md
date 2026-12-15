@@ -4,6 +4,8 @@
 
 - **Épico**: Alertas, Notificações e Parâmetros Operacionais (RF022, RF023, RF024, RF026, RF027, RF028)
 - **Camada**: Frontend Web (`apps/frontend`) — Camada D e E2E Full-Stack (Camadas C + D)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#324`
+- **Status**: ✅ Concluída
 - **Requisitos Funcionais**: RF022 (Alertas de Vencimento Próximo), RF023 (Alertas de Risco de Ruptura por Cobertura), RF024 (Confirmação Bloqueante para Validade Curta < 6 meses), RF027 (Parâmetros Operacionais da UBS)
 - **ADRs Vinculadas**: ADR-006 (RBAC), ADR-011 (React 19 + Tailwind CSS v4), ADR-030 (Estratégia de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA), ADR-035 (Moonrepo)
 
@@ -62,6 +64,6 @@ Funcionalidade: Jornada Completa de Alertas de Vencimento, Ruptura, Parâmetros 
 
 ## 5. Checklist de DoD e aceitação
 
-- [ ] Suíte `.feature` de Sistema de Frontend e E2E Full-Stack implementada para `AL-05` a `AL-08` usando Playwright + `playwright-bdd`.
-- [ ] Validação de RBAC (`FARMACEUTICO_RESPONSAVEL` vs `FARMACEUTICO_RESIDENTE`), confirmação de validade curta (`RF024`) e recálculo reativo do sino aprovados.
-- [ ] Auditoria `@axe-core/playwright` sem violações WCAG 2.1 AA em `moon run frontend:test-bdd` e `moon run frontend:test-e2e`.
+- [x] Suíte `.feature` de Sistema de Frontend e E2E Full-Stack implementada para `AL-05` a `AL-08` usando Playwright + `playwright-bdd`.
+- [x] Validação de RBAC (`FARMACEUTICO_RESPONSAVEL` vs `FARMACEUTICO_RESIDENTE`), confirmação de validade curta (`RF024`) e recálculo reativo do sino aprovados.
+- [x] Auditoria `@axe-core/playwright` sem violações WCAG 2.1 AA em `moon run frontend:test-bdd` e `moon run frontend:test-e2e`.

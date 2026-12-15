@@ -7,6 +7,9 @@ import type {
 /** Corte fixo em dias para severidade CRITICO em vencimento próximo (RF022). */
 export const LIMIAR_VENCIMENTO_CRITICO_DIAS = 30;
 
+/** Limiar em dias (6 meses) que exige confirmação explícita no recebimento (RF024). */
+export const LIMIAR_VALIDADE_CURTA_RECEBIMENTO_DIAS = 180;
+
 const MS_POR_DIA = 86_400_000;
 const FORMATO_DATA_ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -252,4 +255,44 @@ export function montarIdempotencyKeyAlerta(params: {
 }): string {
   const escopoLote = params.loteId ?? "consolidado";
   return `alerta:${params.ubsId}:${params.tipoAlerta}:${params.produtoId}:${escopoLote}:${params.dataReferencia}`;
+}
+
+/**
+ * [AL-08 / RF024]: Verifica se um lote recebido possui validade curta (< 180 dias / 6 meses)
+ * em relação à data de referência civil (padrão: data atual em America/Sao_Paulo).
+ * @param dataValidadeIso - Data de validade do lote ('AAAA-MM-DD' ou ISO 8601).
+ * @param dataReferenciaIso - Data de referência opcional ('AAAA-MM-DD' ou ISO 8601).
+ * @returns Indicador booleano de validade curta e quantidade inteira de dias restantes.
+ */
+export function lotePossuiValidadeCurtaNoRecebimento(
+  dataValidadeIso: string,
+  dataReferenciaIso?: string,
+): { validadeCurta: boolean; diasRestantes: number } {
+  const normalizarCivil = (valor: string): string => {
+    const limpo = valor.trim().slice(0, 10);
+    if (FORMATO_DATA_ISO.test(limpo)) {
+      return limpo;
+    }
+    const parsed = new Date(valor);
+    if (Number.isNaN(parsed.getTime())) {
+      return limpo;
+    }
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+    }).format(parsed);
+  };
+
+  const hojeCivil = dataReferenciaIso
+    ? normalizarCivil(dataReferenciaIso)
+    : new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo",
+      }).format(new Date());
+
+  const validadeCivil = normalizarCivil(dataValidadeIso);
+  const diasRestantes = calcularDiasEntreDatas(validadeCivil, hojeCivil);
+
+  return {
+    validadeCurta: diasRestantes < LIMIAR_VALIDADE_CURTA_RECEBIMENTO_DIAS,
+    diasRestantes,
+  };
 }
