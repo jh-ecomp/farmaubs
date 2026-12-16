@@ -15,6 +15,9 @@ import { AberturaGuiaScreen } from "./src/screens/AberturaGuiaScreen";
 import { ConferenciaItensScreen } from "./src/screens/ConferenciaItensScreen";
 import { ComprovanteEntradaScreen, RevisaoEntradaScreen } from "./src/screens/RevisaoEntradaScreen";
 import { HistoricoRecebimentosScreen } from "./src/screens/recebimento/HistoricoRecebimentosScreen";
+import { BarraSetores } from "./src/screens/components/BarraSetores";
+import { EstoqueScreen } from "./src/screens/estoque/EstoqueScreen";
+import { InventarioVisaoGeralScreen } from "./src/screens/inventario/InventarioVisaoGeralScreen";
 import type { ReciboEntrada } from "./src/screens/revisao-entrada";
 import { ComprovanteDispensacaoScreen, RevisaoDispensacaoScreen } from "./src/screens/FechamentoDispensacaoScreen";
 import { incluirNoCarrinho, type ItemCarrinho } from "./src/screens/carrinho";
@@ -57,7 +60,7 @@ import { theme } from "./src/theme/tokens";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
 
-type Destino = "login" | "trocar-senha" | "dashboard" | "dispensar" | "historico" | "recebimento";
+type Destino = "login" | "trocar-senha" | "dashboard" | "dispensar" | "historico" | "recebimento" | "estoque" | "inventario";
 type EtapaDispensa = "paciente" | "medicamento" | "carrinho" | "revisao" | "recibo";
 
 export default function App() {
@@ -418,6 +421,19 @@ export default function App() {
   const autenticado = pronto && destino !== "login" && usuario;
   const semConexao = faseRede === "offline";
   const bannerAberto = faseRede !== "oculto";
+  const abaAtiva = destino === "estoque" ? "estoque" : destino === "recebimento" ? "entradas" : destino === "dashboard" ? "inicio" : null;
+
+  function abrirDispensa() {
+    limparAtendimento();
+    setCicloAtendimento((ciclo) => ciclo + 1);
+    setEtapaDispensa("paciente");
+    setDestino("dispensar");
+  }
+
+  function abrirDispensaPelaBarra() {
+    if (destino === "dispensar") return;
+    abrirDispensa();
+  }
 
   return (
     <View style={styles.container}>
@@ -454,6 +470,8 @@ export default function App() {
             onAlternar={alternarUnidade}
             onSair={pedirSaida}
             reservaTopo={!bannerAberto}
+            nomeUsuario={usuario?.nomeCompleto ?? ""}
+            online={!semConexao}
           />
           {avisoSenha ? (
             <Text style={styles.avisoSenha} accessibilityRole="alert">
@@ -466,20 +484,27 @@ export default function App() {
             style={styles.miolo}
             contentContainerStyle={styles.destino}
             keyboardShouldPersistTaps="handled"
+            overScrollMode="never"
           >
             <Dashboard
               nome={usuario.nomeCompleto}
               alertaIndisponivel={alertaIndisponivel}
-              onDispensar={() => {
-                limparAtendimento();
-                setCicloAtendimento((ciclo) => ciclo + 1);
-                setEtapaDispensa("paciente");
-                setDestino("dispensar");
-              }}
+              onDispensar={abrirDispensa}
               onHistorico={() => setDestino("historico")}
               onRecebimento={() => setDestino("recebimento")}
+              onEstoque={() => setDestino("estoque")}
+              onInventario={() => setDestino("inventario")}
             />
           </ScrollView>
+          <BarraSetores
+            ativa={abaAtiva}
+            onEstoque={() => setDestino("estoque")}
+            onEntradas={() => setDestino("recebimento")}
+            onInicio={() => setDestino("dashboard")}
+            onDispensar={abrirDispensaPelaBarra}
+            onHistorico={() => setDestino("historico")}
+            onInventario={() => setDestino("inventario")}
+          />
         </SafeAreaView>
       )}
       {autenticado && destino === "recebimento" && (
@@ -491,6 +516,8 @@ export default function App() {
             onAlternar={alternarUnidade}
             onSair={pedirSaida}
             reservaTopo={!bannerAberto}
+            nomeUsuario={usuario?.nomeCompleto ?? ""}
+            online={!semConexao}
           />
           <View style={styles.miolo}>
             <View style={styles.abas}>
@@ -555,7 +582,7 @@ export default function App() {
                 onMudarItens={setItensRecebimento}
                 onAlterarGuia={() => setEtapaRecebimento("guia")}
                 onRevisar={() => setEtapaRecebimento("revisao")}
-                onVoltar={() => setDestino("dashboard")}
+                onVoltar={() => setEtapaRecebimento("guia")}
               />
             ) : (
               <AberturaGuiaScreen
@@ -569,6 +596,79 @@ export default function App() {
               />
             )}
           </View>
+          <BarraSetores
+            ativa={abaAtiva}
+            onEstoque={() => setDestino("estoque")}
+            onEntradas={() => setDestino("recebimento")}
+            onInicio={() => setDestino("dashboard")}
+            onDispensar={abrirDispensaPelaBarra}
+            onHistorico={() => setDestino("historico")}
+            onInventario={() => setDestino("inventario")}
+          />
+        </SafeAreaView>
+      )}
+      {autenticado && destino === "estoque" && (
+        <SafeAreaView style={styles.autenticado}>
+          <SeletorUbs
+            unidades={unidades}
+            ativaId={unidadeAtivaId}
+            aviso={avisoUnidade}
+            onAlternar={alternarUnidade}
+            onSair={pedirSaida}
+            reservaTopo={!bannerAberto}
+            nomeUsuario={usuario?.nomeCompleto ?? ""}
+            online={!semConexao}
+          />
+          <View style={styles.miolo}>
+            <EstoqueScreen
+              key={unidadeAtivaId ?? "sem-unidade"}
+              apiBaseUrl={API_BASE_URL}
+              unidadeId={unidadeAtivaId}
+              semConexao={semConexao}
+              onVoltar={() => setDestino("dashboard")}
+            />
+          </View>
+          <BarraSetores
+            ativa={abaAtiva}
+            onEstoque={() => setDestino("estoque")}
+            onEntradas={() => setDestino("recebimento")}
+            onInicio={() => setDestino("dashboard")}
+            onDispensar={abrirDispensaPelaBarra}
+            onHistorico={() => setDestino("historico")}
+            onInventario={() => setDestino("inventario")}
+          />
+        </SafeAreaView>
+      )}
+      {autenticado && destino === "inventario" && (
+        <SafeAreaView style={styles.autenticado}>
+          <SeletorUbs
+            unidades={unidades}
+            ativaId={unidadeAtivaId}
+            aviso={avisoUnidade}
+            onAlternar={alternarUnidade}
+            onSair={pedirSaida}
+            reservaTopo={!bannerAberto}
+            nomeUsuario={usuario?.nomeCompleto ?? ""}
+            online={!semConexao}
+          />
+          <View style={styles.miolo}>
+            <InventarioVisaoGeralScreen
+              key={unidadeAtivaId ?? "sem-unidade"}
+              apiBaseUrl={API_BASE_URL}
+              ubsId={unidadeAtivaId}
+              semConexao={semConexao}
+              onVoltar={() => setDestino("dashboard")}
+            />
+          </View>
+          <BarraSetores
+            ativa={abaAtiva}
+            onEstoque={() => setDestino("estoque")}
+            onEntradas={() => setDestino("recebimento")}
+            onInicio={() => setDestino("dashboard")}
+            onDispensar={abrirDispensaPelaBarra}
+            onHistorico={() => setDestino("historico")}
+            onInventario={() => setDestino("inventario")}
+          />
         </SafeAreaView>
       )}
       {autenticado && destino === "historico" && (
@@ -580,6 +680,8 @@ export default function App() {
             onAlternar={alternarUnidade}
             onSair={pedirSaida}
             reservaTopo={!bannerAberto}
+            nomeUsuario={usuario?.nomeCompleto ?? ""}
+            online={!semConexao}
           />
           <View style={styles.miolo}>
             <HistoricoDispensacaoScreen
@@ -590,6 +692,15 @@ export default function App() {
               onVoltar={() => setDestino("dashboard")}
             />
           </View>
+          <BarraSetores
+            ativa={abaAtiva}
+            onEstoque={() => setDestino("estoque")}
+            onEntradas={() => setDestino("recebimento")}
+            onInicio={() => setDestino("dashboard")}
+            onDispensar={abrirDispensaPelaBarra}
+            onHistorico={() => setDestino("historico")}
+            onInventario={() => setDestino("inventario")}
+          />
         </SafeAreaView>
       )}
       {autenticado && destino === "dispensar" && (
@@ -601,6 +712,8 @@ export default function App() {
             onAlternar={alternarUnidade}
             onSair={pedirSaida}
             reservaTopo={!bannerAberto}
+            nomeUsuario={usuario?.nomeCompleto ?? ""}
+            online={!semConexao}
           />
           <View style={styles.miolo}>
             {etapaDispensa === "paciente" ? (
@@ -661,6 +774,15 @@ export default function App() {
               />
             ) : null}
           </View>
+          <BarraSetores
+            ativa={abaAtiva}
+            onEstoque={() => setDestino("estoque")}
+            onEntradas={() => setDestino("recebimento")}
+            onInicio={() => setDestino("dashboard")}
+            onDispensar={abrirDispensaPelaBarra}
+            onHistorico={() => setDestino("historico")}
+            onInventario={() => setDestino("inventario")}
+          />
         </SafeAreaView>
       )}
     </View>
@@ -673,12 +795,16 @@ function Dashboard({
   onDispensar,
   onHistorico,
   onRecebimento,
+  onEstoque,
+  onInventario,
 }: {
   nome?: string;
   alertaIndisponivel?: boolean;
   onDispensar: () => void;
   onHistorico: () => void;
   onRecebimento: () => void;
+  onEstoque: () => void;
+  onInventario: () => void;
 }) {
   return (
     <View style={styles.gradeAviso}>
@@ -695,7 +821,16 @@ function Dashboard({
           texto="Abertura da guia de remessa e conferência da carga."
           onPress={onRecebimento}
         />
-        <Atalho titulo="Estoque" texto="Controle de lotes, validades e entradas de medicamentos." />
+        <Atalho
+          titulo="Estoque"
+          texto="Indicadores da UBS, risco de ruptura e validades do mês."
+          onPress={onEstoque}
+        />
+        <Atalho
+          titulo="Inventário"
+          texto="Ciclo de contagem da UBS e atas já homologadas."
+          onPress={onInventario}
+        />
         <Atalho
           titulo="Dispensas"
           texto="Registro e consulta de dispensações a pacientes do SUS."
@@ -706,7 +841,7 @@ function Dashboard({
           texto="Atendimentos de ontem, de hoje e dos últimos dias da UBS."
           onPress={onHistorico}
         />
-        <Atalho titulo="Indicadores" texto="Métricas de consumo, curva ABC e cobertura da UBS." />
+        <Atalho titulo="Indicadores" texto="Métricas de consumo, curva ABC e cobertura da UBS." indisponivel />
       </View>
     </View>
   );
@@ -724,19 +859,24 @@ function AvisoInatividade() {
   );
 }
 
-function Atalho({ titulo, texto, onPress }: { titulo: string; texto: string; onPress?: () => void }) {
+function Atalho({ titulo, texto, onPress, indisponivel }: { titulo: string; texto: string; onPress?: () => void; indisponivel?: boolean }) {
+  const corpo = (
+    <View style={styles.atalhoCorpo}>
+      <Text style={[styles.atalhoTitulo, indisponivel && styles.atalhoMudo]}>{titulo}</Text>
+      <Text style={styles.atalhoTexto}>{texto}</Text>
+    </View>
+  );
   if (!onPress) {
     return (
-      <View style={styles.atalho} accessibilityRole="text">
-        <Text style={styles.atalhoTitulo}>{titulo}</Text>
-        <Text style={styles.atalhoTexto}>{texto}</Text>
+      <View style={[styles.atalho, indisponivel && styles.atalhoQuieto]} accessibilityRole="text">
+        {corpo}
       </View>
     );
   }
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.atalho}>
-      <Text style={styles.atalhoTitulo}>{titulo}</Text>
-      <Text style={styles.atalhoTexto}>{texto}</Text>
+      {corpo}
+      <Text style={styles.atalhoSeta}>›</Text>
     </Pressable>
   );
 }
@@ -753,7 +893,7 @@ const styles = StyleSheet.create({
   },
   autenticado: {
     flex: 1,
-    backgroundColor: theme.colors.canvas,
+    backgroundColor: theme.colors.background,
   },
   miolo: {
     flex: 1,
@@ -779,15 +919,15 @@ const styles = StyleSheet.create({
   abaTextoAtiva: { color: "#FFFFFF" },
   destino: {
     padding: theme.spacing.md,
-    paddingBottom: Platform.OS === "android" ? 96 : theme.spacing.md,
+    paddingBottom: theme.spacing.lg,
     gap: theme.spacing.md,
-    backgroundColor: theme.colors.canvas,
+    backgroundColor: theme.colors.background,
   },
   gradeAviso: {
     gap: theme.spacing.md,
   },
   painel: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.borderRadius.lg,
@@ -797,24 +937,28 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   atalho: {
-    backgroundColor: theme.colors.surface,
+    minHeight: 84,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.sm,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: theme.colors.border,
+    borderLeftWidth: 4,
+    borderLeftColor: theme.colors.action,
     borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
+    paddingVertical: theme.spacing.md,
+    paddingHorizontal: theme.spacing.md,
   },
-  atalhoTitulo: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: theme.colors.action,
-    marginBottom: theme.spacing.xs,
-  },
-  atalhoTexto: {
-    fontSize: 14,
-    color: "#64748B",
-  },
+  atalhoQuieto: { borderLeftColor: theme.colors.border },
+  atalhoCorpo: { flex: 1, gap: 4 },
+  atalhoTitulo: { fontSize: 18, fontWeight: "700", color: theme.colors.text.primary },
+  atalhoMudo: { color: theme.colors.text.secondary },
+  atalhoTexto: { fontSize: 16, lineHeight: 22, color: theme.colors.text.secondary },
+  atalhoSeta: { fontSize: 28, lineHeight: 32, color: theme.colors.action },
   titulo: {
-    fontSize: 22,
+    fontSize: 24,
+    lineHeight: 30,
     fontWeight: "700",
     color: theme.colors.text.primary,
     marginBottom: theme.spacing.sm,
@@ -860,6 +1004,7 @@ const styles = StyleSheet.create({
   },
   texto: {
     fontSize: 16,
-    color: "#64748B",
+    lineHeight: 22,
+    color: theme.colors.text.secondary,
   },
 });

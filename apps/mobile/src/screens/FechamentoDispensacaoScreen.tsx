@@ -18,6 +18,7 @@ import {
   type PacienteDispensacaoRequest,
 } from "@farmaubs/shared";
 import { theme } from "../theme/tokens";
+import { BotaoVoltar } from "./components/BotaoVoltar";
 import { SessaoExpirada, TempoEsgotado } from "../services/api";
 import { MENSAGEM_ACAO_OFFLINE } from "../services/conectividade";
 import { dispensacaoService, FalhaDispensacao } from "../services/dispensacao.service";
@@ -109,10 +110,9 @@ export function RevisaoDispensacaoScreen({
   return (
     <View style={styles.flex}>
       <ScrollView style={styles.flex} contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={onVoltar} disabled={enviando} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.voltarTexto}>Voltar ao atendimento</Text>
-        </Pressable>
-        <Text style={styles.titulo}>Confirmar Dispensação e Baixa de Estoque</Text>
+        <BotaoVoltar onPress={onVoltar} disabled={enviando} rotulo="Voltar ao atendimento">
+          <Text style={styles.titulo}>Confirmar Dispensação e Baixa de Estoque</Text>
+        </BotaoVoltar>
         <Text style={styles.subtitulo}>Verifique o paciente e os lotes selecionados antes de gravar a saída definitiva</Text>
 
         <View style={styles.cartao}>
@@ -145,8 +145,6 @@ export function RevisaoDispensacaoScreen({
         {saldoMudou ? (
           <Text style={styles.detalhe}>O atendimento foi mantido. Volte e escolha outro lote com saldo.</Text>
         ) : null}
-      </ScrollView>
-      <View style={styles.rodape}>
         <Pressable
           onPress={() => void confirmar()}
           disabled={enviando || itens.length === 0}
@@ -158,7 +156,7 @@ export function RevisaoDispensacaoScreen({
             <Text style={styles.botaoTexto}>{rede ? "Tentar Novamente" : "Confirmar e Efetivar Baixa"}</Text>
           )}
         </Pressable>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -227,23 +225,21 @@ export function ComprovanteDispensacaoScreen({ resultado, nomeUbs, itens, onNovo
           </View>
         ))}
         {erroShare ? <Text style={styles.erro} accessibilityRole="alert">{erroShare}</Text> : null}
-      </ScrollView>
-      <View style={styles.rodape}>
         <Pressable onPress={() => void compartilhar()} accessibilityRole="button" style={styles.botao}>
           <Text style={styles.botaoTexto}>Compartilhar Comprovante</Text>
         </Pressable>
         <Pressable onPress={onNovoAtendimento} accessibilityRole="button" style={styles.botaoSecundario}>
           <Text style={styles.botaoSecundarioTexto}>Novo Atendimento</Text>
         </Pressable>
-      </View>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#F8FAFC" },
-  conteudo: { padding: theme.spacing.md, paddingBottom: 140, gap: theme.spacing.sm },
-  conteudoRecibo: { padding: theme.spacing.md, paddingBottom: 180, gap: theme.spacing.sm },
+  conteudo: { padding: theme.spacing.md, paddingTop: 4, paddingBottom: 48, gap: theme.spacing.sm },
+  conteudoRecibo: { padding: theme.spacing.md, paddingBottom: 48, gap: theme.spacing.sm },
   voltar: { minHeight: 44, justifyContent: "center" },
   voltarTexto: { color: "#1D4ED8", fontWeight: "700" },
   titulo: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
@@ -290,15 +286,6 @@ const styles = StyleSheet.create({
     padding: theme.spacing.sm,
     fontWeight: "700",
     fontSize: 13,
-  },
-  rodape: {
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: Platform.OS === "android" ? 56 : theme.spacing.md,
-    gap: theme.spacing.sm,
   },
   botao: {
     minHeight: 44,

@@ -18,6 +18,8 @@ import {
   type MedicamentoBuscaDto,
 } from "@farmaubs/shared";
 import { theme } from "../theme/tokens";
+import { BotaoVoltar } from "./components/BotaoVoltar";
+import { useCampoVisivel } from "./useFolgaTeclado";
 import { MENSAGEM_REDE } from "./login-form";
 import { MENSAGEM_ACAO_OFFLINE } from "../services/conectividade";
 import { TempoEsgotado } from "../services/api";
@@ -54,6 +56,7 @@ export function BuscaMedicamentoScreen({
   onIncluir,
   onAbrirCarrinho,
 }: BuscaMedicamentoScreenProps) {
+  const { folga: folgaTeclado, guardar, aoMedir, aoFocar } = useCampoVisivel();
   const [termo, setTermo] = useState("");
   const [resultados, setResultados] = useState<MedicamentoBuscaDto[]>([]);
   const [buscando, setBuscando] = useState(false);
@@ -167,10 +170,9 @@ export function BuscaMedicamentoScreen({
 
   const cabecalho = (
     <View style={styles.bloco}>
-      <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-        <Text style={styles.voltarTexto}>Voltar à identificação</Text>
-      </Pressable>
-      <Text style={styles.titulo}>2. Seleção de Medicamentos</Text>
+      <BotaoVoltar onPress={onVoltar} rotulo="Voltar à identificação">
+        <Text style={styles.titulo}>2. Seleção de Medicamentos</Text>
+      </BotaoVoltar>
       <Text style={styles.subtitulo}>
         Busque por princípio ativo, nome comercial ou apresentação
       </Text>
@@ -179,6 +181,7 @@ export function BuscaMedicamentoScreen({
         <TextInput
           value={termo}
           onChangeText={aoMudarTermo}
+          onFocus={aoFocar}
           placeholder="Ex.: Metformina 850mg"
           style={styles.campo}
           autoCorrect={false}
@@ -204,9 +207,11 @@ export function BuscaMedicamentoScreen({
     <View style={styles.flex}>
       {medicamento ? (
         <ScrollView
+          ref={guardar}
+          onLayout={aoMedir}
           style={styles.flex}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.conteudo}
+          contentContainerStyle={[styles.conteudo, { paddingBottom: 48 + folgaTeclado }]}
           showsVerticalScrollIndicator
         >
           {cabecalho}
@@ -236,6 +241,8 @@ export function BuscaMedicamentoScreen({
         </ScrollView>
       ) : (
         <FlatList
+          ref={guardar}
+          onLayout={aoMedir}
           style={styles.flex}
           data={resultados}
           keyExtractor={(item) => item.id}
@@ -397,7 +404,7 @@ function CartaoLote({
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#F8FAFC" },
-  conteudo: { padding: theme.spacing.md, paddingBottom: 48 },
+  conteudo: { padding: theme.spacing.md, paddingTop: 4, paddingBottom: 48 },
   bloco: { gap: theme.spacing.sm, marginBottom: theme.spacing.sm },
   voltar: { minHeight: 44, justifyContent: "center" },
   voltarTexto: { color: "#1D4ED8", fontWeight: "700" },
@@ -443,8 +450,15 @@ const styles = StyleSheet.create({
   vazio: { fontSize: 12, color: "#64748B" },
   erro: { color: "#DC2626", fontWeight: "700", fontSize: 12 },
   incluso: { color: "#065F46", fontWeight: "700", fontSize: 12 },
-  verCarrinho: { minHeight: 44, justifyContent: "center" },
-  verCarrinhoTexto: { color: "#047857", fontWeight: "700" },
+  verCarrinho: {
+    minHeight: 48,
+    borderRadius: 8,
+    backgroundColor: "#1D4ED8",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+  },
+  verCarrinhoTexto: { color: "#FFFFFF", fontWeight: "700", fontSize: 16 },
   cartao: {
     backgroundColor: "#EFF6FF",
     borderWidth: 1,
