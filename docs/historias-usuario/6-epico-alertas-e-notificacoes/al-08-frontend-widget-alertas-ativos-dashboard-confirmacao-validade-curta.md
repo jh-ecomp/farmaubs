@@ -4,6 +4,8 @@
 
 - **Épico**: Alertas, Notificações e Parâmetros Operacionais (RF022, RF023, RF024, RF028, NF001)
 - **Camada**: Frontend Web (`apps/frontend`)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#323`
+- **Status**: ✅ Concluída
 - **Requisitos Funcionais**: RF022 (Alertas de Vencimento no Dashboard), RF023 (Alertas de Ruptura no Dashboard), RF024 (Alertar Recebimento de Medicamentos com Validade Curta < 6 meses)
 - **Requisitos Não-Funcionais**: NF001 (Interface Intuitiva), NF018 (Auditabilidade da confirmação)
 - **ADRs Vinculadas**: ADR-011 (React 19 + Tailwind CSS v4), ADR-022 (`@farmaubs/shared`), ADR-030 (Pirâmide de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA)
@@ -85,7 +87,7 @@ Funcionalidade: Painel de Alertas no Dashboard e Confirmação de Validade Curta
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Função pura `lotePossuiValidadeCurtaNoRecebimento` implementada e testada em `@farmaubs/shared`.
-- [ ] Modal bloqueante de validade curta (< 180 dias) integrado ao fluxo de Recebimento (`RF024`).
-- [ ] Widget de alertas ativos integrado ao Dashboard principal (`RF022`, `RF023`).
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) aprovados.
+- [x] Função pura `lotePossuiValidadeCurtaNoRecebimento` implementada e testada em `@farmaubs/shared`.
+- [x] Modal bloqueante de validade curta (< 180 dias) integrado ao fluxo de Recebimento (`RF024`).
+- [x] Widget de alertas ativos integrado ao Dashboard principal (`RF022`, `RF023`).
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) aprovados.

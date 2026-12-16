@@ -16,6 +16,13 @@ export const API_ROUTES = {
     CICLOS: "/api/v1/inventario/ciclos",
     CICLO_ATIVO: "/api/v1/inventario/ciclos/ativo",
   },
+  ALERTAS: {
+    LISTAR: "/api/v1/alertas",
+    RESUMO: "/api/v1/alertas/resumo",
+    REAVALIAR: "/api/v1/alertas/reavaliar",
+    MARCAR_TODOS_LIDOS: "/api/v1/alertas/marcar-todos-lidos",
+    PARAMETROS: "/api/v1/alertas/parametros",
+  },
 } as const;
 
 export const PAGINATION_DEFAULTS = {

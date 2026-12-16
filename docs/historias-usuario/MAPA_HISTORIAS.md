@@ -122,11 +122,11 @@ Este documento serve como índice consolidado para acompanhar a especificação 
 | AL-02 | Backend | API de Parâmetros Operacionais da UBS: consulta, atualização validada, auditoria e recálculo imediato (RF026, RF027, RF028) | ✅ Redigida | ✅ Concluída | — |
 | AL-03 | Backend | Motor de Avaliação e API de Alertas: detecção contínua de vencimento próximo e risco de ruptura por cobertura em dias (RF022, RF023) | ✅ Redigida | 🚧 Em andamento | — |
 | AL-04 | Backend | Worker Outbox e Notificações por E-mail: processamento assíncrono idempotente de alertas críticos (RF022, RF023, ADR-004) | ✅ Redigida | 🚧 Em andamento | — |
-| AL-05 | Frontend | Sino de Notificações no Cabeçalho e Drawer Rápido: contador de não lidos, pré-visualização e marcação de leitura (RF022, RF023) | ✅ Redigida | ⏳ Não iniciada | AL-MOB-01 |
-| AL-06 | Frontend | Tela Central de Alertas: abas de Vencimento Próximo e Risco de Ruptura, filtros de criticidade e atalhos operacionais (RF022, RF023) | ✅ Redigida | ⏳ Não iniciada | AL-MOB-01 |
-| AL-07 | Frontend | Configuração de Parâmetros Operacionais da UBS: limiar de vencimento, estoque de segurança e *lead time* CAF (RF027, NF009) | ✅ Redigida | ⏳ Não iniciada | AL-MOB-03 |
-| AL-08 | Frontend | Widget de Alertas no Dashboard e Modal de Confirmação Obrigatória para Validade Curta (< 6 meses) (RF022, RF023, RF024) | ✅ Redigida | ⏳ Não iniciada | AL-MOB-04 |
-| AL-09 | Frontend | Suíte integrada Playwright BDD & E2E Full-Stack de Alertas e Parâmetros (substituindo Vitest) | ✅ Redigida | ⏳ Não iniciada | — |
+| AL-05 | Frontend | Sino de Notificações no Cabeçalho e Drawer Rápido: contador de não lidos, pré-visualização e marcação de leitura (RF022, RF023) | ✅ Redigida | ✅ Concluída (`@kauanalmeidadev` / `#320`) | AL-MOB-01 |
+| AL-06 | Frontend | Tela Central de Alertas: abas de Vencimento Próximo e Risco de Ruptura, filtros de criticidade e atalhos operacionais (RF022, RF023) | ✅ Redigida | ✅ Concluída (`@kauanalmeidadev` / `#321`) | AL-MOB-01 |
+| AL-07 | Frontend | Configuração de Parâmetros Operacionais da UBS: limiar de vencimento, estoque de segurança e *lead time* CAF (RF027, NF009) | ✅ Redigida | ✅ Concluída (`@kauanalmeidadev` / `#322`) | AL-MOB-03 |
+| AL-08 | Frontend | Widget de Alertas no Dashboard e Modal de Confirmação Obrigatória para Validade Curta (< 6 meses) (RF022, RF023, RF024) | ✅ Redigida | ✅ Concluída (`@kauanalmeidadev` / `#323`) | AL-MOB-04 |
+| AL-09 | Frontend | Suíte integrada Playwright BDD & E2E Full-Stack de Alertas e Parâmetros (substituindo Vitest) | ✅ Redigida | ✅ Concluída (`@kauanalmeidadev` / `#324`) | — |
 | AL-MOB-01 | Mobile | Central de Alertas no Celular: abas de vencimento próximo e risco de ruptura com marcação de leitura por toque (RF022, RF023) | ✅ Redigida | ⏳ Não iniciada | AL-05 / AL-06 |
 | AL-MOB-02 | Mobile | Notificações Locais/Push no Dispositivo Móvel para Novos Alertas Críticos de Ruptura e Vencimento na UBS Ativa (RF022, RF023, ADR-034) | ✅ Redigida | ⏳ Não iniciada | AL-04 |
 | AL-MOB-03 | Mobile | Configuração Rápida de Parâmetros Operacionais da UBS no Celular (RF027, NF009, ADR-034) | ✅ Redigida | ⏳ Não iniciada | AL-07 |

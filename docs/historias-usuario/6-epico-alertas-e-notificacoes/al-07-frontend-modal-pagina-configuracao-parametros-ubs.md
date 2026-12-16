@@ -4,6 +4,8 @@
 
 - **Épico**: Alertas, Notificações e Parâmetros Operacionais (RF026, RF027, RF028, NF001, NF009)
 - **Camada**: Frontend Web (`apps/frontend`)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#322`
+- **Status**: ✅ Concluída
 - **Requisitos Funcionais**: RF026 (Tempo médio de entrega da CAF), RF027 (Configurar Parâmetros do Sistema por UBS), RF028 (Auditoria)
 - **Requisitos Não-Funcionais**: NF001 (Interface Intuitiva), NF009 (Controle de Acesso RBAC)
 - **ADRs Vinculadas**: ADR-006 (RBAC), ADR-011 (React 19 + Tailwind CSS v4), ADR-013 (TanStack Query), ADR-022 (`@farmaubs/shared`), ADR-030 (Pirâmide de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA)
@@ -77,7 +79,7 @@ Funcionalidade: Configuração de Parâmetros Operacionais da UBS na Web (RF027)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Formulário com validação instantânea de faixas numéricas e mensagens claras em pt-BR.
-- [ ] Card explicativo demonstrando a soma `Lead Time CAF + Estoque de Segurança` em tempo real.
-- [ ] Bloqueio RBAC no cliente alinhado à regra do backend.
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando edição por Admin/RT e bloqueio para Residente/Gerente.
+- [x] Formulário com validação instantânea de faixas numéricas e mensagens claras em pt-BR.
+- [x] Card explicativo demonstrando a soma `Lead Time CAF + Estoque de Segurança` em tempo real.
+- [x] Bloqueio RBAC no cliente alinhado à regra do backend.
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando edição por Admin/RT e bloqueio para Residente/Gerente.

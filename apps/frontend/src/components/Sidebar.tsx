@@ -59,6 +59,13 @@ const MENU_ITEMS: MenuItem[] = [
     grupo: "operacional",
   },
   {
+    label: "Alertas",
+    path: "/alertas",
+    icon: "notifications_active",
+    allowedRoles: MATRIZ_PERMISSOES_ROTAS["/alertas"],
+    grupo: "operacional",
+  },
+  {
     label: "Indicadores",
     path: "/indicadores",
     icon: "analytics",

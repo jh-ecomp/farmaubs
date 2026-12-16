@@ -11,6 +11,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/dispensas": "Dispensação de Medicamentos",
   "/dispensacao": "Dispensação de Medicamentos",
   "/inventario": "Inventário Mensal",
+  "/alertas": "Central de Alertas",
   "/indicadores": "Indicadores Operacionais",
   "/relatorios": "Relatórios e Inventário",
   "/parametros": "Parâmetros do Sistema",
