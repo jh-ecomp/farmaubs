@@ -52,6 +52,20 @@ const MENU_ITEMS: MenuItem[] = [
     grupo: "operacional",
   },
   {
+    label: "Inventário",
+    path: "/inventario",
+    icon: "fact_check",
+    allowedRoles: MATRIZ_PERMISSOES_ROTAS["/inventario"],
+    grupo: "operacional",
+  },
+  {
+    label: "Alertas",
+    path: "/alertas",
+    icon: "notifications_active",
+    allowedRoles: MATRIZ_PERMISSOES_ROTAS["/alertas"],
+    grupo: "operacional",
+  },
+  {
     label: "Indicadores",
     path: "/indicadores",
     icon: "analytics",

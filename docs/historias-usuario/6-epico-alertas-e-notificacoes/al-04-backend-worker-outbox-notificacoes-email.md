@@ -110,7 +110,20 @@ Funcionalidade: Processamento Assíncrono do Outbox e Envio de E-mail de Alertas
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] `ProcessarEventosOutboxAlertasUseCase` implementado em TypeScript puro (Camada A).
-- [ ] Query SQL utilizando `FOR UPDATE SKIP LOCKED` validada em teste de integração no PostgreSQL (Camada B).
-- [ ] Template de e-mail em português brasileiro claro, informando UBS, medicamento, lote/validade ou cobertura em dias e link para a Central de Alertas.
-- [ ] Retentativa com *backoff* exponencial e limite máximo de 5 falhas testados.
+- [x] `ProcessarEventosOutboxAlertasUseCase` implementado em TypeScript puro (Camada A) (`apps/backend/src/modules/alertas/application/use-cases/processar-eventos-outbox-alertas.use-case.spec.ts` e `apps/backend/test/features/outbox_alertas.feature`).
+- [x] Query SQL utilizando `FOR UPDATE SKIP LOCKED` validada em teste de integração no PostgreSQL (Camada B) (`apps/backend/test/integration/outbox-alertas.repository.integration.ts` e `apps/backend/test/schema/alertas-schema.spec.ts`).
+- [x] Template de e-mail em português brasileiro claro, informando UBS, medicamento, lote/validade ou cobertura em dias e link para a Central de Alertas (`apps/backend/src/modules/alertas/application/use-cases/processar-eventos-outbox-alertas.use-case.spec.ts` e `apps/backend/src/modules/alertas/infrastructure/adapters/notificador-email-alerta.adapter.spec.ts`).
+- [x] Retentativa com *backoff* exponencial e limite máximo de 5 falhas testados (`apps/backend/src/modules/alertas/application/use-cases/processar-eventos-outbox-alertas.use-case.spec.ts` e `apps/backend/test/features/outbox_alertas.feature`; worker em `outbox-alertas.worker.spec.ts`).
+- [ ] Envio real pelo Resend validado ponta a ponta (não testado; `notificador-email-alerta.adapter.spec.ts` cobre apenas `ConsoleEmailServiceAdapter` e `ResendEmailServiceAdapter` com `fetch` mockado).
+- [ ] Validação manual da AL-04 concluída em ambiente real.
+
+---
+
+## 7. Notas de decisão e débitos
+
+- **Lease no outbox**: `outbox_reservar_eventos_pendentes` altera o status para `PROCESSANDO` e grava a expiração da reserva em `proxima_tentativa_em`; eventos `PROCESSANDO` com reserva expirada (`proxima_tentativa_em <= p_agora`) voltam a ser elegíveis (provado em `processar-eventos-outbox-alertas.use-case.spec.ts` e `outbox-alertas.repository.integration.ts`).
+- **Backoff e limite de falhas**: na falha de envio, `tentativas` é incrementada e o atraso é calculado com o valor já incrementado ($2^{\text{tentativas}} \times 30\text{s}$: `60`, `120`, `240`, `480s`); ao atingir `5` tentativas, o status passa para `FALHA` (provado em `processar-eventos-outbox-alertas.use-case.spec.ts` e `outbox_alertas.feature`).
+- **Destinatários e ausência de responsável**: considera apenas `users.ativo = true`, `user_units.ativo = true` e perfil `FARMACEUTICO_RESPONSAVEL` na UBS do evento; quando a UBS não possui responsável ativo, marca `PROCESSADO` com `erro_mensagem = 'SEM_DESTINATARIO'` e registra log sem envio e sem fallback para outros perfis (provado em `processar-eventos-outbox-alertas.use-case.spec.ts` e `outbox-alertas.repository.integration.ts`).
+- **Acesso à RLS por funções `SECURITY DEFINER`**: o worker utiliza 5 funções `SECURITY DEFINER` (`outbox_reservar_eventos_pendentes`, `outbox_concluir_evento`, `outbox_agendar_retentativa`, `outbox_ler_preferencias_email_ubs`, `outbox_buscar_destinatarios_alerta`) com `REVOKE ALL ... FROM PUBLIC` e `GRANT EXECUTE ... TO farmaubs_app` (a API conectada como `farmaubs_app` também pode chamá-las); funcionam porque o dono é `farmaubs_admin`, superuser no Postgres do Docker (validado em `alertas-schema.spec.ts` e `outbox-alertas.repository.integration.ts`); o papel dono em produção **não foi verificado** (débito operacional).
+- **Envio real e validação manual pendentes**: envio real pelo Resend não foi testado e a validação manual da AL-04 não foi feita (débito).
+- **Ativação padrão do worker**: `OutboxAlertasWorker` liga por padrão em `development` e `production` e fica desabilitado por padrão em `test` (`isOutboxWorkerEnabled` em `env.validation.ts`, controlável por `OUTBOX_WORKER_ENABLED`, testado em `env.validation.spec.ts` e `outbox-alertas.worker.spec.ts`).

@@ -71,6 +71,7 @@ export interface CriarEntradaEstoqueRequest {
   fornecedorOrigem: string;
   dataRecebimento?: string | null;
   observacoes?: string | null;
+  confirmacaoValidadeCurta?: boolean;
   itens: ItemRecebimentoEntrada[];
 }
 

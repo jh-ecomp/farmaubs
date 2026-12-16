@@ -7,6 +7,10 @@ import type {
 import { CabecalhoRecebimentoForm } from "../components/CabecalhoRecebimentoForm";
 import { ItemRecebimentoForm } from "../components/ItemRecebimentoForm";
 import { ModalConfirmacaoRecebimento } from "../components/ModalConfirmacaoRecebimento";
+import {
+  ConfirmarValidadeCurtaModal,
+  extrairItensValidadeCurta,
+} from "../components/ConfirmarValidadeCurtaModal";
 import { HistoricoRecebimentosPainel } from "../components/HistoricoRecebimentosPainel";
 import { recebimentoService } from "../../../services/recebimento.service";
 import {
@@ -63,6 +67,8 @@ export const RecebimentoPage: React.FC<RecebimentoPageProps> = ({
   const [itensGuia, setItensGuia] =
     useState<ItemRecebimentoFormDto[]>(itensIniciais);
   const [modalConfirmacaoAberto, setModalConfirmacaoAberto] = useState(false);
+  const [modalValidadeCurtaAberto, setModalValidadeCurtaAberto] =
+    useState(false);
   const [submetendo, setSubmetendo] = useState(false);
   const [toastSucesso, setToastSucesso] = useState<string | null>(null);
   const [erroSubmissao, setErroSubmissao] = useState<string | null>(null);
@@ -99,7 +105,21 @@ export const RecebimentoPage: React.FC<RecebimentoPageProps> = ({
   const podeConfirmarEntrada =
     cabecalhoValido && itensGuia.length > 0 && !submetendo;
 
-  const handleEfetivarEntrada = async () => {
+  const itensValidadeCurta = extrairItensValidadeCurta(
+    itensGuia,
+    cabecalho.dataRecebimento,
+  );
+
+  const handleAcionarConfirmacaoEntrada = () => {
+    if (!podeConfirmarEntrada) return;
+    if (itensValidadeCurta.length > 0) {
+      setModalValidadeCurtaAberto(true);
+    } else {
+      setModalConfirmacaoAberto(true);
+    }
+  };
+
+  const handleEfetivarEntrada = async (confirmacaoValidadeCurta = false) => {
     if (!podeConfirmarEntrada) return;
 
     setSubmetendo(true);
@@ -112,6 +132,7 @@ export const RecebimentoPage: React.FC<RecebimentoPageProps> = ({
         fornecedorOrigem: cabecalho.fornecedorOrigem,
         dataRecebimento: cabecalho.dataRecebimento,
         observacoes: cabecalho.observacoes || null,
+        confirmacaoValidadeCurta,
         itens: itensGuia.map((item) => ({
           produtoId: item.produtoId,
           fabricanteId: item.fabricanteId,
@@ -121,13 +142,16 @@ export const RecebimentoPage: React.FC<RecebimentoPageProps> = ({
         })),
       });
 
-      // Invalida os caches de estoque e histórico para sincronização imediata
+      // Invalida os caches de estoque, histórico e alertas para sincronização imediata
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["estoque-atual"] }),
         queryClient.invalidateQueries({ queryKey: ["ultimos-recebimentos"] }),
+        queryClient.invalidateQueries({ queryKey: ["alertas"] }),
+        queryClient.invalidateQueries({ queryKey: ["alertas-resumo"] }),
       ]);
 
       setModalConfirmacaoAberto(false);
+      setModalValidadeCurtaAberto(false);
       setItensGuia([]);
       setResetSignal((s) => s + 1);
       setToastSucesso(
@@ -136,6 +160,7 @@ export const RecebimentoPage: React.FC<RecebimentoPageProps> = ({
       setAbaAtiva("HISTORICO");
     } catch (err) {
       setModalConfirmacaoAberto(false);
+      setModalValidadeCurtaAberto(false);
       const mensagem =
         err instanceof Error && err.message && err.message !== "Network error"
           ? err.message
@@ -372,7 +397,7 @@ export const RecebimentoPage: React.FC<RecebimentoPageProps> = ({
               <button
                 type="button"
                 disabled={!podeConfirmarEntrada}
-                onClick={() => setModalConfirmacaoAberto(true)}
+                onClick={handleAcionarConfirmacaoEntrada}
                 className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
               >
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
@@ -392,7 +417,16 @@ export const RecebimentoPage: React.FC<RecebimentoPageProps> = ({
         itens={itensGuia}
         submetendo={submetendo}
         onFechar={() => setModalConfirmacaoAberto(false)}
-        onConfirmar={handleEfetivarEntrada}
+        onConfirmar={() => void handleEfetivarEntrada(false)}
+      />
+
+      {/* Modal Bloqueante de Ciência para Lotes com Validade Curta (< 180 dias, RF024 / AL-08) */}
+      <ConfirmarValidadeCurtaModal
+        aberto={modalValidadeCurtaAberto}
+        itensValidadeCurta={itensValidadeCurta}
+        submetendo={submetendo}
+        onFechar={() => setModalValidadeCurtaAberto(false)}
+        onConfirmar={() => void handleEfetivarEntrada(true)}
       />
     </div>
   );

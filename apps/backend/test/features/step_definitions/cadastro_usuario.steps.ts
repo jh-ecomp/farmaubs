@@ -81,6 +81,7 @@ function setupCadastroContext(world: any) {
 
   world.servicoEmailMock = {
     enviarConfirmacaoCadastro: createSimpleMock().mockResolvedValue(undefined),
+    enviarEmail: createSimpleMock().mockResolvedValue(undefined),
   };
 
   world.casoDeUso = new CadastrarUsuarioUseCase(

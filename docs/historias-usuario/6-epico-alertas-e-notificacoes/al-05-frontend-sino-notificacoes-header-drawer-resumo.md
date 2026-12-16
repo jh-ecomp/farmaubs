@@ -4,6 +4,8 @@
 
 - **Épico**: Alertas, Notificações e Parâmetros Operacionais (RF022, RF023, NF001, NF002, NF007)
 - **Camada**: Frontend Web (`apps/frontend`)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#320`
+- **Status**: ✅ Concluída
 - **Requisitos Funcionais**: RF022 (Alertar Medicamentos Próximos ao Vencimento), RF023 (Alertar Risco de Ruptura de Estoque)
 - **Requisitos Não-Funcionais**: NF001 (Interface Intuitiva), NF002 (Design Responsivo), NF007 (Resposta Ágil)
 - **ADRs Vinculadas**: ADR-011 (React 19 + Tailwind CSS v4), ADR-013 (TanStack Query), ADR-022 (`@farmaubs/shared`), ADR-030 (Pirâmide de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA)
@@ -89,7 +91,7 @@ Funcionalidade: Sino de Notificações e Gaveta Rápida de Alertas no Cabeçalho
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Componente `HeaderAlertasBell` integrado ao layout autenticado (`AppLayout`).
-- [ ] Acessibilidade teclado (`Escape` fecha a gaveta, `aria-expanded`, `aria-haspopup="dialog"`, região `aria-live="polite"` para o contador).
-- [ ] Invalidação automática de cache ao trocar de UBS ou concluir movimentações de estoque.
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) e `@axe-core/playwright` aprovados.
+- [x] Componente `HeaderAlertasBell` integrado ao layout autenticado (`MainLayout`).
+- [x] Acessibilidade teclado (`Escape` fecha a gaveta, `aria-expanded`, `aria-haspopup="dialog"`, região `aria-live="polite"` para o contador).
+- [x] Invalidação automática de cache ao trocar de UBS ou concluir movimentações de estoque.
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) e `@axe-core/playwright` aprovados.
