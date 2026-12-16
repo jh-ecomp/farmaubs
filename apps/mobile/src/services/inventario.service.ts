@@ -55,7 +55,7 @@ export const inventarioService = {
    * @returns Número da ata, farmacêutico, sobras e faltas.
    */
   async obterAta(apiBaseUrl: string, cicloId: string): Promise<AtaResumo> {
-    const res = await fetchApi(`${apiBaseUrl}/api/v1/inventario/ciclos/${cicloId}/ata`);
+    const res = await fetchApi(`${apiBaseUrl}/api/v1/inventario/ciclos/${encodeURIComponent(cicloId)}/ata`);
     if (!res.ok) throw new Error(textoErroHttp(res.status, await mensagemErro(res, MENSAGEM_ATA), MENSAGEM_ATA));
     const dados = lerAta(await corpoJson(res));
     if (!dados) throw new Error(MENSAGEM_ATA);
