@@ -148,6 +148,7 @@ export function useHomologarInventario() {
     mutationFn: (cicloId: string) => inventarioService.homologarCiclo(cicloId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: INVENTARIO_QUERY_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: ["estoque"] });
     },
   });
 }

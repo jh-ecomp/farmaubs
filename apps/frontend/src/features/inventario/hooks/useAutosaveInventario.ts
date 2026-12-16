@@ -90,6 +90,7 @@ export function useAutosaveInventario({
   const versoesPorItemRef = useRef<Record<string, number>>({});
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sincronizandoRef = useRef(false);
+  const flushRef = useRef<() => Promise<boolean>>(async () => true);
   const onItensSincronizadosRef = useRef(onItensSincronizados);
   onItensSincronizadosRef.current = onItensSincronizados;
 
@@ -116,6 +117,9 @@ export function useAutosaveInventario({
    */
   const flushPendentes = useCallback(async (): Promise<boolean> => {
     if (!cicloId) return true;
+    if (sincronizandoRef.current) {
+      return false;
+    }
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -128,10 +132,6 @@ export function useAutosaveInventario({
 
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       setStatus("OFFLINE_PENDENTE");
-      return false;
-    }
-
-    if (sincronizandoRef.current) {
       return false;
     }
 
@@ -170,6 +170,12 @@ export function useAutosaveInventario({
       }
 
       setStatus("SALVANDO");
+      if (!timerRef.current) {
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null;
+          void flushRef.current();
+        }, debounceMs);
+      }
       return false;
     } catch {
       setStatus("OFFLINE_PENDENTE");
@@ -177,7 +183,11 @@ export function useAutosaveInventario({
     } finally {
       sincronizandoRef.current = false;
     }
-  }, [cicloId, queryClient]);
+  }, [cicloId, debounceMs, queryClient]);
+
+  useEffect(() => {
+    flushRef.current = flushPendentes;
+  }, [flushPendentes]);
 
   /**
    * [IN-06 / NF005]: Agenda o salvamento em rascunho de um item com debounce de 1 segundo.
