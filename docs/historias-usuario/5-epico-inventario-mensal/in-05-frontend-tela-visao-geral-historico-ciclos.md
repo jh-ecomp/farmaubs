@@ -3,6 +3,7 @@
 ---
 
 - **Épico**: Inventário Mensal (RF009, RF011, RF013, RF014, RF021, RF028, NF001, NF002, NF003, NF005, NF007, NF008, NF009, NF015)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#278`
 - **Requisitos Funcionais**: RF014 (Consultar Histórico de Inventários), RF021 (Relatório de Inventário Mensal)
 - **Requisitos Não-Funcionais**: NF001 (Interface Intuitiva com Visão Geral Clara), NF002 (Design Responsivo), NF009 (RBAC para Farmacêutico e Gerente)
 - **ADRs Vinculadas**: ADR-006 (RBAC), ADR-011 (React 19 + Tailwind CSS), ADR-013 (TanStack Query), ADR-022 (`@farmaubs/shared`), ADR-030 (Pirâmide de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA), ADR-034 (Clean Architecture Fullstack), ADR-035 (Monorepo Moonrepo)
@@ -115,6 +116,6 @@ Funcionalidade: Visão Geral e Histórico de Inventários (Camada D)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Página implementada com Tailwind CSS, skeletons de carregamento e estado vazio amigável.
-- [ ] Indicador de progresso com acessibilidade semântica (`role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`).
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando alternância de estados (com ciclo ativo vs. sem ciclo ativo), acionamento de modais e conformidade `@axe-core/playwright`.
+- [x] Página implementada com Tailwind CSS, skeletons de carregamento e estado vazio amigável.
+- [x] Indicador de progresso com acessibilidade semântica (`role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`).
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando alternância de estados (com ciclo ativo vs. sem ciclo ativo), acionamento de modais e conformidade `@axe-core/playwright`.

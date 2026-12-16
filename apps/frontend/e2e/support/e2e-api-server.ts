@@ -8,16 +8,26 @@ import * as crypto from "node:crypto";
 import {
   PADROES_PARAMETROS_UBS,
   PerfilCodigo,
+  calcularDivergencia,
   calcularPontoPedidoDias,
+  calcularProgressoInventario,
   lotePossuiValidadeCurtaNoRecebimento,
   selecionarLoteSugeridoFEFO,
+  validarJustificativaDivergencia,
+  verificarProntidaoHomologacao,
   type AlertaEstoqueItemDto,
+  type AtaInventarioDetalhadaResponseDto,
   type AtualizarParametrosOperacionaisComando,
+  type CancelarCicloInputDto,
+  type CicloAtivoResponseDto,
+  type CicloHistoricoItemDto,
   type CriarEntradaEstoqueRequest,
   type DetalhesRecebimentoCompleto,
   type DispensacaoItemListaDto,
   type EfetivarDispensacaoRequest,
   type FabricanteResponseDto,
+  type IniciarCicloInputDto,
+  type InventarioItemContagemDto,
   type ItemResumoHistoricoRecebimento,
   type LoteDisponivelDto,
   type MedicamentoBuscaDto,
@@ -28,6 +38,8 @@ import {
   type ProdutoCatalogoResponseDto,
   type RegistrarAjusteLoteInputDto,
   type ResumoAlertasUbsDto,
+  type SalvarContagemItemInputDto,
+  type SincronizarContagensLoteInputDto,
 } from "@farmaubs/shared";
 
 interface LoteEmEstoque extends LoteDisponivelDto {
@@ -70,6 +82,15 @@ let parametrosUbsInMem: ParametrosOperacionaisUbsDto = {
   atualizadoEm: null,
   atualizadoPorNome: null,
 };
+let cicloAtivoInventarioInMem: CicloAtivoResponseDto | null = null;
+let itensInventarioPorCicloInMem: Record<string, InventarioItemContagemDto[]> =
+  {};
+let historicoCiclosInventarioInMem: CicloHistoricoItemDto[] = [];
+let atasInventarioPorCicloInMem: Record<
+  string,
+  AtaInventarioDetalhadaResponseDto
+> = {};
+let contadorCiclosInventario = 1;
 let contadorAtendimentos = 100;
 
 let sessaoAutenticadaAtiva = false;
@@ -376,6 +397,73 @@ function resetarEstadoInicial(): void {
       atualizadoEm: hojeIso,
     },
   ];
+
+  // Estado inicial de Inventário Mensal (IN-05 a IN-09)
+  cicloAtivoInventarioInMem = null;
+  contadorCiclosInventario = 1;
+  const cicloAnteriorId = "01950000-0000-7000-8000-000000000701";
+  historicoCiclosInventarioInMem = [
+    {
+      id: cicloAnteriorId,
+      ubsId: UBS_PARNAIBA_ID,
+      numeroCiclo: "INV-2026-0001",
+      status: "HOMOLOGADO",
+      iniciadoEm: "2026-10-30T10:00:00.000Z",
+      homologadoEm: "2026-10-31T16:30:00.000Z",
+      observacoesAbertura: "Inventário ordinário de outubro",
+      motivoCancelamento: null,
+      abertoPor: {
+        id: USUARIO_FARMACEUTICO.id,
+        nome: USUARIO_FARMACEUTICO.nomeCompleto,
+      },
+      homologadoPor: {
+        id: USUARIO_FARMACEUTICO.id,
+        nome: USUARIO_FARMACEUTICO.nomeCompleto,
+      },
+      totalItens: 3,
+      itensConferidos: 3,
+      percentualConcluido: 100,
+      totalDivergencias: 0,
+    },
+  ];
+
+  itensInventarioPorCicloInMem = {};
+  atasInventarioPorCicloInMem = {
+    [cicloAnteriorId]: {
+      id: "ata-inv-0001",
+      cicloId: cicloAnteriorId,
+      numeroCiclo: "INV-2026-0001",
+      numeroAta: "ATA-INV-2026-0001",
+      dataEmissao: "2026-10-31T16:30:00.000Z",
+      hashIntegridade: crypto
+        .createHash("sha256")
+        .update("ATA-INV-2026-0001:UBS-PARNAIBA")
+        .digest("hex"),
+      ubs: {
+        nome: "UBS Centro — Parnaíba/PI",
+        endereco: "Av. Presidente Vargas, Centro",
+        cnes: "2345678",
+        municipio: "Parnaíba - PI",
+      },
+      farmaceuticoResponsavel: {
+        id: USUARIO_FARMACEUTICO.id,
+        nome: USUARIO_FARMACEUTICO.nomeCompleto,
+        email: USUARIO_FARMACEUTICO.email,
+        crf: "CRF-PI 4512",
+      },
+      resumo: {
+        totalItens: 3,
+        totalConformes: 3,
+        totalDivergentes: 0,
+        totalUnidadesSobra: 0,
+        totalUnidadesFalta: 0,
+        saldoFisicoTotal: 165,
+      },
+      itensDivergentes: [],
+      termoDeclaracao:
+        "Declaro, para fins de auditoria sanitária junto à Secretaria Municipal de Saúde e à CAF, a fidedignidade das contagens físicas apuradas.",
+    },
+  };
 }
 
 resetarEstadoInicial();
@@ -1179,6 +1267,125 @@ const server = http.createServer(async (req, res) => {
   }
 
   // =========================================================================
+  // =========================================================================
+  // MÓDULO DE INVENTÁRIO MENSAL (IN-02 a IN-04 / IN-05 a IN-09)
+  // =========================================================================
+
+  // 24. GET /api/v1/inventario/ciclos/ativo
+  if (method === "GET" && pathname === "/api/v1/inventario/ciclos/ativo") {
+    responderJson(res, 200, { cicloAtivo: cicloAtivoInventarioInMem });
+    return;
+  }
+
+  // 25. GET /api/v1/inventario/ciclos (Histórico paginado)
+  if (method === "GET" && pathname === "/api/v1/inventario/ciclos") {
+    const page = Number(url.searchParams.get("page") ?? "1") || 1;
+    const limit = Number(url.searchParams.get("limit") ?? "10") || 10;
+    responderJson(res, 200, {
+      items: historicoCiclosInventarioInMem,
+      total: historicoCiclosInventarioInMem.length,
+      page,
+      limit,
+    });
+    return;
+  }
+
+  // 26. POST /api/v1/inventario/ciclos (Iniciar novo ciclo e congelar snapshot)
+  if (method === "POST" && pathname === "/api/v1/inventario/ciclos") {
+    if (cicloAtivoInventarioInMem) {
+      responderJson(res, 409, {
+        message: "Já existe um ciclo de inventário em andamento para esta UBS.",
+      });
+      return;
+    }
+    const body = await lerJsonBody<IniciarCicloInputDto>(req);
+    contadorCiclosInventario += 1;
+    const novoCicloId = `01950000-0000-7000-8000-00000000070${contadorCiclosInventario}`;
+    const numeroCiclo = `INV-2026-${String(contadorCiclosInventario).padStart(4, "0")}`;
+    const agoraIso = new Date().toISOString();
+
+    const snapshotItens: InventarioItemContagemDto[] = [];
+    let itemSeq = 1;
+    for (const med of saldosEstoqueInMem) {
+      for (const lote of med.lotes) {
+        snapshotItens.push({
+          id: `01950000-0000-7000-8000-0000000008${String(itemSeq).padStart(2, "0")}`,
+          cicloId: novoCicloId,
+          produtoId: med.produtoId,
+          loteId: lote.id,
+          medicamento: med.nome,
+          principioAtivo: med.principioAtivo,
+          apresentacao: `${med.concentracao} ${med.formaFarmaceutica}`,
+          numeroLote: lote.numeroLote,
+          dataValidade: lote.dataValidade,
+          quantidadeTeorica: lote.saldoAtual,
+          quantidadeFisica: null,
+          divergencia: null,
+          motivoDivergencia: null,
+          justificativaDivergencia: null,
+          situacao: "NAO_CONFERIDO",
+          conferidoPorId: null,
+          conferidoEm: null,
+        });
+        itemSeq += 1;
+      }
+    }
+
+    itensInventarioPorCicloInMem[novoCicloId] = snapshotItens;
+    cicloAtivoInventarioInMem = {
+      id: novoCicloId,
+      ubsId: body.ubsId ?? UBS_PARNAIBA_ID,
+      numeroCiclo,
+      status: "EM_ANDAMENTO",
+      iniciadoEm: agoraIso,
+      observacoesAbertura: body.observacoesAbertura ?? null,
+      abertoPor: {
+        id: USUARIO_FARMACEUTICO.id,
+        nome: USUARIO_FARMACEUTICO.nomeCompleto,
+      },
+      totalItens: snapshotItens.length,
+      itensConferidos: 0,
+      percentualConcluido: 0,
+      totalDivergencias: 0,
+    };
+
+    responderJson(res, 201, cicloAtivoInventarioInMem);
+    return;
+  }
+
+  // Helper interno para recalcular contadores do ciclo ativo
+  const recalcularCicloAtivo = (cicloId: string) => {
+    if (!cicloAtivoInventarioInMem || cicloAtivoInventarioInMem.id !== cicloId) {
+      return;
+    }
+    const itens = itensInventarioPorCicloInMem[cicloId] ?? [];
+    const conferidos = itens.filter(
+      (i) => i.quantidadeFisica !== null && i.quantidadeFisica !== undefined,
+    ).length;
+    const divergentes = itens.filter(
+      (i) => i.divergencia !== null && i.divergencia !== 0,
+    ).length;
+    cicloAtivoInventarioInMem = {
+      ...cicloAtivoInventarioInMem,
+      totalItens: itens.length,
+      itensConferidos: conferidos,
+      percentualConcluido: calcularProgressoInventario(
+        itens.length,
+        conferidos,
+      ),
+      totalDivergencias: divergentes,
+    };
+  };
+
+  // 27. POST /api/v1/inventario/ciclos/:id/cancelar
+  const matchCancelarInv = pathname.match(
+    /^\/api\/v1\/inventario\/ciclos\/([^/]+)\/cancelar$/,
+  );
+  if (method === "POST" && matchCancelarInv) {
+    const cid = matchCancelarInv[1];
+    const body = await lerJsonBody<CancelarCicloInputDto>(req);
+    if (!cicloAtivoInventarioInMem || cicloAtivoInventarioInMem.id !== cid) {
+      // =========================================================================
   // MÓDULO DE ALERTAS E PARÂMETROS OPERACIONAIS (AL-02 / AL-03 / AL-05 a AL-09)
   // =========================================================================
 

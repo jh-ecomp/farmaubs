@@ -3,6 +3,7 @@
 ---
 
 - **Épico**: Inventário Mensal (RF009, RF011, RF013, RF014, RF021, RF028, NF001, NF002, NF003, NF005, NF007, NF008, NF009, NF015)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#281`
 - **Requisitos Funcionais**: RF013 (Realizar Inventário Mensal), RF021 (Gerar Relatório de Inventário Mensal), RF028 (Ata Oficial de Auditoria e Exportação)
 - **Requisitos Não-Funcionais**: NF001 (Interface Intuitiva em Modais Acessíveis), NF002 (Design Responsivo), NF008 (Download e Impressão Rápidos)
 - **ADRs Vinculadas**: ADR-006 (RBAC), ADR-011 (React 19 + Tailwind CSS), ADR-013 (TanStack Query), ADR-022 (`@farmaubs/shared`), ADR-030 (Pirâmide de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA), ADR-034 (Clean Architecture Fullstack), ADR-035 (Monorepo Moonrepo)
@@ -138,7 +139,7 @@ Funcionalidade: Homologação, Impressão da Ata e Exportação XLSX (Camada D)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Modais desenvolvidos com foco aprisionado, tecla `Escape` e total acessibilidade WCAG 2.1 AA.
-- [ ] Folha de estilo de impressão testada com formatação oficial e campos de assinatura do SUS via `page.emulateMedia({ media: 'print' })` no Playwright.
-- [ ] Botão de exportação `.xlsx` integrado ao backend para download de arquivo binário sem redirecionamento.
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando bloqueios pré-homologação, emulação de `@media print` e download nativo da planilha (`page.waitForEvent('download')`).
+- [x] Modais desenvolvidos com foco aprisionado, tecla `Escape` e total acessibilidade WCAG 2.1 AA.
+- [x] Folha de estilo de impressão testada com formatação oficial e campos de assinatura do SUS via `page.emulateMedia({ media: 'print' })` no Playwright.
+- [x] Botão de exportação `.xlsx` integrado ao backend para download de arquivo binário sem redirecionamento.
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) validando bloqueios pré-homologação, emulação de `@media print` e download nativo da planilha (`page.waitForEvent('download')`).

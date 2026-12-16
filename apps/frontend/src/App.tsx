@@ -14,6 +14,7 @@ import { AdminUsuarios } from "./pages/AdminUsuarios";
 import { Dispensacao } from "./pages/Dispensacao";
 import { RecebimentoPage } from "./features/recebimento/pages/RecebimentoPage";
 import { EstoquePage } from "./features/estoque/pages/EstoquePage";
+import { InventarioVisaoGeralPage } from "./features/inventario/pages/InventarioVisaoGeralPage";
 import { CentralAlertasPage } from "./pages/Alertas";
 import { ParametrosOperacionaisModal } from "./pages/Alertas/components/ParametrosOperacionaisModal";
 import { AccessDenied } from "./pages/AccessDenied";
@@ -129,6 +130,22 @@ export default function App() {
                 >
                   <MainLayout titulo="Dispensação de Medicamentos">
                     <Dispensacao />
+                  </MainLayout>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Módulo de Inventário Mensal (IN-05 a IN-08) */}
+          <Route
+            path="/inventario"
+            element={
+              <ProtectedRoute>
+                <RoleRoute
+                  allowedRoles={MATRIZ_PERMISSOES_ROTAS["/inventario"]}
+                >
+                  <MainLayout titulo="Inventário Mensal">
+                    <InventarioVisaoGeralPage />
                   </MainLayout>
                 </RoleRoute>
               </ProtectedRoute>
