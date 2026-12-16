@@ -37,6 +37,7 @@ import {
   nomeDoProduto,
   somarPasso,
 } from "./conferencia-item";
+import { BotaoVoltar } from "./components/BotaoVoltar";
 import { alturaCobertaPeloTeclado } from "./teclado";
 
 type ConferenciaItensScreenProps = {
@@ -87,13 +88,17 @@ export function ConferenciaItensScreen({
   const vencido = avaliacao?.status === "VENCIDO";
   const curta = avaliacao?.status === "VALIDADE_CURTA";
 
+  function revelarCampo(id: string) {
+    campo.current = id;
+    setTimeout(() => {
+      const y = posicoes.current[id] ?? 0;
+      scroll.current?.scrollTo({ y: Math.max(0, y - 56), animated: true });
+    }, 180);
+  }
+
   useEffect(() => {
     const mostrar = Keyboard.addListener("keyboardDidShow", (evento) => {
       setTeclado(alturaCobertaPeloTeclado(Dimensions.get("window").height, Dimensions.get("screen").height, evento.endCoordinates));
-      setTimeout(() => {
-        const y = posicoes.current[campo.current] ?? 0;
-        scroll.current?.scrollTo({ y: Math.max(0, y - 36), animated: true });
-      }, 150);
     });
     const esconder = Keyboard.addListener("keyboardDidHide", () => setTeclado(0));
     return () => {
@@ -101,6 +106,15 @@ export function ConferenciaItensScreen({
       esconder.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (teclado === 0) return;
+    const espera = setTimeout(() => {
+      const y = posicoes.current[campo.current] ?? 0;
+      scroll.current?.scrollTo({ y: Math.max(0, y - 56), animated: true });
+    }, 50);
+    return () => clearTimeout(espera);
+  }, [teclado]);
 
   useEffect(() => {
     if (semConexao) return;
@@ -178,9 +192,9 @@ export function ConferenciaItensScreen({
   return (
     <View style={styles.flex}>
       <View style={styles.topo}>
-        <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.voltarTexto}>Voltar ao painel</Text>
-        </Pressable>
+        <BotaoVoltar onPress={onVoltar} rotulo="Voltar aos dados da guia">
+          <Text style={styles.titulo}>Conferência</Text>
+        </BotaoVoltar>
         <View style={styles.cartao}>
           <Text style={styles.cartaoNumero}>{cabecalho.numeroDocumento}</Text>
           <Text style={styles.miudo}>{cabecalho.fornecedorOrigem}</Text>
@@ -190,8 +204,12 @@ export function ConferenciaItensScreen({
         </View>
       </View>
 
-      <View style={[styles.flex, { paddingBottom: teclado }]}>
-        <ScrollView ref={scroll} style={styles.flex} contentContainerStyle={styles.formulario} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scroll}
+        style={styles.flex}
+        contentContainerStyle={[styles.formulario, { paddingBottom: 48 + teclado }]}
+        keyboardShouldPersistTaps="handled"
+      >
           <Text style={styles.titulo}>Incluir Medicamento e Lote na Guia</Text>
           {erro ? <Text style={styles.erro} accessibilityRole="alert">{erro}</Text> : null}
 
@@ -202,9 +220,7 @@ export function ConferenciaItensScreen({
               setTermo(texto);
               setProduto(null);
             }}
-            onFocus={() => {
-              campo.current = "busca";
-            }}
+            onFocus={() => revelarCampo("busca")}
             onLayout={(evento) => {
               posicoes.current.busca = evento.nativeEvent.layout.y;
             }}
@@ -250,9 +266,7 @@ export function ConferenciaItensScreen({
           <TextInput
             value={lote}
             onChangeText={setLote}
-            onFocus={() => {
-              campo.current = "lote";
-            }}
+            onFocus={() => revelarCampo("lote")}
             onLayout={(evento) => {
               posicoes.current.lote = evento.nativeEvent.layout.y;
             }}
@@ -274,9 +288,7 @@ export function ConferenciaItensScreen({
           <TextInput
             value={quantidade}
             onChangeText={(texto) => setQuantidade(texto.replace(/\D/g, ""))}
-            onFocus={() => {
-              campo.current = "quantidade";
-            }}
+            onFocus={() => revelarCampo("quantidade")}
             onLayout={(evento) => {
               posicoes.current.quantidade = evento.nativeEvent.layout.y;
             }}
@@ -309,9 +321,6 @@ export function ConferenciaItensScreen({
               </Pressable>
             </View>
           ))}
-        </ScrollView>
-
-        <View style={[styles.rodape, teclado > 0 && styles.rodapeComTeclado]}>
           {itens.length > 0 ? (
             <Pressable onPress={onRevisar} accessibilityRole="button" style={styles.botaoSecundario}>
               <Text style={styles.botaoSecundarioTexto}>Revisar entrada</Text>
@@ -320,8 +329,7 @@ export function ConferenciaItensScreen({
           <Pressable onPress={adicionar} accessibilityRole="button" style={styles.botao}>
             <Text style={styles.botaoTexto}>Adicionar à Remessa</Text>
           </Pressable>
-        </View>
-      </View>
+        </ScrollView>
 
       <Modal visible={listaFabAberta} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setListaFabAberta(false)}>
         <View style={styles.modal}>
@@ -460,7 +468,7 @@ function NovoFabricante({
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: "#F8FAFC" },
-  topo: { paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.md, gap: 4 },
+  topo: { paddingHorizontal: theme.spacing.md, paddingTop: 4, paddingBottom: theme.spacing.md, gap: 2 },
   voltar: { minHeight: 44, justifyContent: "center" },
   voltarTexto: { color: "#1D4ED8", fontWeight: "700" },
   cartao: {
@@ -470,9 +478,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: theme.spacing.md,
     paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.sm,
   },
   cartaoNumero: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
-  formulario: { padding: theme.spacing.md, paddingBottom: 24, gap: theme.spacing.sm },
+  formulario: { padding: theme.spacing.md, gap: theme.spacing.sm },
   titulo: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
   legenda: { fontSize: 12, fontWeight: "700", color: "#334155", marginTop: 4 },
   obrigatorio: { color: "#DC2626" },
@@ -519,15 +528,6 @@ const styles = StyleSheet.create({
   },
   itemNome: { fontSize: 14, fontWeight: "700", color: "#0F172A" },
   remover: { color: "#991B1B", fontWeight: "700" },
-  rodape: {
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: Platform.OS === "android" ? 56 : theme.spacing.md,
-    gap: theme.spacing.sm,
-  },
   botaoSecundario: {
     minHeight: 44,
     borderRadius: 8,
@@ -538,7 +538,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   botaoSecundarioTexto: { color: "#1D4ED8", fontWeight: "700", fontSize: 14 },
-  rodapeComTeclado: { paddingBottom: theme.spacing.sm },
   botao: { minHeight: 44, borderRadius: 8, backgroundColor: "#1D4ED8", alignItems: "center", justifyContent: "center" },
   botaoTexto: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
   modal: { flex: 1, justifyContent: "flex-end" },

@@ -27,6 +27,7 @@ import {
   temValidadeCurta,
   totaisDaCarga,
 } from "./revisao-entrada";
+import { BotaoVoltar } from "./components/BotaoVoltar";
 import { alturaCobertaPeloTeclado } from "./teclado";
 
 type RevisaoProps = {
@@ -64,6 +65,7 @@ export function RevisaoEntradaScreen({
   const [qtdTexto, setQtdTexto] = useState<Record<string, string>>({});
   const trava = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const campo = useRef<string | null>(null);
   const posicoes = useRef<Record<string, number>>({});
   const totais = totaisDaCarga(itens);
 
@@ -79,6 +81,15 @@ export function RevisaoEntradaScreen({
       esconder.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (teclado === 0 || !campo.current) return;
+    const id = campo.current;
+    const espera = setTimeout(() => {
+      scroll.current?.scrollTo({ y: Math.max(0, (posicoes.current[id] ?? 0) - 36), animated: true });
+    }, 50);
+    return () => clearTimeout(espera);
+  }, [teclado]);
 
   function aplicarQuantidade(item: ItemRecebimentoFormDto) {
     const texto = qtdTexto[item.idProvisorio];
@@ -159,20 +170,18 @@ export function RevisaoEntradaScreen({
   }
 
   return (
-    <View style={[styles.flex, { paddingBottom: teclado }]}>
+    <View style={styles.flex}>
       <View style={styles.cabecalho}>
-        <Text style={styles.miudo}>Guia</Text>
-        <Text style={styles.titulo}>{cabecalho.numeroDocumento}</Text>
+        <BotaoVoltar onPress={onVoltar} rotulo="Voltar à conferência">
+          <Text style={styles.titulo}>{cabecalho.numeroDocumento}</Text>
+        </BotaoVoltar>
         <Text style={styles.miudo}>{cabecalho.fornecedorOrigem}</Text>
-        <Pressable onPress={onVoltar} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.link}>Voltar à conferência</Text>
-        </Pressable>
       </View>
 
       <ScrollView
         ref={scroll}
         style={styles.flex}
-        contentContainerStyle={styles.lista}
+        contentContainerStyle={[styles.lista, { paddingBottom: 48 + teclado }]}
         keyboardShouldPersistTaps="handled"
       >
         {itens.length === 0 ? (
@@ -199,9 +208,10 @@ export function RevisaoEntradaScreen({
                 value={qtdTexto[item.idProvisorio] ?? String(item.quantidadeRecebida)}
                 onChangeText={(texto) => setQtdTexto((atual) => ({ ...atual, [item.idProvisorio]: texto.replace(/\D/g, "") }))}
                 onFocus={() => {
+                  campo.current = item.idProvisorio;
                   setTimeout(() => {
                     scroll.current?.scrollTo({ y: Math.max(0, (posicoes.current[item.idProvisorio] ?? 0) - 36), animated: true });
-                  }, 150);
+                  }, 180);
                 }}
                 onBlur={() => aplicarQuantidade(item)}
                 keyboardType="number-pad"
@@ -218,9 +228,6 @@ export function RevisaoEntradaScreen({
             </View>
           ))
         )}
-      </ScrollView>
-
-      <View style={[styles.rodape, teclado > 0 && styles.rodapeComTeclado]}>
         <Text style={styles.totais}>
           {totais.medicamentos} medicamentos distintos · {totais.unidades} unidades
         </Text>
@@ -233,7 +240,7 @@ export function RevisaoEntradaScreen({
         >
           {enviando ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.botaoTexto}>Confirmar Entrada no Estoque</Text>}
         </Pressable>
-      </View>
+      </ScrollView>
 
       <Modal visible={alerta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => {
           if (!enviando) setAlerta(false);
@@ -259,9 +266,11 @@ export function RevisaoEntradaScreen({
 export function ComprovanteEntradaScreen({ recibo, onNovo, onPainel }: ComprovanteProps) {
   return (
     <View style={styles.flex}>
-      <ScrollView style={styles.flex} contentContainerStyle={styles.lista}>
-        <View style={styles.item}>
+      <ScrollView style={styles.flex} contentContainerStyle={[styles.lista, { paddingBottom: 48 }]}>
+        <BotaoVoltar onPress={onPainel} rotulo="Voltar ao painel">
           <Text style={styles.titulo}>Entrada registrada</Text>
+        </BotaoVoltar>
+        <View style={styles.item}>
           <Text style={styles.miudo}>Guia</Text>
           <Text style={styles.protocolo}>{recibo.numeroDocumento}</Text>
           {recibo.fornecedorOrigem ? <Text style={styles.miudo}>{recibo.fornecedorOrigem}</Text> : null}
@@ -272,15 +281,10 @@ export function ComprovanteEntradaScreen({ recibo, onNovo, onPainel }: Comprovan
             </Text>
           ))}
         </View>
-      </ScrollView>
-      <View style={styles.rodape}>
         <Pressable onPress={onNovo} accessibilityRole="button" style={styles.botao}>
           <Text style={styles.botaoTexto}>Novo recebimento</Text>
         </Pressable>
-        <Pressable onPress={onPainel} accessibilityRole="button" style={styles.voltar}>
-          <Text style={styles.link}>Voltar ao painel</Text>
-        </Pressable>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -331,16 +335,6 @@ const styles = StyleSheet.create({
   erro: { color: "#991B1B", fontWeight: "700", fontSize: 12 },
   totais: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
   aviso: { fontSize: 14, color: "#0F172A", lineHeight: 20 },
-  rodape: {
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: Platform.OS === "android" ? 56 : theme.spacing.md,
-    gap: theme.spacing.sm,
-  },
-  rodapeComTeclado: { paddingBottom: theme.spacing.sm },
   botao: { minHeight: 44, borderRadius: 8, backgroundColor: "#1D4ED8", alignItems: "center", justifyContent: "center" },
   botaoOff: { opacity: 0.5 },
   botaoTexto: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },

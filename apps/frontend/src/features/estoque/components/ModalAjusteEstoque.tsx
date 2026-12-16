@@ -22,6 +22,8 @@ export interface ModalAjusteEstoqueProps {
   aberto: boolean;
   lote: LoteEstoqueDto | null;
   medicamento: MedicamentoSaldoItemDto | null;
+  motivoInicial?: MotivoAjuste;
+  quantidadeInicial?: number;
   onFechar: () => void;
   onSucesso?: (
     resultado: AjusteEstoqueResultadoDto,
@@ -51,6 +53,8 @@ export const ModalAjusteEstoque: React.FC<ModalAjusteEstoqueProps> = ({
   aberto,
   lote,
   medicamento,
+  motivoInicial = "AVARIA_FISICA",
+  quantidadeInicial = 1,
   onFechar,
   onSucesso,
   onConfirmarAjuste,
@@ -76,13 +80,13 @@ export const ModalAjusteEstoque: React.FC<ModalAjusteEstoqueProps> = ({
   useEffect(() => {
     if (aberto && lote) {
       setTipoOperacao("SAIDA");
-      setQuantidadeStr("1");
-      setMotivo("AVARIA_FISICA");
+      setQuantidadeStr(String(Math.max(1, quantidadeInicial)));
+      setMotivo(motivoInicial);
       setJustificativa("");
       setSubmetendo(false);
       setErroApi(null);
     }
-  }, [aberto, lote]);
+  }, [aberto, lote, motivoInicial, quantidadeInicial]);
 
   // Gerencia tecla Escape e Focus Trap (ADR-032)
   useEffect(() => {
@@ -200,6 +204,8 @@ export const ModalAjusteEstoque: React.FC<ModalAjusteEstoqueProps> = ({
         queryClient.invalidateQueries({
           queryKey: ["estoque", "rastreabilidade", lote.id],
         });
+        queryClient.invalidateQueries({ queryKey: ["alertas"] });
+        queryClient.invalidateQueries({ queryKey: ["alertas-resumo"] });
       }
 
       const sinal = tipoOperacao === "ENTRADA" ? "+" : "-";

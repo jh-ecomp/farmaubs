@@ -344,6 +344,16 @@ When(
     await page
       .getByRole("button", { name: new RegExp(btnAbrirModal, "i") })
       .click();
+
+    const checkboxValidadeCurta = page.getByTestId(
+      "checkbox-ciencia-validade-curta",
+    );
+    if (await checkboxValidadeCurta.isVisible().catch(() => false)) {
+      await checkboxValidadeCurta.check();
+      await page.getByTestId("btn-confirmar-validade-curta").click();
+      return;
+    }
+
     await page
       .getByRole("button", { name: new RegExp(btnConfirmarModal, "i") })
       .click();
