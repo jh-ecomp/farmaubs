@@ -1385,7 +1385,356 @@ const server = http.createServer(async (req, res) => {
     const cid = matchCancelarInv[1];
     const body = await lerJsonBody<CancelarCicloInputDto>(req);
     if (!cicloAtivoInventarioInMem || cicloAtivoInventarioInMem.id !== cid) {
-      // =========================================================================
+      responderJson(res, 404, { message: "Ciclo ativo não encontrado." });
+      return;
+    }
+    if (
+      !body.motivoCancelamento ||
+      body.motivoCancelamento.trim().length < 10
+    ) {
+      responderJson(res, 400, {
+        message: "O motivo do cancelamento deve conter no mínimo 10 caracteres",
+      });
+      return;
+    }
+    const cancelado: CicloHistoricoItemDto = {
+      id: cicloAtivoInventarioInMem.id,
+      ubsId: cicloAtivoInventarioInMem.ubsId,
+      numeroCiclo: cicloAtivoInventarioInMem.numeroCiclo,
+      status: "CANCELADO",
+      iniciadoEm: cicloAtivoInventarioInMem.iniciadoEm,
+      homologadoEm: null,
+      observacoesAbertura: cicloAtivoInventarioInMem.observacoesAbertura,
+      motivoCancelamento: body.motivoCancelamento.trim(),
+      abertoPor: cicloAtivoInventarioInMem.abertoPor,
+      homologadoPor: null,
+      totalItens: cicloAtivoInventarioInMem.totalItens,
+      itensConferidos: cicloAtivoInventarioInMem.itensConferidos,
+      percentualConcluido: cicloAtivoInventarioInMem.percentualConcluido,
+      totalDivergencias: cicloAtivoInventarioInMem.totalDivergencias,
+    };
+    historicoCiclosInventarioInMem.unshift(cancelado);
+    cicloAtivoInventarioInMem = null;
+    responderJson(res, 200, cancelado);
+    return;
+  }
+
+  // 28. GET /api/v1/inventario/ciclos/:id/divergencias
+  const matchDivergenciasInv = pathname.match(
+    /^\/api\/v1\/inventario\/ciclos\/([^/]+)\/divergencias$/,
+  );
+  if (method === "GET" && matchDivergenciasInv) {
+    const cid = matchDivergenciasInv[1];
+    const todos = itensInventarioPorCicloInMem[cid];
+    if (!todos) {
+      responderJson(res, 404, { message: "Ciclo não encontrado." });
+      return;
+    }
+    const filtro = url.searchParams.get("filtro") ?? "TODOS";
+    const busca = (url.searchParams.get("busca") ?? "").toLowerCase();
+
+    const filtrados = todos.filter((i) => {
+      if (
+        busca &&
+        !i.medicamento.toLowerCase().includes(busca) &&
+        !i.principioAtivo.toLowerCase().includes(busca) &&
+        !i.numeroLote.toLowerCase().includes(busca)
+      ) {
+        return false;
+      }
+      if (filtro === "CONFORMES") return i.situacao === "CONFORME";
+      if (filtro === "DIVERGENTES")
+        return i.divergencia !== null && i.divergencia !== 0;
+      if (filtro === "PENDENTE_JUSTIFICATIVA")
+        return i.situacao === "PENDENTE_JUSTIFICATIVA";
+      return true;
+    });
+
+    responderJson(res, 200, {
+      cicloId: cid,
+      totalItens: todos.length,
+      totalConferidos: todos.filter((i) => i.quantidadeFisica !== null).length,
+      totalConformes: todos.filter((i) => i.situacao === "CONFORME").length,
+      totalDivergentes: todos.filter(
+        (i) => i.divergencia !== null && i.divergencia !== 0,
+      ).length,
+      totalPendentesJustificativa: todos.filter(
+        (i) => i.situacao === "PENDENTE_JUSTIFICATIVA",
+      ).length,
+      items: filtrados,
+    });
+    return;
+  }
+
+  // 29. PUT /api/v1/inventario/ciclos/:id/contagens-lote (Autosave não-estrito)
+  const matchLoteInv = pathname.match(
+    /^\/api\/v1\/inventario\/ciclos\/([^/]+)\/contagens-lote$/,
+  );
+  if (method === "PUT" && matchLoteInv) {
+    const cid = matchLoteInv[1];
+    const lista = itensInventarioPorCicloInMem[cid];
+    if (!lista) {
+      responderJson(res, 404, { message: "Ciclo não encontrado." });
+      return;
+    }
+    const body = await lerJsonBody<SincronizarContagensLoteInputDto>(req);
+    const atualizados: InventarioItemContagemDto[] = [];
+
+    for (const entrada of body.itens ?? []) {
+      const alvo = lista.find((it) => it.id === entrada.itemId);
+      if (!alvo) continue;
+      const div = calcularDivergencia(
+        alvo.quantidadeTeorica,
+        entrada.quantidadeFisica,
+      );
+      const val = validarJustificativaDivergencia(
+        div,
+        entrada.motivoDivergencia,
+        entrada.justificativaDivergencia,
+        false,
+      );
+      if (!val.ok) {
+        responderJson(res, 400, { message: val.message });
+        return;
+      }
+      alvo.quantidadeFisica = entrada.quantidadeFisica;
+      alvo.divergencia = div;
+      alvo.motivoDivergencia = val.motivoDivergencia;
+      alvo.justificativaDivergencia = val.justificativaDivergencia;
+      alvo.conferidoPorId = USUARIO_FARMACEUTICO.id;
+      alvo.conferidoEm = new Date().toISOString();
+      alvo.situacao =
+        div === 0
+          ? "CONFORME"
+          : val.motivoDivergencia && val.justificativaDivergencia
+            ? "JUSTIFICADO"
+            : "PENDENTE_JUSTIFICATIVA";
+      atualizados.push({ ...alvo });
+    }
+
+    recalcularCicloAtivo(cid);
+    responderJson(res, 200, {
+      sincronizados: atualizados.length,
+      items: atualizados,
+    });
+    return;
+  }
+
+  // 30. PUT /api/v1/inventario/ciclos/:id/itens/:itemId/contagem (Estrito)
+  const matchItemInv = pathname.match(
+    /^\/api\/v1\/inventario\/ciclos\/([^/]+)\/itens\/([^/]+)\/contagem$/,
+  );
+  if (method === "PUT" && matchItemInv) {
+    const [, cid, itemId] = matchItemInv;
+    const lista = itensInventarioPorCicloInMem[cid];
+    const alvo = lista?.find((it) => it.id === itemId);
+    if (!alvo) {
+      responderJson(res, 404, { message: "Item de inventário não encontrado." });
+      return;
+    }
+    const body = await lerJsonBody<SalvarContagemItemInputDto>(req);
+    const div = calcularDivergencia(
+      alvo.quantidadeTeorica,
+      body.quantidadeFisica,
+    );
+    const val = validarJustificativaDivergencia(
+      div,
+      body.motivoDivergencia,
+      body.justificativaDivergencia,
+      true,
+    );
+    if (!val.ok) {
+      responderJson(res, 400, { message: val.message });
+      return;
+    }
+
+    alvo.quantidadeFisica = body.quantidadeFisica;
+    alvo.divergencia = div;
+    alvo.motivoDivergencia = val.motivoDivergencia;
+    alvo.justificativaDivergencia = val.justificativaDivergencia;
+    alvo.conferidoPorId = USUARIO_FARMACEUTICO.id;
+    alvo.conferidoEm = new Date().toISOString();
+    alvo.situacao = div === 0 ? "CONFORME" : "JUSTIFICADO";
+
+    recalcularCicloAtivo(cid);
+    responderJson(res, 200, alvo);
+    return;
+  }
+
+  // 31. POST /api/v1/inventario/ciclos/:id/homologar
+  const matchHomologarInv = pathname.match(
+    /^\/api\/v1\/inventario\/ciclos\/([^/]+)\/homologar$/,
+  );
+  if (method === "POST" && matchHomologarInv) {
+    const cid = matchHomologarInv[1];
+    if (!cicloAtivoInventarioInMem || cicloAtivoInventarioInMem.id !== cid) {
+      responderJson(res, 404, { message: "Ciclo em andamento não encontrado." });
+      return;
+    }
+    const itens = itensInventarioPorCicloInMem[cid] ?? [];
+    const prontidao = verificarProntidaoHomologacao(itens);
+    if (!prontidao.pronto) {
+      responderJson(res, 422, {
+        statusCode: 422,
+        message:
+          "Existem lotes pendentes de contagem ou divergências sem justificativa.",
+        itensPendentesIds: prontidao.itensPendentesContagemIds,
+        itensSemJustificativaIds: prontidao.itensSemJustificativaIds,
+      });
+      return;
+    }
+
+    // Ajusta saldos reais em memória na UBS
+    for (const item of itens) {
+      if (item.quantidadeFisica === null) continue;
+      for (const med of saldosEstoqueInMem) {
+        const lote = med.lotes.find((l) => l.id === item.loteId);
+        if (lote) {
+          lote.saldoAtual = item.quantidadeFisica;
+          med.saldoTotal = med.lotes.reduce((s, l) => s + l.saldoAtual, 0);
+        }
+      }
+    }
+
+    const agoraIso = new Date().toISOString();
+    const numeroAta = cicloAtivoInventarioInMem.numeroCiclo.replace(
+      "INV-",
+      "ATA-INV-",
+    );
+    const hashIntegridade = crypto
+      .createHash("sha256")
+      .update(`${numeroAta}:${agoraIso}:${JSON.stringify(itens)}`)
+      .digest("hex");
+
+    const divergentes = itens.filter(
+      (i) => i.divergencia !== null && i.divergencia !== 0,
+    );
+    const sobras = divergentes
+      .filter((i) => (i.divergencia ?? 0) > 0)
+      .reduce((s, i) => s + (i.divergencia ?? 0), 0);
+    const faltas = divergentes
+      .filter((i) => (i.divergencia ?? 0) < 0)
+      .reduce((s, i) => s + Math.abs(i.divergencia ?? 0), 0);
+    const saldoFisicoTotal = itens.reduce(
+      (s, i) => s + (i.quantidadeFisica ?? 0),
+      0,
+    );
+
+    atasInventarioPorCicloInMem[cid] = {
+      id: `ata-${cid}`,
+      cicloId: cid,
+      numeroCiclo: cicloAtivoInventarioInMem.numeroCiclo,
+      numeroAta,
+      dataEmissao: agoraIso,
+      hashIntegridade,
+      ubs: {
+        nome: "UBS Centro — Parnaíba/PI",
+        endereco: "Av. Presidente Vargas, Centro",
+        cnes: "2345678",
+        municipio: "Parnaíba - PI",
+      },
+      farmaceuticoResponsavel: {
+        id: USUARIO_FARMACEUTICO.id,
+        nome: USUARIO_FARMACEUTICO.nomeCompleto,
+        email: USUARIO_FARMACEUTICO.email,
+        crf: "CRF-PI 4512",
+      },
+      resumo: {
+        totalItens: itens.length,
+        totalConformes: itens.length - divergentes.length,
+        totalDivergentes: divergentes.length,
+        totalUnidadesSobra: sobras,
+        totalUnidadesFalta: faltas,
+        saldoFisicoTotal,
+      },
+      itensDivergentes: divergentes.map((d) => ({
+        medicamento: d.medicamento,
+        lote: d.numeroLote,
+        fabricante: "Farmanguinhos / SUS",
+        quantidadeTeorica: d.quantidadeTeorica,
+        quantidadeFisica: d.quantidadeFisica ?? 0,
+        divergencia: d.divergencia ?? 0,
+        motivo: d.motivoDivergencia ?? "OUTROS",
+        justificativa: d.justificativaDivergencia ?? "",
+      })),
+      termoDeclaracao:
+        "Declaro, para fins de auditoria sanitária junto à Secretaria Municipal de Saúde e à CAF, que os saldos físicos apurados foram conferidos e homologados.",
+    };
+
+    const registroHistorico: CicloHistoricoItemDto = {
+      id: cid,
+      ubsId: cicloAtivoInventarioInMem.ubsId,
+      numeroCiclo: cicloAtivoInventarioInMem.numeroCiclo,
+      status: "HOMOLOGADO",
+      iniciadoEm: cicloAtivoInventarioInMem.iniciadoEm,
+      homologadoEm: agoraIso,
+      observacoesAbertura: cicloAtivoInventarioInMem.observacoesAbertura,
+      motivoCancelamento: null,
+      abertoPor: cicloAtivoInventarioInMem.abertoPor,
+      homologadoPor: {
+        id: USUARIO_FARMACEUTICO.id,
+        nome: USUARIO_FARMACEUTICO.nomeCompleto,
+      },
+      totalItens: itens.length,
+      itensConferidos: itens.length,
+      percentualConcluido: 100,
+      totalDivergencias: divergentes.length,
+    };
+
+    historicoCiclosInventarioInMem.unshift(registroHistorico);
+    const numeroCicloFechado = cicloAtivoInventarioInMem.numeroCiclo;
+    cicloAtivoInventarioInMem = null;
+
+    responderJson(res, 200, {
+      cicloId: cid,
+      numeroCiclo: numeroCicloFechado,
+      status: "HOMOLOGADO",
+      homologadoEm: agoraIso,
+      ata: {
+        id: `ata-${cid}`,
+        numeroAta,
+        hashIntegridade,
+        totalItensConferidos: itens.length,
+        totalItensComDivergencia: divergentes.length,
+        totalUnidadesSobra: sobras,
+        totalUnidadesFalta: faltas,
+      },
+    });
+    return;
+  }
+
+  // 32. GET /api/v1/inventario/ciclos/:id/ata
+  const matchAtaInv = pathname.match(
+    /^\/api\/v1\/inventario\/ciclos\/([^/]+)\/ata$/,
+  );
+  if (method === "GET" && matchAtaInv) {
+    const cid = matchAtaInv[1];
+    const ata = atasInventarioPorCicloInMem[cid];
+    if (!ata) {
+      responderJson(res, 404, { message: "Ata Oficial não encontrada." });
+      return;
+    }
+    responderJson(res, 200, ata);
+    return;
+  }
+
+  // 33. GET /api/v1/inventario/ciclos/:id/exportar-xlsx
+  const matchExportXlsxInv = pathname.match(
+    /^\/api\/v1\/inventario\/ciclos\/([^/]+)\/exportar-xlsx$/,
+  );
+  if (method === "GET" && matchExportXlsxInv) {
+    const cid = matchExportXlsxInv[1];
+    const bufferXlsx = Buffer.from("504b0304140000000800", "hex");
+    res.writeHead(200, {
+      "Content-Type":
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="inventario_mensal_${cid}.xlsx"`,
+    });
+    res.end(bufferXlsx);
+    return;
+  }
+
+  // =========================================================================
   // MÓDULO DE ALERTAS E PARÂMETROS OPERACIONAIS (AL-02 / AL-03 / AL-05 a AL-09)
   // =========================================================================
 

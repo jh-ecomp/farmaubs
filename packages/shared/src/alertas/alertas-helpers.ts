@@ -1,3 +1,4 @@
+import { formatarDataCivilBrasil } from "../dispensacao/data-helpers";
 import type {
   ResultadoAvaliacaoRuptura,
   ResultadoAvaliacaoVencimento,
@@ -274,19 +275,14 @@ export function lotePossuiValidadeCurtaNoRecebimento(
       return limpo;
     }
     const parsed = new Date(valor);
-    if (Number.isNaN(parsed.getTime())) {
-      return limpo;
-    }
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Sao_Paulo",
-    }).format(parsed);
+    return Number.isNaN(parsed.getTime())
+      ? limpo
+      : formatarDataCivilBrasil(parsed);
   };
 
   const hojeCivil = dataReferenciaIso
     ? normalizarCivil(dataReferenciaIso)
-    : new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Sao_Paulo",
-      }).format(new Date());
+    : formatarDataCivilBrasil();
 
   const validadeCivil = normalizarCivil(dataValidadeIso);
   const diasRestantes = calcularDiasEntreDatas(validadeCivil, hojeCivil);

@@ -149,6 +149,8 @@ export function useHomologarInventario() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: INVENTARIO_QUERY_KEYS.all });
       queryClient.invalidateQueries({ queryKey: ["estoque"] });
+      queryClient.invalidateQueries({ queryKey: ["alertas"] });
+      queryClient.invalidateQueries({ queryKey: ["alertas-resumo"] });
     },
   });
 }
