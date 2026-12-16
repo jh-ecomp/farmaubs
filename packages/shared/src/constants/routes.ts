@@ -12,6 +12,10 @@ export const API_ROUTES = {
     UNIDADES: "/api/v1/administracao/unidades-saude",
     USUARIOS: "/api/v1/administracao/usuarios",
   },
+  INVENTARIO: {
+    CICLOS: "/api/v1/inventario/ciclos",
+    CICLO_ATIVO: "/api/v1/inventario/ciclos/ativo",
+  },
 } as const;
 
 export const PAGINATION_DEFAULTS = {

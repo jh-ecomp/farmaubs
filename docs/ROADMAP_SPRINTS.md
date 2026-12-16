@@ -243,8 +243,8 @@ flowchart LR
 | **Incremento 1** | Épico 1: Acesso e Autenticação | Concluído | Concluído | Sprint 3 (20/11/2026) | ✅ Concluído em todas as camadas |
 | **Incremento 1** | Épico 3: Recebimento de Medicamentos | Sprint 2 (06/11/2026) | Sprint 3 (20/11/2026) | Trilha Contínua | ✅ Concluído no BE e Web |
 | **Incremento 1** | Épico 2: Dispensação de Medicamentos | Sprint 2 (06/11/2026) | Sprint 4 (04/12/2026) | Trilha Contínua | ✅ Concluído no BE e Web |
-| **Incremento 1** | Épico 4: Controle de Estoque | Sprint 3 (20/11/2026) | Sprint 5 (18/12/2026) | Trilha Contínua | 🚧 Em finalização |
-| **Incremento 1** | Épico 5: Inventário Mensal | Sprint 4 (04/12/2026) | Sprint 6 (08/01/2027) | Trilha Contínua | 📋 Planejado |
+| **Incremento 1** | Épico 4: Controle de Estoque | Sprint 3 (20/11/2026) | Sprint 5 (18/12/2026) | Trilha Contínua | ✅ Concluído no BE e Web |
+| **Incremento 1** | Épico 5: Inventário Mensal | Sprint 4 (04/12/2026) | Sprint 6 (08/01/2027) | Trilha Contínua | ✅ Concluído no BE e Web |
 | **Novo Incremento 2** | **Épico 6: Alertas, Notificações e Parâmetros** | **Sprint 6 (08/01/2027)** | **Sprint 7 (22/01/2027)** | **Sprint 7 (22/01/2027)** | 📋 **Antecipado e Especificado** |
 | **Incremento 3 (Futuro)** | Inteligência Gerencial Avançada e Curva ABC | Período 3 | Período 3 | Período 3 | 🔜 Próximo Incremento |
 | **Incremento 4 (Futuro)** | Previsão de Demanda e Sugestão de Pedido CAF | Período 3 | Período 3 | Período 3 | 🔜 Planejado |
