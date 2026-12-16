@@ -129,4 +129,44 @@ describe("IN-04 — Homologação, Ata Oficial e Exportação XLSX (Camada A)", 
     await new ConsultarAtaOficialUseCase(repo).execute("c1", ["ubs-1"]);
     expect(repo.buscarAtaDetalhada).toHaveBeenCalledWith("c1", ["ubs-1"]);
   });
+
+  it("HomologarInventarioUseCase mantém a homologação e registra log quando o recálculo de alertas falha", async () => {
+    const repo = makeRepo();
+    repo.homologarCicloAtomico.mockResolvedValue({
+      cicloId: "c1",
+      ubsId: "ubs-1",
+      numeroCiclo: "INV-2026/01",
+      status: "HOMOLOGADO",
+      homologadoEm: "2026-10-01T12:00:00.000Z",
+      ata: {
+        id: "ata-1",
+        numeroAta: "ATA-INV-2026/001",
+        hashIntegridade: "abc",
+        totalItensConferidos: 1,
+        totalItensComDivergencia: 0,
+        totalUnidadesSobra: 0,
+        totalUnidadesFalta: 0,
+      },
+    });
+    const logger = { error: jest.fn() };
+    const recalculoFake = {
+      recalcular: jest
+        .fn()
+        .mockRejectedValue(new Error("Falha simulada na homologação")),
+    };
+
+    const res = await new HomologarInventarioUseCase(
+      repo,
+      logger,
+      recalculoFake,
+    ).execute("c1", { usuarioId: "u1", unidadeIds: ["ubs-1"] });
+
+    expect(res.status).toBe("HOMOLOGADO");
+    expect(res.ubsId).toBe("ubs-1");
+    expect(recalculoFake.recalcular).toHaveBeenCalledWith({ ubsId: "ubs-1" });
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("Falha simulada na homologação"),
+      expect.any(String),
+    );
+  });
 });

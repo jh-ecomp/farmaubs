@@ -47,6 +47,18 @@ export const MATRIZ_PERMISSOES_ROTAS: Record<string, PerfilCodigo[]> = {
     PerfilCodigo.GERENTE,
     PerfilCodigo.ADMINISTRADOR,
   ],
+  "/inventario": [
+    PerfilCodigo.FARMACEUTICO_RESIDENTE,
+    PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
+    PerfilCodigo.GERENTE,
+    PerfilCodigo.ADMINISTRADOR,
+  ],
+  "/alertas": [
+    PerfilCodigo.FARMACEUTICO_RESIDENTE,
+    PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
+    PerfilCodigo.GERENTE,
+    PerfilCodigo.ADMINISTRADOR,
+  ],
   "/indicadores": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,

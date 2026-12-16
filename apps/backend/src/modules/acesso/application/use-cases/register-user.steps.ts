@@ -98,6 +98,7 @@ defineFeature(feature, (test) => {
 
     servicoEmailMock = {
       enviarConfirmacaoCadastro: jest.fn().mockResolvedValue(undefined),
+      enviarEmail: jest.fn().mockResolvedValue(undefined),
     };
 
     casoDeUso = new CadastrarUsuarioUseCase(

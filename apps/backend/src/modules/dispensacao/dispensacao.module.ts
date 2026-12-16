@@ -1,4 +1,9 @@
-import { Module } from "@nestjs/common";
+import { Logger, Module } from "@nestjs/common";
+import { AlertasModule } from "../alertas/alertas.module";
+import {
+  RECALCULO_ALERTAS_PORT,
+  type RecalculoAlertasPort,
+} from "../alertas/domain/ports/recalculo-alertas.port";
 import { PacienteController } from "./api/controllers/paciente.controller";
 import { DispensacaoCatalogoController } from "./api/controllers/dispensacao-catalogo.controller";
 import { DispensacaoController } from "./api/controllers/dispensacao.controller";
@@ -36,6 +41,7 @@ import {
 } from "./domain/ports/gerador-planilha.port";
 
 @Module({
+  imports: [AlertasModule],
   controllers: [
     PacienteController,
     DispensacaoCatalogoController,
@@ -85,9 +91,16 @@ import {
     },
     {
       provide: EfetivarDispensacaoUseCase,
-      useFactory: (repo: DispensacaoRepositoryPort) =>
-        new EfetivarDispensacaoUseCase(repo),
-      inject: [DISPENSACAO_REPOSITORY_PORT],
+      useFactory: (
+        repo: DispensacaoRepositoryPort,
+        recalculoAlertas: RecalculoAlertasPort,
+      ) =>
+        new EfetivarDispensacaoUseCase(
+          repo,
+          new Logger(EfetivarDispensacaoUseCase.name),
+          recalculoAlertas,
+        ),
+      inject: [DISPENSACAO_REPOSITORY_PORT, RECALCULO_ALERTAS_PORT],
     },
     {
       provide: ListarDispensacoesUseCase,

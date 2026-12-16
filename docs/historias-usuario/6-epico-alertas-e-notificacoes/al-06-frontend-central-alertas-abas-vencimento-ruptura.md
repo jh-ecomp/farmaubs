@@ -4,6 +4,8 @@
 
 - **Épico**: Alertas, Notificações e Parâmetros Operacionais (RF022, RF023, NF001, NF002, NF007)
 - **Camada**: Frontend Web (`apps/frontend`)
+- **Responsável**: Kauan Brito de Almeida (`@kauanalmeidadev`) — Issue `#321`
+- **Status**: ✅ Concluída
 - **Requisitos Funcionais**: RF022 (Alertar Medicamentos Próximos ao Vencimento), RF023 (Alertar Risco de Ruptura de Estoque)
 - **Requisitos Não-Funcionais**: NF001 (Interface Intuitiva em 2 Abas), NF002 (Design Responsivo), NF003 (Português Brasil), NF007 (Tempo de Resposta < 2s)
 - **ADRs Vinculadas**: ADR-011 (React 19 + Tailwind CSS v4), ADR-013 (TanStack Query), ADR-022 (`@farmaubs/shared`), ADR-030 (Pirâmide de Testes — Camada D), ADR-032 (Acessibilidade WCAG 2.1 AA)
@@ -86,7 +88,7 @@ Funcionalidade: Tela Central de Alertas em Duas Abas (RF022, RF023)
 
 ## 6. Checklist de DoD e aceitação
 
-- [ ] Rota `/alertas` registrada e acessível no menu lateral da aplicação Web.
-- [ ] Abas implementadas com semântica ARIA (`role="tablist"`, `role="tab"`, `role="tabpanel"`).
-- [ ] Semáforo de cores e ícones distinguindo claramente alertas de `ATENCAO` (laranja/âmbar) e `CRITICO` (vermelho), sem depender exclusivamente de cor (WCAG 2.1 AA auditado com `@axe-core/playwright`).
-- [ ] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) cobrindo renderização das abas, filtros e ações.
+- [x] Rota `/alertas` registrada e acessível no menu lateral da aplicação Web.
+- [x] Abas implementadas com semântica ARIA (`role="tablist"`, `role="tab"`, `role="tabpanel"`).
+- [x] Semáforo de cores e ícones distinguindo claramente alertas de `ATENCAO` (laranja/âmbar) e `CRITICO` (vermelho), sem depender exclusivamente de cor (WCAG 2.1 AA auditado com `@axe-core/playwright`).
+- [x] Testes automatizados da Camada D em Gherkin (pt-BR) com Playwright + `playwright-bdd` (`moon run frontend:test-bdd` e `moon run frontend:test-e2e`) cobrindo renderização das abas, filtros e ações.

@@ -12,6 +12,20 @@ export const MOTIVOS_DIVERGENCIA_INVENTARIO = [
 export type MotivoDivergenciaInventario =
   (typeof MOTIVOS_DIVERGENCIA_INVENTARIO)[number];
 
+export const ROTULOS_MOTIVOS_DIVERGENCIA_INVENTARIO: Record<
+  MotivoDivergenciaInventario,
+  string
+> = {
+  VALIDADE_VENCIDA: "Validade Vencida",
+  AVARIA_QUEBRA: "Avaria Física / Quebra",
+  EXTRAVIO: "Extravio / Perda",
+  ERRO_DIGITACAO: "Erro de Digitação Anterior",
+  ERRO_CONFERENCIA_ENTRADA: "Erro na Conferência de Entrada",
+  DISPENSA_NAO_EFETIVADA: "Dispensa Não Efetivada no Sistema",
+  ENTREGA_CAF_SEM_CONFERENCIA: "Entrega da CAF sem Conferência",
+  OUTROS: "Outros",
+};
+
 export type FiltroMapaDivergencias =
   | "TODOS"
   | "CONFORMES"
