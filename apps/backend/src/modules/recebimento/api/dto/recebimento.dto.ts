@@ -3,6 +3,7 @@ import { Type } from "class-transformer";
 import {
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsInt,
@@ -143,6 +144,14 @@ export class CriarEntradaEstoqueDto implements CriarEntradaEstoqueRequest {
   @IsString()
   @MaxLength(1000)
   observacoes?: string | null;
+
+  @ApiPropertyOptional({
+    description: "Ciência explícita do recebimento de lote com validade inferior a 6 meses (RF024).",
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  confirmacaoValidadeCurta?: boolean;
 
   @ApiProperty({
     description: "Lista de itens de medicamentos recebidos na carga",

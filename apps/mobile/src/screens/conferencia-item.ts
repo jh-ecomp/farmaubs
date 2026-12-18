@@ -11,7 +11,7 @@ export const MENSAGEM_VALIDADE_EXPIRADA =
   "❌ Data de validade expirada. Medicamentos vencidos não podem ser recebidos.";
 
 export function mensagemValidadeCurta(dias: number): string {
-  return `⚠️ Atenção: Validade curta (vence em ${dias} dias). Verifique a rotatividade do item.`;
+  return `⚠️ Atenção: validade curta (restam ${dias} dias — menos de 6 meses)`;
 }
 
 export function nomeDoProduto(produto: ProdutoCatalogoResponseDto): string {

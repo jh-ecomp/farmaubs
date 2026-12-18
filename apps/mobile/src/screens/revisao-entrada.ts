@@ -11,9 +11,6 @@ export interface ReciboEntrada {
   avisos: string[];
 }
 
-export const MENSAGEM_VALIDADE_CURTA_CONFIRMACAO =
-  "⚠️ Constatado lote com validade inferior a 6 meses. Confirma o recebimento sob compromisso de giro prioritário?";
-
 export interface TotaisCarga {
   medicamentos: number;
   unidades: number;
@@ -47,6 +44,7 @@ export function alterarQuantidade(
 export function montarEntrada(
   cabecalho: CabecalhoRecebimentoDto,
   itens: ItemRecebimentoFormDto[],
+  confirmacaoValidadeCurta = false,
 ): CriarEntradaEstoqueRequest {
   const observacoes = cabecalho.observacoes?.trim();
   // shortcut: sem ubsId a API usa a primeira UBS do login, quando o backend aceitar UUID v7
@@ -56,6 +54,7 @@ export function montarEntrada(
     fornecedorOrigem: cabecalho.fornecedorOrigem,
     dataRecebimento: cabecalho.dataRecebimento,
     ...(observacoes ? { observacoes } : {}),
+    ...(confirmacaoValidadeCurta ? { confirmacaoValidadeCurta: true } : {}),
     itens: itens.map((item) => ({
       produtoId: item.produtoId,
       fabricanteId: item.fabricanteId,

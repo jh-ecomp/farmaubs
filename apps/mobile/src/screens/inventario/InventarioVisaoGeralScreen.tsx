@@ -15,11 +15,15 @@ import { theme } from "../../theme/tokens";
 import { MENSAGEM_REDE } from "../login-form";
 import { BotaoVoltar } from "../components/BotaoVoltar";
 import { mesReferencia, type AtaResumo } from "./inventario-visao";
+import { AtaOficialCard, HomologacaoInventarioScreen } from "./HomologacaoInventarioScreen";
+import { ContagemFisicaScreen } from "./ContagemFisicaScreen";
+import { DivergenciasScreen } from "./DivergenciasScreen";
 import { useCicloAtivo } from "./useCicloAtivo";
 
 type InventarioVisaoGeralScreenProps = {
   apiBaseUrl: string;
   ubsId: string | null;
+  perfil: string;
   semConexao?: boolean;
   onVoltar: () => void;
 };
@@ -27,26 +31,55 @@ type InventarioVisaoGeralScreenProps = {
 /**
  * [IN-MOB-01]: Ciclo em andamento, progresso das contagens e os três inventários homologados.
  */
-export function InventarioVisaoGeralScreen({ apiBaseUrl, ubsId, semConexao = false, onVoltar }: InventarioVisaoGeralScreenProps) {
+export function InventarioVisaoGeralScreen({ apiBaseUrl, ubsId, perfil, semConexao = false, onVoltar }: InventarioVisaoGeralScreenProps) {
   const { ciclo, historico, carregando, atualizando, erro, erroHistorico, recarregar } = useCicloAtivo(apiBaseUrl, semConexao, ubsId);
   const [contagem, setContagem] = useState<CicloAtivoResponseDto | null>(null);
+  const [divergencias, setDivergencias] = useState<{ itemId: string | null } | null>(null);
+  const [homologacao, setHomologacao] = useState(false);
   const [ata, setAta] = useState<CicloHistoricoItemDto | null>(null);
+
+  if (contagem && homologacao) {
+    return (
+      <HomologacaoInventarioScreen
+        apiBaseUrl={apiBaseUrl}
+        cicloId={contagem.id}
+        numeroCiclo={contagem.numeroCiclo}
+        perfil={perfil}
+        semConexao={semConexao}
+        onVoltar={() => setHomologacao(false)}
+        onConcluido={() => {
+          setHomologacao(false);
+          setDivergencias(null);
+          setContagem(null);
+          recarregar();
+        }}
+      />
+    );
+  }
+
+  if (contagem && divergencias) {
+    return (
+      <DivergenciasScreen
+        apiBaseUrl={apiBaseUrl}
+        cicloId={contagem.id}
+        itemInicialId={divergencias.itemId}
+        semConexao={semConexao}
+        onVoltar={() => setDivergencias(null)}
+        onAvancar={() => setHomologacao(true)}
+      />
+    );
+  }
 
   if (contagem) {
     return (
-      <View style={styles.flex}>
-        <View style={styles.topo}>
-          <BotaoVoltar onPress={() => setContagem(null)} rotulo="Voltar à visão geral">
-            <Text style={styles.titulo}>Contagem física</Text>
-          </BotaoVoltar>
-          <Text style={styles.subtitulo}>Ciclo {contagem.numeroCiclo}</Text>
-        </View>
-        <View style={styles.miolo}>
-          <Text style={styles.vazio}>
-            Ciclo {contagem.numeroCiclo}. A lista das caixas não vem nesta consulta. Ela entra na contagem física.
-          </Text>
-        </View>
-      </View>
+      <ContagemFisicaScreen
+        apiBaseUrl={apiBaseUrl}
+        cicloId={contagem.id}
+        numeroCiclo={contagem.numeroCiclo}
+        semConexao={semConexao}
+        onVoltar={() => setContagem(null)}
+        onAbrirDivergencias={(itemId) => setDivergencias({ itemId })}
+      />
     );
   }
 
@@ -60,9 +93,9 @@ export function InventarioVisaoGeralScreen({ apiBaseUrl, ubsId, semConexao = fal
           </BotaoVoltar>
           <Text style={styles.subtitulo}>{mes || "Inventário homologado"}</Text>
         </View>
-        <View style={styles.miolo}>
+        <ScrollView style={styles.flex} contentContainerStyle={styles.conteudo}>
           <AtaOficial apiBaseUrl={apiBaseUrl} cicloId={ata.id} />
-        </View>
+        </ScrollView>
       </View>
     );
   }
@@ -135,15 +168,7 @@ function AtaOficial({ apiBaseUrl, cicloId }: { apiBaseUrl: string; cicloId: stri
 
   if (erro) return <Text style={styles.erro} accessibilityRole="alert">{erro}</Text>;
   if (!ata) return <ActivityIndicator color="#1D4ED8" style={styles.espera} />;
-  return (
-    <View style={styles.cartao}>
-      <Text style={styles.nome}>Ata {ata.numeroAta}</Text>
-      <Text style={styles.linha}>Emitida em {formatarDataIsoParaBr(ata.dataEmissao)}</Text>
-      <Text style={styles.linha}>Farmacêutico: {ata.farmaceuticoNome}</Text>
-      <Text style={styles.linha}>Sobras: {ata.totalSobras}</Text>
-      <Text style={styles.linha}>Faltas: {ata.totalFaltas}</Text>
-    </View>
-  );
+  return <AtaOficialCard ata={ata} />;
 }
 
 function CartaoCiclo({ ciclo, onContar }: { ciclo: CicloAtivoResponseDto; onContar: () => void }) {
@@ -180,7 +205,6 @@ const styles = StyleSheet.create({
   subtitulo: { fontSize: 12, color: "#64748B" },
   // 48 de respiro + 26 do ícone Home que invade a lista
   conteudo: { padding: theme.spacing.md, paddingTop: 0, paddingBottom: 74, gap: theme.spacing.sm },
-  miolo: { flex: 1, padding: theme.spacing.md },
   espera: { marginVertical: theme.spacing.md },
   erro: {
     backgroundColor: "#FEF2F2",
@@ -245,6 +269,5 @@ const styles = StyleSheet.create({
     padding: theme.spacing.md,
     gap: 4,
   },
-  linha: { fontSize: 14, color: "#0F172A" },
   link: { marginTop: 4, color: "#1D4ED8", fontWeight: "700", fontSize: 14 },
 });
