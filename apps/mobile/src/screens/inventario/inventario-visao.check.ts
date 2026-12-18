@@ -1,7 +1,7 @@
 /// <reference path="../../types/node-assert.d.ts" />
 import assert from "node:assert/strict";
 import { calcularProgressoInventario } from "@farmaubs/shared";
-import { lerAta, lerCicloAtivo, lerHistoricoInventario, mesReferencia, textoErroHttp } from "./inventario-visao.ts";
+import { fatiaContagem, lerAta, lerCicloAtivo, lerHistoricoInventario, lerItensContagem, mesReferencia, textoErroHttp } from "./inventario-visao.ts";
 
 assert.equal(calcularProgressoInventario(100, 45), 45);
 assert.equal(calcularProgressoInventario(0, 10), 0);
@@ -54,3 +54,15 @@ const ata = lerAta({
 assert.equal(ata?.numeroAta, "ATA-INV-2026/010");
 assert.equal(ata?.totalFaltas, 4);
 assert.equal(lerAta({ numeroAta: "ATA" }), null);
+const itens = lerItensContagem({
+  items: [
+    { id: "i1", medicamento: "Losartana", numeroLote: "LT-1", dataValidade: "2027-01-01", quantidadeTeorica: 30, quantidadeFisica: null },
+    { id: "", medicamento: "Sem id", numeroLote: "LT-2", dataValidade: "2027-01-01", quantidadeTeorica: 1, quantidadeFisica: 1 },
+  ],
+});
+assert.equal(itens?.length, 1);
+assert.equal(itens?.[0].quantidadeFisica, null);
+assert.equal(lerItensContagem({ items: "nao" }), null);
+const caixas = Array.from({ length: 11 }, (_, indice) => indice + 1);
+assert.equal(fatiaContagem(caixas, 0).length, 10);
+assert.equal(fatiaContagem(caixas, 1)[0], 11);

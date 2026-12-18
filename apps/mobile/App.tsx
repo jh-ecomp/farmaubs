@@ -18,6 +18,9 @@ import { HistoricoRecebimentosScreen } from "./src/screens/recebimento/Historico
 import { BarraSetores } from "./src/screens/components/BarraSetores";
 import { EstoqueScreen } from "./src/screens/estoque/EstoqueScreen";
 import { InventarioVisaoGeralScreen } from "./src/screens/inventario/InventarioVisaoGeralScreen";
+import { AtalhoAlertasEstoque, CentralAlertasScreen } from "./src/screens/alertas/CentralAlertasScreen";
+import { ParametrosUbsScreen } from "./src/screens/alertas/ParametrosUbsScreen";
+import type { AbaCentral } from "./src/screens/alertas/alertas-central";
 import type { ReciboEntrada } from "./src/screens/revisao-entrada";
 import { ComprovanteDispensacaoScreen, RevisaoDispensacaoScreen } from "./src/screens/FechamentoDispensacaoScreen";
 import { incluirNoCarrinho, type ItemCarrinho } from "./src/screens/carrinho";
@@ -42,11 +45,14 @@ import {
 } from "./src/services/alerta-sessao";
 import {
   escutarToqueAlerta,
+  escutarToqueEstoque,
   marcarToqueTratado,
   notificationService,
   toqueJaTratado,
   ultimoToqueAlerta,
+  ultimoToqueEstoque,
 } from "./src/services/notification.service";
+import type { NotificacaoCriticaEstoquePayload } from "./src/services/alerta-estoque-notificacao";
 import {
   escolherIdUnidade,
   lerCatalogoUnidades,
@@ -60,7 +66,7 @@ import { theme } from "./src/theme/tokens";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
 
-type Destino = "login" | "trocar-senha" | "dashboard" | "dispensar" | "historico" | "recebimento" | "estoque" | "inventario";
+type Destino = "login" | "trocar-senha" | "dashboard" | "dispensar" | "historico" | "recebimento" | "estoque" | "inventario" | "alertas";
 type EtapaDispensa = "paciente" | "medicamento" | "carrinho" | "revisao" | "recibo";
 
 export default function App() {
@@ -81,6 +87,9 @@ export default function App() {
   const [pronto, setPronto] = useState(false);
   const [unidades, setUnidades] = useState<UnidadeResumo[]>([]);
   const [unidadeAtivaId, setUnidadeAtivaId] = useState<string | null>(null);
+  const [abaAlertas, setAbaAlertas] = useState<AbaCentral>("VENCIMENTO");
+  const [chaveAbaAlertas, setChaveAbaAlertas] = useState(0);
+  const [verParametros, setVerParametros] = useState(false);
   const [avisoUnidade, setAvisoUnidade] = useState<string | null>(null);
   const [avisoSenha, setAvisoSenha] = useState<string | null>(null);
   const saindo = useRef(false);
@@ -89,7 +98,15 @@ export default function App() {
   const permissaoAlerta = useRef(true);
   const expiraEmAlerta = useRef<string | null>(null);
   const toqueTratado = useRef<string | null>(null);
+  const usuarioRef = useRef<UsuarioAutenticado | null>(null);
+  const pendenteAlertas = useRef<NotificacaoCriticaEstoquePayload | null>(null);
+  const unidadeAtivaRef = useRef<string | null>(null);
+  const unidadesRef = useRef<UnidadeResumo[]>([]);
+  const alternarUnidadeRef = useRef<(id: string) => Promise<void>>(async () => {});
   const [alertaIndisponivel, setAlertaIndisponivel] = useState(false);
+  usuarioRef.current = usuario;
+  unidadeAtivaRef.current = unidadeAtivaId;
+  unidadesRef.current = unidades;
 
   useEffect(() => {
     definirAoSessaoExpirar(() => {
@@ -194,6 +211,10 @@ export default function App() {
         setAlertaIndisponivel(!permitido);
         if (permitido) await notificationService.agendarAlertaSessao(expira);
         else await notificationService.cancelarAlertaSessao();
+        const ubs = unidadeAtivaRef.current;
+        if (permitido && ubs && faseRedeRef.current !== "offline") {
+          void notificationService.sincronizarCriticos(API_BASE_URL, ubs);
+        }
       })();
     });
     return () => sub.remove();
@@ -270,8 +291,23 @@ export default function App() {
     };
   }, [usuario]);
 
+  function abrirAlertasDoToque(payload: NotificacaoCriticaEstoquePayload) {
+    if (payload.ubsId !== unidadeAtivaRef.current) void alternarUnidadeRef.current(payload.ubsId);
+    setVerParametros(false);
+    setAbaAlertas(payload.abaDestino);
+    setChaveAbaAlertas((atual) => atual + 1);
+    setDestino("alertas");
+  }
+
   function abrirSessao(pessoa: UsuarioAutenticado) {
+    usuarioRef.current = pessoa;
     setUsuario(pessoa);
+    const pendente = pendenteAlertas.current;
+    if (pendente && !pessoa.deveTrocarSenha) {
+      pendenteAlertas.current = null;
+      abrirAlertasDoToque(pendente);
+      return;
+    }
     setDestino(pessoa.deveTrocarSenha ? "trocar-senha" : "dashboard");
   }
 
@@ -299,13 +335,14 @@ export default function App() {
   }
 
   async function alternarUnidade(id: string) {
-    const unidade = unidades.find((item) => item.id === id);
+    const unidade = unidadesRef.current.find((item) => item.id === id);
     if (!unidade) return;
     await sessionService.salvarUnidadeAtiva(unidade.id);
     setUnidadeAtivaId(unidade.id);
     limparFluxos();
     setAvisoUnidade(mensagemUnidadeAlterada(unidade.nome));
   }
+  alternarUnidadeRef.current = alternarUnidade;
 
   async function senhaAlterada() {
     const atualizado = await sessionService.marcarSenhaDefinitiva();
@@ -320,8 +357,13 @@ export default function App() {
       const permitido = await notificationService.pedirPermissao();
       permissaoAlerta.current = permitido;
       setAlertaIndisponivel(!permitido);
-      if (permitido) await notificationService.agendarAlertaSessao(expiresAt);
-      else await notificationService.cancelarAlertaSessao();
+      if (permitido) {
+        await notificationService.agendarAlertaSessao(expiresAt);
+        const ubs = unidadeAtivaRef.current;
+        if (ubs && faseRedeRef.current !== "offline") {
+          void notificationService.sincronizarCriticos(API_BASE_URL, ubs);
+        }
+      } else await notificationService.cancelarAlertaSessao();
     } catch {
       permissaoAlerta.current = false;
       setAlertaIndisponivel(true);
@@ -364,15 +406,39 @@ export default function App() {
   }
 
   useEffect(() => {
+    async function tratarEstoque(payload: NotificacaoCriticaEstoquePayload, chave: string) {
+      if (toqueTratado.current === chave || (await toqueJaTratado(chave))) {
+        toqueTratado.current = chave;
+        return;
+      }
+      toqueTratado.current = chave;
+      await marcarToqueTratado(chave);
+      if (!usuarioRef.current) {
+        pendenteAlertas.current = payload;
+        return;
+      }
+      abrirAlertasDoToque(payload);
+    }
     const parar = escutarToqueAlerta((expiresAt, chave) => {
       void tratarToque(expiresAt, chave);
+    });
+    const pararEstoque = escutarToqueEstoque((payload, chave) => {
+      void tratarEstoque(payload, chave);
     });
     ultimoToqueAlerta()
       .then((ultimo) => {
         if (ultimo) void tratarToque(ultimo.expiresAt, ultimo.chave);
       })
       .catch(() => {});
-    return parar;
+    ultimoToqueEstoque()
+      .then((ultimo) => {
+        if (ultimo) void tratarEstoque(ultimo.payload, ultimo.chave);
+      })
+      .catch(() => {});
+    return () => {
+      parar();
+      pararEstoque();
+    };
   }, []);
 
   function pedirSaida() {
@@ -420,8 +486,20 @@ export default function App() {
 
   const autenticado = pronto && destino !== "login" && usuario;
   const semConexao = faseRede === "offline";
+
+  useEffect(() => {
+    if (!usuario || usuario.deveTrocarSenha || !unidadeAtivaId || semConexao) return;
+    void notificationService.sincronizarCriticos(API_BASE_URL, unidadeAtivaId);
+  }, [usuario, unidadeAtivaId, semConexao]);
   const bannerAberto = faseRede !== "oculto";
-  const abaAtiva = destino === "estoque" ? "estoque" : destino === "recebimento" ? "entradas" : destino === "dashboard" ? "inicio" : null;
+  const abaAtiva = destino === "estoque" ? "estoque" : destino === "recebimento" ? "entradas" : destino === "dashboard" ? "inicio" : destino === "inventario" ? "inventario" : null;
+
+  function abrirCentral(aba: AbaCentral = "VENCIMENTO") {
+    setVerParametros(false);
+    setAbaAlertas(aba);
+    setChaveAbaAlertas((atual) => atual + 1);
+    setDestino("alertas");
+  }
 
   function abrirDispensa() {
     limparAtendimento();
@@ -472,6 +550,8 @@ export default function App() {
             reservaTopo={!bannerAberto}
             nomeUsuario={usuario?.nomeCompleto ?? ""}
             online={!semConexao}
+            apiBaseUrl={API_BASE_URL}
+            onAlertas={() => abrirCentral()}
           />
           {avisoSenha ? (
             <Text style={styles.avisoSenha} accessibilityRole="alert">
@@ -494,6 +574,10 @@ export default function App() {
               onRecebimento={() => setDestino("recebimento")}
               onEstoque={() => setDestino("estoque")}
               onInventario={() => setDestino("inventario")}
+              onAlertas={() => abrirCentral()}
+              apiBaseUrl={API_BASE_URL}
+              ubsId={unidadeAtivaId}
+              semConexao={semConexao}
             />
           </ScrollView>
           <BarraSetores
@@ -518,6 +602,8 @@ export default function App() {
             reservaTopo={!bannerAberto}
             nomeUsuario={usuario?.nomeCompleto ?? ""}
             online={!semConexao}
+            apiBaseUrl={API_BASE_URL}
+            onAlertas={() => abrirCentral()}
           />
           <View style={styles.miolo}>
             <View style={styles.abas}>
@@ -618,6 +704,8 @@ export default function App() {
             reservaTopo={!bannerAberto}
             nomeUsuario={usuario?.nomeCompleto ?? ""}
             online={!semConexao}
+            apiBaseUrl={API_BASE_URL}
+            onAlertas={() => abrirCentral()}
           />
           <View style={styles.miolo}>
             <EstoqueScreen
@@ -627,6 +715,53 @@ export default function App() {
               semConexao={semConexao}
               onVoltar={() => setDestino("dashboard")}
             />
+          </View>
+          <BarraSetores
+            ativa={abaAtiva}
+            onEstoque={() => setDestino("estoque")}
+            onEntradas={() => setDestino("recebimento")}
+            onInicio={() => setDestino("dashboard")}
+            onDispensar={abrirDispensaPelaBarra}
+            onHistorico={() => setDestino("historico")}
+            onInventario={() => setDestino("inventario")}
+          />
+        </SafeAreaView>
+      )}
+      {autenticado && destino === "alertas" && (
+        <SafeAreaView style={styles.autenticado}>
+          <SeletorUbs
+            unidades={unidades}
+            ativaId={unidadeAtivaId}
+            aviso={avisoUnidade}
+            onAlternar={alternarUnidade}
+            onSair={pedirSaida}
+            reservaTopo={!bannerAberto}
+            nomeUsuario={usuario?.nomeCompleto ?? ""}
+            online={!semConexao}
+            apiBaseUrl={API_BASE_URL}
+            onAlertas={() => abrirCentral()}
+          />
+          <View style={styles.miolo}>
+            {verParametros ? (
+              <ParametrosUbsScreen
+                key={unidadeAtivaId ?? "sem-unidade"}
+                apiBaseUrl={API_BASE_URL}
+                perfil={usuario?.perfilCodigo ?? ""}
+                semConexao={semConexao}
+                onVoltar={() => setVerParametros(false)}
+              />
+            ) : (
+              <CentralAlertasScreen
+                key={unidadeAtivaId ?? "sem-unidade"}
+                apiBaseUrl={API_BASE_URL}
+                ubsId={unidadeAtivaId}
+                semConexao={semConexao}
+                abaInicial={abaAlertas}
+                chaveAba={chaveAbaAlertas}
+                onVoltar={() => setDestino("dashboard")}
+                onParametros={() => setVerParametros(true)}
+              />
+            )}
           </View>
           <BarraSetores
             ativa={abaAtiva}
@@ -650,12 +785,15 @@ export default function App() {
             reservaTopo={!bannerAberto}
             nomeUsuario={usuario?.nomeCompleto ?? ""}
             online={!semConexao}
+            apiBaseUrl={API_BASE_URL}
+            onAlertas={() => abrirCentral()}
           />
           <View style={styles.miolo}>
             <InventarioVisaoGeralScreen
               key={unidadeAtivaId ?? "sem-unidade"}
               apiBaseUrl={API_BASE_URL}
               ubsId={unidadeAtivaId}
+              perfil={usuario?.perfilCodigo ?? ""}
               semConexao={semConexao}
               onVoltar={() => setDestino("dashboard")}
             />
@@ -682,6 +820,8 @@ export default function App() {
             reservaTopo={!bannerAberto}
             nomeUsuario={usuario?.nomeCompleto ?? ""}
             online={!semConexao}
+            apiBaseUrl={API_BASE_URL}
+            onAlertas={() => abrirCentral()}
           />
           <View style={styles.miolo}>
             <HistoricoDispensacaoScreen
@@ -714,6 +854,8 @@ export default function App() {
             reservaTopo={!bannerAberto}
             nomeUsuario={usuario?.nomeCompleto ?? ""}
             online={!semConexao}
+            apiBaseUrl={API_BASE_URL}
+            onAlertas={() => abrirCentral()}
           />
           <View style={styles.miolo}>
             {etapaDispensa === "paciente" ? (
@@ -797,6 +939,10 @@ function Dashboard({
   onRecebimento,
   onEstoque,
   onInventario,
+  onAlertas,
+  apiBaseUrl,
+  ubsId,
+  semConexao,
 }: {
   nome?: string;
   alertaIndisponivel?: boolean;
@@ -805,6 +951,10 @@ function Dashboard({
   onRecebimento: () => void;
   onEstoque: () => void;
   onInventario: () => void;
+  onAlertas: () => void;
+  apiBaseUrl: string;
+  ubsId: string | null;
+  semConexao?: boolean;
 }) {
   return (
     <View style={styles.gradeAviso}>
@@ -841,7 +991,7 @@ function Dashboard({
           texto="Atendimentos de ontem, de hoje e dos últimos dias da UBS."
           onPress={onHistorico}
         />
-        <Atalho titulo="Indicadores" texto="Métricas de consumo, curva ABC e cobertura da UBS." indisponivel />
+        <AtalhoAlertasEstoque apiBaseUrl={apiBaseUrl} ubsId={ubsId} semConexao={semConexao} onPress={onAlertas} />
       </View>
     </View>
   );
