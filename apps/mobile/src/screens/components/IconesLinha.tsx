@@ -52,9 +52,9 @@ export function IconeGrade({ cor }: Cor) {
 }
 
 /** Símbolo de `apps/frontend/src/assets/iconefarmaubs.svg`. */
-export function MarcaFarma() {
+export function MarcaFarma({ tamanho = 32 }: { tamanho?: number }) {
   return (
-    <Svg width={32} height={32} viewBox="0 0 83.71 84">
+    <Svg width={tamanho} height={tamanho} viewBox="0 0 83.71 84">
       <Defs>
         <LinearGradient id="marca" x1="13.1" y1="15.69" x2="70.3" y2="68.07" gradientTransform="translate(0 83.84) scale(1 -1)">
           <Stop offset="0" stopColor="#1b1c3c" />
@@ -108,9 +108,12 @@ export function IconeLista({ cor }: Cor) {
 export function IconeInventario({ cor }: Cor) {
   return (
     <View style={styles.centro}>
-      <View style={[styles.prancheta, { borderColor: cor }]}>
-        <View style={[styles.clipe, { backgroundColor: cor }]} />
+      <View style={styles.prateleira}>
+        <View style={[styles.caixaInv, { borderColor: cor }]} />
+        <View style={[styles.caixaInv, { borderColor: cor }]} />
+        <View style={[styles.caixaInv, { borderColor: cor }]} />
       </View>
+      <View style={[styles.tabua, { backgroundColor: cor }]} />
     </View>
   );
 }
@@ -182,6 +185,7 @@ const styles = StyleSheet.create({
   frasco: { width: 14, height: 14, borderWidth: 2, borderRadius: 3, marginTop: 1 },
   lista: { width: 18, height: 14, justifyContent: "space-between" },
   linhaLista: { height: 2, borderRadius: 1 },
-  prancheta: { width: 16, height: 18, borderWidth: 2, borderRadius: 3, marginTop: 4, alignItems: "center" },
-  clipe: { width: 8, height: 3, borderRadius: 1, marginTop: -2 },
+  prateleira: { flexDirection: "row", alignItems: "flex-end", gap: 2 },
+  caixaInv: { width: 6, height: 8, borderWidth: 1.5, borderRadius: 1 },
+  tabua: { width: 22, height: 2, borderRadius: 1, marginTop: 2 },
 });

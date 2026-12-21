@@ -21,6 +21,7 @@ import {
 } from "./login-form";
 import { fetchApi, SessaoExpirada } from "../services/api";
 import { MENSAGEM_ACAO_OFFLINE } from "../services/conectividade";
+import { MarcaFarma } from "./components/IconesLinha";
 
 interface LoginScreenProps {
   onLoginSuccess: (dados: LoginSucesso) => void | Promise<void>;
@@ -143,6 +144,7 @@ export function LoginScreen({
         >
           <View style={styles.card}>
           <View style={styles.header}>
+            <MarcaFarma tamanho={72} />
             <Text style={styles.marca}>FarmaUBS</Text>
             <Text style={styles.title}>Acesso ao Sistema</Text>
             <Text style={styles.subtitle}>Insira suas credenciais institucionais</Text>
@@ -244,6 +246,7 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: theme.spacing.lg,
     alignItems: "center",
+    gap: theme.spacing.sm,
   },
   marca: {
     fontSize: 14,

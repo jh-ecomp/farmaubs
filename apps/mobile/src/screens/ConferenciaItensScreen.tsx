@@ -38,6 +38,7 @@ import {
   somarPasso,
 } from "./conferencia-item";
 import { BotaoVoltar } from "./components/BotaoVoltar";
+import { diasDeValidadeCurta } from "./recebimento/validade-curta-recebimento";
 import { alturaCobertaPeloTeclado } from "./teclado";
 
 type ConferenciaItensScreenProps = {
@@ -86,7 +87,7 @@ export function ConferenciaItensScreen({
   const fabricante = fabricantes.find((item) => item.id === fabricanteId) ?? null;
   const avaliacao = avaliarValidade(validade);
   const vencido = avaliacao?.status === "VENCIDO";
-  const curta = avaliacao?.status === "VALIDADE_CURTA";
+  const diasCurta = vencido ? null : diasDeValidadeCurta(validade);
 
   function revelarCampo(id: string) {
     campo.current = id;
@@ -282,7 +283,7 @@ export function ConferenciaItensScreen({
             <Text style={styles.campoTexto}>{validade ? formatarDataIsoParaBr(validade) : "DD/MM/AAAA"}</Text>
           </Pressable>
           {vencido ? <Text style={styles.erro} accessibilityRole="alert">{MENSAGEM_VALIDADE_EXPIRADA}</Text> : null}
-          {curta && avaliacao ? <Text style={styles.curta}>{mensagemValidadeCurta(avaliacao.diasRestantes)}</Text> : null}
+          {diasCurta !== null ? <Text style={styles.curta}>{mensagemValidadeCurta(diasCurta)}</Text> : null}
 
           <Text style={styles.legenda}>Quantidade Recebida <Text style={styles.obrigatorio}>*</Text></Text>
           <TextInput

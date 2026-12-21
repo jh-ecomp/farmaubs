@@ -34,7 +34,7 @@ assert.equal(avaliarValidade("2026-10-22", hoje)?.status, "VENCIDO");
 assert.equal(avaliarValidade("2026-12-22", hoje)?.status, "VALIDADE_CURTA");
 assert.equal(avaliarValidade("2028-05-22", hoje)?.status, "NORMAL");
 assert.equal(avaliarValidade("", hoje), null);
-assert.match(mensagemValidadeCurta(30), /vence em 30 dias/);
+assert.equal(mensagemValidadeCurta(30), "⚠️ Atenção: validade curta (restam 30 dias — menos de 6 meses)");
 
 assert.equal(erroDoItem(null, "f1", "LOTE-998", "2028-05-22", "200", hoje)?.includes("medicamento"), true);
 assert.equal(erroDoItem(produto, "", "LOTE-998", "2028-05-22", "200", hoje)?.includes("fabricante"), true);
