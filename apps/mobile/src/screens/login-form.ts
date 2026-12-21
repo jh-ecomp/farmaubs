@@ -12,6 +12,7 @@ export type LoginSucesso = {
   token: string;
   usuario: UsuarioAutenticado;
   expiraEm: string;
+  avisoSegundos?: number;
 };
 
 export type FalhaLogin =
@@ -60,7 +61,7 @@ export function lerLoginSucesso(data: unknown): LoginSucesso | null {
     token?: unknown;
     usuario?: unknown;
     expiresAt?: unknown;
-    sessao?: { expiresAt?: unknown };
+    sessao?: { expiresAt?: unknown; warningSeconds?: unknown };
   };
   const expiraEm = corpo.sessao?.expiresAt ?? corpo.expiresAt;
   if (typeof corpo.token !== "string" || !corpo.token || typeof expiraEm !== "string") return null;
@@ -79,5 +80,10 @@ export function lerLoginSucesso(data: unknown): LoginSucesso | null {
   ) {
     return null;
   }
-  return { token: corpo.token, usuario, expiraEm };
+  const rawWarning = corpo.sessao?.warningSeconds;
+  const avisoSegundos =
+    typeof rawWarning === "number" && Number.isFinite(rawWarning) && rawWarning > 0
+      ? Math.trunc(rawWarning)
+      : undefined;
+  return { token: corpo.token, usuario, expiraEm, ...(avisoSegundos ? { avisoSegundos } : {}) };
 }

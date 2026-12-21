@@ -6,6 +6,7 @@ import { alertasService } from "./alertas.service";
 import {
   CANAL_ALERTA_SESSAO,
   CORPO_ALERTA_SESSAO,
+  corpoAlertaSessao,
   DESCRICAO_CANAL_ALERTA_SESSAO,
   instanteAlerta,
   NOME_CANAL_ALERTA_SESSAO,
@@ -186,8 +187,8 @@ export const notificationService = {
     }
   },
 
-  async agendarAlertaSessao(expiresAt: string): Promise<void> {
-    const quando = instanteAlerta(expiresAt, Date.now());
+  async agendarAlertaSessao(expiresAt: string, avisoSegundos?: number): Promise<void> {
+    const quando = instanteAlerta(expiresAt, Date.now(), avisoSegundos);
     await this.cancelarAlertaSessao();
     if (quando == null) return;
     try {
@@ -195,7 +196,7 @@ export const notificationService = {
         identifier: ALERTA_ID,
         content: {
           title: TITULO_ALERTA_SESSAO,
-          body: CORPO_ALERTA_SESSAO,
+          body: avisoSegundos ? corpoAlertaSessao(avisoSegundos) : CORPO_ALERTA_SESSAO,
           data: { action: "renew_session", expiresAt },
           sound: true,
           autoDismiss: true,

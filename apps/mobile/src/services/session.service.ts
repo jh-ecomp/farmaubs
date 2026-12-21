@@ -14,6 +14,7 @@ export type SessaoRestaurada = {
   token: string;
   usuario: UsuarioAutenticado;
   expiraEm: string;
+  avisoSegundos?: number;
 };
 
 export type RestauracaoSessao =
@@ -30,9 +31,10 @@ export const sessionService = {
     token: string,
     usuario: UsuarioAutenticado,
     expiraEm: string = new Date(Date.now() + TTL_PADRAO_MS).toISOString(),
+    avisoSegundos?: number,
   ): Promise<void> {
     await SecureStore.setItemAsync(TOKEN_KEY, token);
-    await SecureStore.setItemAsync(USER_KEY, serializarSessao(usuario, expiraEm));
+    await SecureStore.setItemAsync(USER_KEY, serializarSessao(usuario, expiraEm, avisoSegundos));
   },
 
   async obterToken(): Promise<string | null> {
@@ -63,7 +65,13 @@ export const sessionService = {
       await this.limparSessao();
       return expirada ? { estado: "expirada" } : { estado: "ausente" };
     }
-    return { estado: "pronta", token, usuario: lida.usuario, expiraEm: lida.expiraEm };
+    return {
+      estado: "pronta",
+      token,
+      usuario: lida.usuario,
+      expiraEm: lida.expiraEm,
+      ...(lida.avisoSegundos ? { avisoSegundos: lida.avisoSegundos } : {}),
+    };
   },
 
   /**
@@ -76,7 +84,7 @@ export const sessionService = {
     const raw = await SecureStore.getItemAsync(USER_KEY);
     const lida = lerSessaoGravada(raw, Date.now());
     if (!lida.valida) return null;
-    await SecureStore.setItemAsync(USER_KEY, serializarSessao(lida.usuario, expiraEm));
+    await SecureStore.setItemAsync(USER_KEY, serializarSessao(lida.usuario, expiraEm, lida.avisoSegundos));
     return lida.usuario;
   },
 
@@ -89,7 +97,7 @@ export const sessionService = {
     const lida = lerSessaoGravada(raw, Date.now());
     if (!lida.valida) return null;
     const usuario = { ...lida.usuario, deveTrocarSenha: false };
-    await SecureStore.setItemAsync(USER_KEY, serializarSessao(usuario, lida.expiraEm));
+    await SecureStore.setItemAsync(USER_KEY, serializarSessao(usuario, lida.expiraEm, lida.avisoSegundos));
     return usuario;
   },
 

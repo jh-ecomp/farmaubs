@@ -97,6 +97,7 @@ export default function App() {
   const faseRedeRef = useRef<FaseBanner>("oculto");
   const permissaoAlerta = useRef(true);
   const expiraEmAlerta = useRef<string | null>(null);
+  const avisoSegundosAlerta = useRef<number | undefined>(undefined);
   const toqueTratado = useRef<string | null>(null);
   const usuarioRef = useRef<UsuarioAutenticado | null>(null);
   const pendenteAlertas = useRef<NotificacaoCriticaEstoquePayload | null>(null);
@@ -111,6 +112,7 @@ export default function App() {
   useEffect(() => {
     definirAoSessaoExpirar(() => {
       expiraEmAlerta.current = null;
+      avisoSegundosAlerta.current = undefined;
       void notificationService.cancelarAlertaSessao();
       setUsuario(null);
       setUnidades([]);
@@ -124,7 +126,7 @@ export default function App() {
       expiraEmAlerta.current = iso;
       const atualizado = await sessionService.atualizarExpiraEm(iso);
       if (!atualizado || !permissaoAlerta.current) return;
-      await notificationService.agendarAlertaSessao(iso);
+      await notificationService.agendarAlertaSessao(iso, avisoSegundosAlerta.current);
     });
     let ativo = true;
     sessionService.restaurarSessao().then(async (sessao) => {
@@ -143,11 +145,11 @@ export default function App() {
         await fetchApi(`${API_BASE_URL}/api/v1/acesso/me`);
         if (!ativo) return;
         abrirSessao(sessao.usuario);
-        void prepararAlertas(sessao.expiraEm);
+        void prepararAlertas(sessao.expiraEm, sessao.avisoSegundos);
       } catch (erro) {
         if (!ativo || erro instanceof SessaoExpirada) return;
         abrirSessao(sessao.usuario);
-        void prepararAlertas(sessao.expiraEm);
+        void prepararAlertas(sessao.expiraEm, sessao.avisoSegundos);
       } finally {
         if (ativo) setPronto(true);
       }
@@ -209,7 +211,7 @@ export default function App() {
         if (expiraEmAlerta.current !== expira) return;
         permissaoAlerta.current = permitido;
         setAlertaIndisponivel(!permitido);
-        if (permitido) await notificationService.agendarAlertaSessao(expira);
+        if (permitido) await notificationService.agendarAlertaSessao(expira, avisoSegundosAlerta.current);
         else await notificationService.cancelarAlertaSessao();
         const ubs = unidadeAtivaRef.current;
         if (permitido && ubs && faseRedeRef.current !== "offline") {
@@ -351,14 +353,15 @@ export default function App() {
     setDestino("dashboard");
   }
 
-  async function prepararAlertas(expiresAt: string) {
+  async function prepararAlertas(expiresAt: string, avisoSegundos?: number) {
     try {
       expiraEmAlerta.current = expiresAt;
+      avisoSegundosAlerta.current = avisoSegundos;
       const permitido = await notificationService.pedirPermissao();
       permissaoAlerta.current = permitido;
       setAlertaIndisponivel(!permitido);
       if (permitido) {
-        await notificationService.agendarAlertaSessao(expiresAt);
+        await notificationService.agendarAlertaSessao(expiresAt, avisoSegundos);
         const ubs = unidadeAtivaRef.current;
         if (ubs && faseRedeRef.current !== "offline") {
           void notificationService.sincronizarCriticos(API_BASE_URL, ubs);
@@ -379,6 +382,7 @@ export default function App() {
     await marcarToqueTratado(chave);
     if (acaoDoToque(expiresAt, Date.now()) === "expirada") {
       expiraEmAlerta.current = null;
+      avisoSegundosAlerta.current = undefined;
       await notificationService.cancelarAlertaSessao();
       await sessionService.limparSessao();
       setUsuario(null);
@@ -398,7 +402,7 @@ export default function App() {
       if (!novo) return;
       const pessoa = await sessionService.atualizarExpiraEm(novo);
       if (pessoa) abrirSessao(pessoa);
-      if (permissaoAlerta.current) await notificationService.agendarAlertaSessao(novo);
+      if (permissaoAlerta.current) await notificationService.agendarAlertaSessao(novo, avisoSegundosAlerta.current);
       setAvisoSenha(MENSAGEM_SESSAO_ESTENDIDA);
     } catch (erro) {
       if (erro instanceof SessaoExpirada) return;
@@ -471,6 +475,7 @@ export default function App() {
       limparFluxos();
       setDestino("login");
       expiraEmAlerta.current = null;
+      avisoSegundosAlerta.current = undefined;
       setAlertaIndisponivel(false);
       void notificationService.cancelarAlertaSessao();
       saindo.current = false;
@@ -478,10 +483,10 @@ export default function App() {
   }
 
   async function handleLoginSuccess(dados: LoginSucesso) {
-    await sessionService.salvarSessao(dados.token, dados.usuario, dados.expiraEm);
+    await sessionService.salvarSessao(dados.token, dados.usuario, dados.expiraEm, dados.avisoSegundos);
     setAvisoSessao(null);
     abrirSessao(dados.usuario);
-    void prepararAlertas(dados.expiraEm);
+    void prepararAlertas(dados.expiraEm, dados.avisoSegundos);
   }
 
   const autenticado = pronto && destino !== "login" && usuario;
