@@ -49,7 +49,7 @@ export function ContagemFisicaScreen({ apiBaseUrl, cicloId, numeroCiclo, semCone
   const [alturaResumo, setAlturaResumo] = useState(0);
   const [alturaBusca, setAlturaBusca] = useState(0);
   const sobe = useMemo(() => subidaDoTopo(scrollY, alturaResumo), [scrollY, alturaResumo]);
-  const lista = useRef<ScrollView>(null);
+  const lista = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [itens, setItens] = useState<ItemContagemResumo[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [termo, setTermo] = useState("");

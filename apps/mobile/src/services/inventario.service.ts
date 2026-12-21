@@ -53,12 +53,6 @@ export const inventarioService = {
   },
 
   /**
-   * [IN-MOB-01]: GET /api/v1/inventario/ciclos/:id/ata
-   * @param apiBaseUrl - Origem da API, sem o sufixo /api/v1.
-   * @param cicloId - Ciclo homologado escolhido na lista.
-   * @returns Número da ata, farmacêutico, sobras e faltas.
-   */
-  /**
    * [IN-MOB-01]: GET /api/v1/inventario/ciclos/:id/divergencias?filtro=TODOS
    * @param apiBaseUrl - Origem da API, sem o sufixo /api/v1.
    * @param cicloId - Ciclo em andamento aberto na visão geral.
