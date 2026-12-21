@@ -1,8 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import type { AlertaEstoqueItemDto, ResumoAlertasUbsDto } from "@farmaubs/shared";
 import { theme } from "../theme/tokens";
+import { SessaoExpirada, TempoEsgotado } from "../services/api";
+import { alertasService } from "../services/alertas.service";
+import { MENSAGEM_ACAO_OFFLINE } from "../services/conectividade";
 import { podeAlternarUnidade, type UnidadeResumo } from "../services/unidade-ativa";
+import { CartaoSinoAlertas } from "./alertas/CartaoSinoAlertas";
+import { aplicarLeitura, tomDoSelo } from "./alertas/alertas-central";
 import { IconePessoa, IconeSair, IconeSino, MarcaFarma } from "./components/IconesLinha";
+import { MENSAGEM_REDE } from "./login-form";
 
 type SeletorUbsProps = {
   unidades: UnidadeResumo[];
@@ -13,6 +20,8 @@ type SeletorUbsProps = {
   reservaTopo?: boolean;
   nomeUsuario: string;
   online: boolean;
+  apiBaseUrl: string;
+  onAlertas: () => void;
 };
 
 /**
@@ -27,10 +36,16 @@ export function SeletorUbs({
   reservaTopo = true,
   nomeUsuario,
   online,
+  apiBaseUrl,
+  onAlertas,
 }: SeletorUbsProps) {
   const [aberto, setAberto] = useState(false);
   const [conta, setConta] = useState(false);
   const [alerta, setAlerta] = useState(false);
+  const [resumo, setResumo] = useState<ResumoAlertasUbsDto | null>(null);
+  const [itensSino, setItensSino] = useState<AlertaEstoqueItemDto[] | null>(null);
+  const [carregandoSino, setCarregandoSino] = useState(false);
+  const [erroSino, setErroSino] = useState<string | null>(null);
   const ativa = unidades.find((unidade) => unidade.id === ativaId) ?? null;
   const nome = ativa?.nome ?? "Carregando unidade";
   const alterna = podeAlternarUnidade(unidades.length);
@@ -41,6 +56,68 @@ export function SeletorUbs({
   }
 
   const folgaTopo = reservaTopo && Platform.OS === "android" ? (StatusBar.currentHeight ?? 24) : 0;
+  const tom = tomDoSelo(resumo);
+  const naoLidos = resumo?.totalNaoLidos ?? 0;
+
+  useEffect(() => {
+    if (!ativaId || !online) return;
+    let vivo = true;
+    alertasService.obterResumo(apiBaseUrl, ativaId).then(
+      (dados) => {
+        if (vivo) setResumo(dados);
+      },
+      () => {
+        if (vivo) setResumo(null);
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [ativaId, online, apiBaseUrl]);
+
+  useEffect(() => {
+    if (!alerta || !ativaId) return;
+    if (!online) {
+      setItensSino(null);
+      setErroSino(MENSAGEM_ACAO_OFFLINE);
+      return;
+    }
+    let vivo = true;
+    setItensSino(null);
+    setCarregandoSino(true);
+    setErroSino(null);
+    alertasService.listarNaoLidos(apiBaseUrl).then(
+      (itens) => {
+        if (!vivo) return;
+        setItensSino(itens);
+        setCarregandoSino(false);
+      },
+      (falha: unknown) => {
+        if (!vivo || falha instanceof SessaoExpirada) return;
+        setErroSino(falha instanceof TempoEsgotado ? MENSAGEM_REDE : falha instanceof Error ? falha.message : MENSAGEM_REDE);
+        setCarregandoSino(false);
+      },
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [alerta, ativaId, online, apiBaseUrl]);
+
+  async function marcarLido(id: string) {
+    if (!resumo || !itensSino) return;
+    const antes = { itens: itensSino, resumo };
+    const otimista = aplicarLeitura(itensSino, resumo, id);
+    setItensSino(otimista.itens.filter((item) => item.status === "ATIVO"));
+    setResumo(otimista.resumo);
+    try {
+      await alertasService.marcarLido(apiBaseUrl, id);
+    } catch (falha) {
+      if (falha instanceof SessaoExpirada) return;
+      setItensSino(antes.itens);
+      setResumo(antes.resumo);
+      setErroSino(falha instanceof Error ? falha.message : MENSAGEM_REDE);
+    }
+  }
 
   const unidade = alterna ? (
     <Pressable
@@ -78,13 +155,18 @@ export function SeletorUbs({
         <Pressable
           onPress={() => {
             setConta(false);
-            setAlerta((aberto) => !aberto);
+            setAlerta((abertoAgora) => !abertoAgora);
           }}
           accessibilityRole="button"
-          accessibilityLabel="Notificações"
+          accessibilityLabel={naoLidos > 0 ? `${naoLidos} alertas não lidos` : "Notificações"}
           style={styles.icone}
         >
           <IconeSino cor={theme.colors.action} />
+          {tom ? (
+            <Text style={[styles.badge, tom === "critico" ? styles.badgeCritico : styles.badgeAtencao]}>
+              {naoLidos > 99 ? "99+" : naoLidos}
+            </Text>
+          ) : null}
         </Pressable>
         <Pressable
           onPress={() => {
@@ -98,11 +180,25 @@ export function SeletorUbs({
           <IconePessoa cor="#FFFFFF" />
         </Pressable>
       </View>
-      {alerta ? (
-        <Text style={styles.nota} accessibilityRole="text">
-          Os alertas da unidade ainda não estão nesta versão.
-        </Text>
-      ) : null}
+      <Modal visible={alerta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setAlerta(false)}>
+        <View style={styles.velo}>
+          <Pressable style={styles.fechaConta} onPress={() => setAlerta(false)} accessibilityLabel="Fechar painel de notificações" />
+          <View style={[styles.painelSino, { top: folgaTopo + 58 }]}>
+            <CartaoSinoAlertas
+              itens={itensSino}
+              carregando={carregandoSino}
+              totalNaoLidos={naoLidos}
+              erro={erroSino}
+              onFechar={() => setAlerta(false)}
+              onAbrirCentral={() => {
+                setAlerta(false);
+                onAlertas();
+              }}
+              onMarcarLido={(id) => void marcarLido(id)}
+            />
+          </View>
+        </View>
+      </Modal>
       <Modal visible={conta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setConta(false)}>
         <View style={styles.velo}>
           <Pressable style={styles.fechaConta} onPress={() => setConta(false)} accessibilityLabel="Fechar conta" />
@@ -190,6 +286,10 @@ const styles = StyleSheet.create({
   troca: { alignSelf: "stretch", minHeight: 28, justifyContent: "center" },
   ativa: { fontSize: 14, color: theme.colors.text.secondary },
   icone: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: 2, right: 0, minWidth: 18, overflow: "hidden", borderRadius: 999, paddingHorizontal: 4, textAlign: "center", fontSize: 10, fontWeight: "700" },
+  badgeCritico: { backgroundColor: "#B91C1C", color: "#FFFFFF" },
+  badgeAtencao: { backgroundColor: "#F59E0B", color: "#0F172A" },
+  painelSino: { position: "absolute", right: theme.spacing.sm },
   avatar: {
     width: 44,
     height: 44,

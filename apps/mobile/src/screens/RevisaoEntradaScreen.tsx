@@ -3,8 +3,6 @@ import {
   ActivityIndicator,
   Dimensions,
   Keyboard,
-  Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -20,13 +18,13 @@ import { MENSAGEM_ACAO_OFFLINE } from "../services/conectividade";
 import { MENSAGEM_REDE } from "./login-form";
 import { theme } from "../theme/tokens";
 import {
-  MENSAGEM_VALIDADE_CURTA_CONFIRMACAO,
   type ReciboEntrada,
   alterarQuantidade,
   montarEntrada,
-  temValidadeCurta,
   totaisDaCarga,
 } from "./revisao-entrada";
+import { ModalConfirmarValidadeCurta } from "./recebimento/ModalConfirmarValidadeCurta";
+import { lotesComValidadeCurta, podeRegistrarEntrada } from "./recebimento/validade-curta-recebimento";
 import { BotaoVoltar } from "./components/BotaoVoltar";
 import { alturaCobertaPeloTeclado } from "./teclado";
 
@@ -60,7 +58,7 @@ export function RevisaoEntradaScreen({
 }: RevisaoProps) {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [alerta, setAlerta] = useState(false);
+  const [pendente, setPendente] = useState<ItemRecebimentoFormDto[] | null>(null);
   const [teclado, setTeclado] = useState(0);
   const [qtdTexto, setQtdTexto] = useState<Record<string, string>>({});
   const trava = useRef(false);
@@ -68,6 +66,7 @@ export function RevisaoEntradaScreen({
   const campo = useRef<string | null>(null);
   const posicoes = useRef<Record<string, number>>({});
   const totais = totaisDaCarga(itens);
+  const curtos = pendente ? lotesComValidadeCurta(pendente) : [];
 
   useEffect(() => {
     const mostrar = Keyboard.addListener("keyboardDidShow", (evento) => {
@@ -123,14 +122,11 @@ export function RevisaoEntradaScreen({
     return pronta;
   }
 
-  async function enviar() {
-    const carga = cargaDigitada();
-    if (trava.current || !carga || carga.length === 0) {
-      if (!carga) setErro("Informe uma quantidade inteira maior que zero.");
-      return;
-    }
+  async function enviar(carga: ItemRecebimentoFormDto[], ciencia: boolean) {
+    if (trava.current || carga.length === 0) return;
+    if (!podeRegistrarEntrada(lotesComValidadeCurta(carga), ciencia)) return;
     if (semConexao) {
-      setAlerta(false);
+      setPendente(null);
       setErro(MENSAGEM_ACAO_OFFLINE);
       return;
     }
@@ -140,13 +136,13 @@ export function RevisaoEntradaScreen({
     try {
       const recibo = await catalogoRecebimentoService.efetivarEntrada(
         apiBaseUrl,
-        montarEntrada(cabecalho, carga),
+        montarEntrada(cabecalho, carga, ciencia),
       );
       Vibration.vibrate(40);
-      setAlerta(false);
+      setPendente(null);
       onConcluido(recibo);
     } catch (falha) {
-      setAlerta(false);
+      setPendente(null);
       if (falha instanceof SessaoExpirada) return;
       setErro(falha instanceof TempoEsgotado ? MENSAGEM_REDE : falha instanceof Error ? falha.message : MENSAGEM_REDE);
     } finally {
@@ -162,11 +158,11 @@ export function RevisaoEntradaScreen({
       if (!carga) setErro("Informe uma quantidade inteira maior que zero.");
       return;
     }
-    if (temValidadeCurta(carga)) {
-      setAlerta(true);
+    if (lotesComValidadeCurta(carga).length > 0) {
+      setPendente(carga);
       return;
     }
-    void enviar();
+    void enviar(carga, false);
   }
 
   return (
@@ -242,22 +238,15 @@ export function RevisaoEntradaScreen({
         </Pressable>
       </ScrollView>
 
-      <Modal visible={alerta} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => {
-          if (!enviando) setAlerta(false);
-        }}>
-        <View style={styles.modal}>
-          <View style={styles.folha}>
-            <Text style={styles.titulo}>Validade curta</Text>
-            <Text style={styles.aviso}>{MENSAGEM_VALIDADE_CURTA_CONFIRMACAO}</Text>
-            <Pressable onPress={() => void enviar()} disabled={enviando} accessibilityRole="button" style={styles.botao}>
-              {enviando ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.botaoTexto}>Confirmar recebimento</Text>}
-            </Pressable>
-            <Pressable onPress={() => setAlerta(false)} disabled={enviando} accessibilityRole="button" style={styles.voltar}>
-              <Text style={styles.link}>Voltar</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+      <ModalConfirmarValidadeCurta
+        visivel={pendente !== null}
+        lotes={curtos}
+        enviando={enviando}
+        onFechar={() => setPendente(null)}
+        onConfirmar={() => {
+          if (pendente) void enviar(pendente, true);
+        }}
+      />
     </View>
   );
 }
@@ -334,19 +323,8 @@ const styles = StyleSheet.create({
   remover: { color: "#991B1B", fontWeight: "700" },
   erro: { color: "#991B1B", fontWeight: "700", fontSize: 12 },
   totais: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
-  aviso: { fontSize: 14, color: "#0F172A", lineHeight: 20 },
   botao: { minHeight: 44, borderRadius: 8, backgroundColor: "#1D4ED8", alignItems: "center", justifyContent: "center" },
   botaoOff: { opacity: 0.5 },
   botaoTexto: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
   voltar: { minHeight: 44, justifyContent: "center" },
-  link: { color: "#1D4ED8", fontWeight: "700" },
-  modal: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.4)" },
-  folha: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    padding: theme.spacing.md,
-    paddingBottom: Platform.OS === "android" ? 48 : theme.spacing.lg,
-    gap: theme.spacing.sm,
-  },
 });

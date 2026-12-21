@@ -17,15 +17,34 @@ export const MENSAGEM_PERMISSAO_ALERTA =
 export type AcaoToqueAlerta = "renovar" | "expirada";
 
 /**
- * [AC-MOB-07]: O alarme toca 5 minutos antes. Horário inválido ou já passado não é agendado.
+ * [AC-MOB-07]: Monta o texto do alerta local conforme o `warningSeconds` da API.
+ * @param avisoSegundos - Segundos antes da expiração (padrão 300 = 5 minutos).
+ * @returns Corpo da notificação em pt-BR.
+ */
+export function corpoAlertaSessao(avisoSegundos = 300): string {
+  const seg = Number.isFinite(avisoSegundos) && avisoSegundos > 0 ? Math.trunc(avisoSegundos) : 300;
+  if (seg < 60) {
+    return `Sua sessão expira em ${seg} ${seg === 1 ? "segundo" : "segundos"} por inatividade. Toque para continuar conectado.`;
+  }
+  const min = Math.round(seg / 60);
+  return `Sua sessão expira em ${min} ${min === 1 ? "minuto" : "minutos"} por inatividade. Toque para continuar conectado.`;
+}
+
+/**
+ * [AC-MOB-07]: O alarme toca `avisoSegundos` antes de expirar (padrão 5 minutos). Horário inválido ou já passado não é agendado.
  * @param expiresAt - ISO devolvido pela API.
  * @param agoraMs - Relógio do aparelho.
+ * @param avisoSegundos - Segundos antes da expiração (sessao.warningSeconds da API).
  * @returns Instante do alarme, em milissegundos, ou null.
  */
-export function instanteAlerta(expiresAt: string, agoraMs: number): number | null {
+export function instanteAlerta(expiresAt: string, agoraMs: number, avisoSegundos?: number): number | null {
   const fim = Date.parse(expiresAt);
   if (Number.isNaN(fim)) return null;
-  const quando = fim - AVISO_ANTES_MS;
+  const avisoMs =
+    typeof avisoSegundos === "number" && Number.isFinite(avisoSegundos) && avisoSegundos > 0
+      ? avisoSegundos * 1000
+      : AVISO_ANTES_MS;
+  const quando = fim - avisoMs;
   if (quando <= agoraMs) return null;
   return quando;
 }

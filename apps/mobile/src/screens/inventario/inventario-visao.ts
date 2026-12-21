@@ -1,5 +1,10 @@
-import type { CicloAtivoResponseDto, CicloHistoricoItemDto } from "@farmaubs/shared";
-import { calcularProgressoInventario } from "@farmaubs/shared";
+import {
+  calcularProgressoInventario,
+  MOTIVOS_DIVERGENCIA_INVENTARIO,
+  type CicloAtivoResponseDto,
+  type CicloHistoricoItemDto,
+  type MotivoDivergenciaInventario,
+} from "@farmaubs/shared";
 
 const MESES = [
   "janeiro",
@@ -32,6 +37,12 @@ function texto(valor: unknown): string {
 
 function inteiro(valor: unknown): number | null {
   return typeof valor === "number" && Number.isFinite(valor) ? Math.trunc(valor) : null;
+}
+
+function motivoDe(valor: unknown): MotivoDivergenciaInventario | null {
+  return typeof valor === "string" && (MOTIVOS_DIVERGENCIA_INVENTARIO as readonly string[]).includes(valor)
+    ? (valor as MotivoDivergenciaInventario)
+    : null;
 }
 
 function responsavel(valor: unknown): { id: string; nome: string } | null {
@@ -117,10 +128,83 @@ export type AtaResumo = {
   numeroAta: string;
   numeroCiclo: string;
   dataEmissao: string;
+  hashIntegridade: string;
+  ubsNome: string;
   farmaceuticoNome: string;
+  farmaceuticoCrf: string;
+  totalItens: number;
+  totalConformes: number;
+  totalDivergencias: number;
+  totalSobras: number;
+  totalFaltas: number;
+  saldoFisicoGlobal: number;
+};
+
+export type HomologacaoEmitida = {
+  numeroAta: string;
+  hashIntegridade: string;
+  totalItens: number;
+  totalDivergencias: number;
   totalSobras: number;
   totalFaltas: number;
 };
+
+export type ItemContagemResumo = {
+  id: string;
+  medicamento: string;
+  principioAtivo: string;
+  apresentacao: string | null;
+  numeroLote: string;
+  dataValidade: string;
+  quantidadeTeorica: number;
+  quantidadeFisica: number | null;
+  divergencia: number | null;
+  motivoDivergencia: MotivoDivergenciaInventario | null;
+  justificativaDivergencia: string | null;
+};
+
+/** O mapa com filtro TODOS é a lista de caixas do ciclo. */
+export function lerItensContagem(corpo: unknown): ItemContagemResumo[] | null {
+  if (!corpo || typeof corpo !== "object") return null;
+  const lista = (corpo as { items?: unknown }).items;
+  if (!Array.isArray(lista)) return null;
+  const itens: ItemContagemResumo[] = [];
+  for (const item of lista) {
+    if (!item || typeof item !== "object") continue;
+    const bruto = item as Record<string, unknown>;
+    const id = texto(bruto.id);
+    const medicamento = texto(bruto.medicamento);
+    const numeroLote = texto(bruto.numeroLote);
+    const dataValidade = texto(bruto.dataValidade);
+    const quantidadeTeorica = inteiro(bruto.quantidadeTeorica);
+    if (!id || !medicamento || !numeroLote || !dataValidade || quantidadeTeorica === null) continue;
+    const fisica = bruto.quantidadeFisica;
+    const apresentacao = texto(bruto.apresentacao);
+    const justificativa = texto(bruto.justificativaDivergencia);
+    itens.push({
+      id,
+      medicamento,
+      principioAtivo: texto(bruto.principioAtivo),
+      apresentacao: apresentacao || null,
+      numeroLote,
+      dataValidade,
+      quantidadeTeorica,
+      quantidadeFisica: fisica === null || fisica === undefined ? null : inteiro(fisica),
+      divergencia: inteiro(bruto.divergencia),
+      motivoDivergencia: motivoDe(bruto.motivoDivergencia),
+      justificativaDivergencia: justificativa || null,
+    });
+  }
+  return itens;
+}
+
+export const ITENS_POR_PAGINA_CONTAGEM = 10;
+
+/** A API manda o ciclo inteiro. A tela corta de 10 em 10. */
+export function fatiaContagem<T>(itens: readonly T[], pagina: number): T[] {
+  const inicio = Math.max(0, Math.floor(pagina)) * ITENS_POR_PAGINA_CONTAGEM;
+  return itens.slice(inicio, inicio + ITENS_POR_PAGINA_CONTAGEM);
+}
 
 /** A ata oficial traz número, sobras e faltas. O histórico do ciclo não traz. */
 export function lerAta(corpo: unknown): AtaResumo | null {
@@ -129,14 +213,46 @@ export function lerAta(corpo: unknown): AtaResumo | null {
   const resumo = bruto.resumo;
   const farma = bruto.farmaceuticoResponsavel;
   if (!resumo || typeof resumo !== "object" || !farma || typeof farma !== "object") return null;
+  const quadro = resumo as Record<string, unknown>;
   const numeroAta = texto(bruto.numeroAta);
   const numeroCiclo = texto(bruto.numeroCiclo);
   const dataEmissao = texto(bruto.dataEmissao);
   const farmaceuticoNome = texto((farma as { nome?: unknown }).nome);
-  const totalSobras = inteiro((resumo as { totalUnidadesSobra?: unknown }).totalUnidadesSobra);
-  const totalFaltas = inteiro((resumo as { totalUnidadesFalta?: unknown }).totalUnidadesFalta);
+  const totalSobras = inteiro(quadro.totalUnidadesSobra);
+  const totalFaltas = inteiro(quadro.totalUnidadesFalta);
   if (!numeroAta || !numeroCiclo || !dataEmissao || !farmaceuticoNome || totalSobras === null || totalFaltas === null) return null;
-  return { numeroAta, numeroCiclo, dataEmissao, farmaceuticoNome, totalSobras, totalFaltas };
+  const ubs = bruto.ubs;
+  return {
+    numeroAta,
+    numeroCiclo,
+    dataEmissao,
+    hashIntegridade: texto(bruto.hashIntegridade),
+    ubsNome: ubs && typeof ubs === "object" ? texto((ubs as { nome?: unknown }).nome) : "",
+    farmaceuticoNome,
+    farmaceuticoCrf: texto((farma as { crf?: unknown }).crf),
+    totalItens: inteiro(quadro.totalItens) ?? 0,
+    totalConformes: inteiro(quadro.totalConformes) ?? 0,
+    totalDivergencias: inteiro(quadro.totalDivergentes) ?? 0,
+    totalSobras,
+    totalFaltas,
+    saldoFisicoGlobal: inteiro(quadro.saldoFisicoTotal) ?? 0,
+  };
+}
+
+/** O POST de homologação devolve a ata sem o farmacêutico. O GET completa o restante. */
+export function lerHomologacao(corpo: unknown): HomologacaoEmitida | null {
+  if (!corpo || typeof corpo !== "object") return null;
+  const ata = (corpo as { ata?: unknown }).ata;
+  if (!ata || typeof ata !== "object") return null;
+  const bruto = ata as Record<string, unknown>;
+  const numeroAta = texto(bruto.numeroAta);
+  const hashIntegridade = texto(bruto.hashIntegridade);
+  const totalItens = inteiro(bruto.totalItensConferidos);
+  const totalDivergencias = inteiro(bruto.totalItensComDivergencia);
+  const totalSobras = inteiro(bruto.totalUnidadesSobra);
+  const totalFaltas = inteiro(bruto.totalUnidadesFalta);
+  if (!numeroAta || !hashIntegridade || totalItens === null || totalDivergencias === null || totalSobras === null || totalFaltas === null) return null;
+  return { numeroAta, hashIntegridade, totalItens, totalDivergencias, totalSobras, totalFaltas };
 }
 
 /** Rota que o Nest ainda não tem responde "Cannot GET /...". Isso não vai para a tela. */

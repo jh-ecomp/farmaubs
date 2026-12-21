@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { theme } from "../../theme/tokens";
-import { IconeCaixa, IconeCasa, IconeEntrada, IconeFrasco, IconeGrade, IconeInventario, IconeLista, IconeSino } from "./IconesLinha";
+import { IconeCaixa, IconeCasa, IconeEntrada, IconeFrasco, IconeGrade, IconeInventario, IconeLista } from "./IconesLinha";
 
-type Aba = "estoque" | "entradas" | "inicio";
+type Aba = "estoque" | "entradas" | "inicio" | "inventario";
 
 type BarraSetoresProps = {
   ativa: Aba | null;
@@ -23,8 +23,7 @@ const ATIVA = theme.colors.action;
  */
 export function BarraSetores({ ativa, onEstoque, onEntradas, onInicio, onDispensar, onHistorico, onInventario }: BarraSetoresProps) {
   const [mais, setMais] = useState(false);
-  const [alerta, setAlerta] = useState(false);
-  const [piscando, setPiscando] = useState<"dispensar" | "historico" | "inventario" | null>(null);
+  const [piscando, setPiscando] = useState<"dispensar" | "historico" | null>(null);
   const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => {
@@ -33,11 +32,10 @@ export function BarraSetores({ ativa, onEstoque, onEntradas, onInicio, onDispens
 
   function ir(acao: () => void) {
     setMais(false);
-    setAlerta(false);
     acao();
   }
 
-  function escolher(id: "dispensar" | "historico" | "inventario", acao: () => void) {
+  function escolher(id: "dispensar" | "historico", acao: () => void) {
     if (espera.current) return;
     setPiscando(id);
     espera.current = setTimeout(() => {
@@ -51,25 +49,15 @@ export function BarraSetores({ ativa, onEstoque, onEntradas, onInicio, onDispens
   return (
     <View style={styles.envolve} pointerEvents="box-none">
       <Modal
-        visible={mais || alerta}
+        visible={mais}
         transparent
         animationType="fade"
         statusBarTranslucent
         navigationBarTranslucent
-        onRequestClose={() => {
-          setMais(false);
-          setAlerta(false);
-        }}
+        onRequestClose={() => setMais(false)}
       >
         <View style={styles.velo}>
-          <Pressable
-            style={styles.fecha}
-            onPress={() => {
-              setMais(false);
-              setAlerta(false);
-            }}
-            accessibilityLabel="Fechar menu"
-          />
+          <Pressable style={styles.fecha} onPress={() => setMais(false)} accessibilityLabel="Fechar menu" />
           {mais ? (
             <View style={styles.mais}>
               <Opcao
@@ -84,18 +72,8 @@ export function BarraSetores({ ativa, onEstoque, onEntradas, onInicio, onDispens
                 onPress={() => escolher("historico", onHistorico)}
                 icone={(cor) => <IconeLista cor={cor} />}
               />
-              <Opcao
-                rotulo="Inventário"
-                piscando={piscando === "inventario"}
-                onPress={() => escolher("inventario", onInventario)}
-                icone={(cor) => <IconeInventario cor={cor} />}
-              />
             </View>
-          ) : (
-            <View style={styles.aviso} accessibilityRole="text">
-              <Text style={styles.avisoTexto}>Os alertas ainda não estão nesta versão.</Text>
-            </View>
-          )}
+          ) : null}
         </View>
       </Modal>
       <View style={styles.sobressai} pointerEvents="box-none">
@@ -104,21 +82,15 @@ export function BarraSetores({ ativa, onEstoque, onEntradas, onInicio, onDispens
         <Item rotulo="Recebimento" ativo={ativa === "entradas"} onPress={() => ir(onEntradas)} icone={(cor) => <IconeEntrada cor={cor} />} />
         <ItemCentral ativo={ativa === "inicio"} onPress={() => ir(onInicio)} />
         <Item
-          rotulo="Alertas"
-          ativo={alerta}
-          onPress={() => {
-            setMais(false);
-            setAlerta((aberto) => !aberto);
-          }}
-          icone={(cor) => <IconeSino cor={cor} />}
+          rotulo="Inventário"
+          ativo={ativa === "inventario"}
+          onPress={() => ir(onInventario)}
+          icone={(cor) => <IconeInventario cor={cor} />}
         />
         <Item
           rotulo="Mais"
           ativo={mais}
-          onPress={() => {
-            setAlerta(false);
-            setMais((aberto) => !aberto);
-          }}
+          onPress={() => setMais((aberto) => !aberto)}
           icone={(cor) => <IconeGrade cor={cor} />}
         />
       </View>
@@ -212,18 +184,6 @@ const styles = StyleSheet.create({
   },
   velo: { flex: 1 },
   fecha: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-  aviso: {
-    position: "absolute",
-    right: 72,
-    bottom: Platform.OS === "android" ? 132 : 88,
-    maxWidth: 220,
-    backgroundColor: "#FFFFFF",
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.sm,
-  },
-  avisoTexto: { fontSize: 14, lineHeight: 20, color: theme.colors.text.primary },
   mais: {
     position: "absolute",
     right: theme.spacing.sm,

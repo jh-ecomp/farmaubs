@@ -4,7 +4,7 @@ export const MENSAGEM_SESSAO_EXPIRADA =
   "Sua sessão expirou por segurança. Por favor, entre novamente.";
 
 export type SessaoGravada =
-  | { valida: true; usuario: UsuarioAutenticado; expiraEm: string }
+  | { valida: true; usuario: UsuarioAutenticado; expiraEm: string; avisoSegundos?: number }
   | { valida: false; motivo: "corrompida" | "expirada" | "vazia" };
 
 /**
@@ -22,23 +22,36 @@ export function lerSessaoGravada(raw: string | null, agoraMs: number): SessaoGra
     return { valida: false, motivo: "corrompida" };
   }
   if (!dados || typeof dados !== "object") return { valida: false, motivo: "corrompida" };
-  const corpo = dados as UsuarioAutenticado & { expiraEm?: unknown };
+  const corpo = dados as UsuarioAutenticado & { expiraEm?: unknown; avisoSegundos?: unknown };
   if (!usuarioIntegro(corpo)) return { valida: false, motivo: "corrompida" };
   if (typeof corpo.expiraEm !== "string" || Number.isNaN(Date.parse(corpo.expiraEm))) {
     return { valida: false, motivo: "corrompida" };
   }
   if (Date.parse(corpo.expiraEm) <= agoraMs) return { valida: false, motivo: "expirada" };
-  return { valida: true, usuario: corpo, expiraEm: corpo.expiraEm };
+  const avisoSegundos =
+    typeof corpo.avisoSegundos === "number" && Number.isFinite(corpo.avisoSegundos) && corpo.avisoSegundos > 0
+      ? Math.trunc(corpo.avisoSegundos)
+      : undefined;
+  return { valida: true, usuario: corpo, expiraEm: corpo.expiraEm, ...(avisoSegundos ? { avisoSegundos } : {}) };
 }
 
 /**
  * [NF011]: Grava o usuário junto com o instante em que a API disse que a sessão acaba.
  * @param usuario - Perfil devolvido no login.
  * @param expiraEm - ISO 8601 de sessao.expiresAt.
+ * @param avisoSegundos - Segundos antes da expiração para avisar (sessao.warningSeconds).
  * @returns JSON da chave farmaubs_auth_user.
  */
-export function serializarSessao(usuario: UsuarioAutenticado, expiraEm: string): string {
-  return JSON.stringify({ ...usuario, expiraEm });
+export function serializarSessao(
+  usuario: UsuarioAutenticado,
+  expiraEm: string,
+  avisoSegundos?: number,
+): string {
+  return JSON.stringify({
+    ...usuario,
+    expiraEm,
+    ...(avisoSegundos && avisoSegundos > 0 ? { avisoSegundos } : {}),
+  });
 }
 
 /**
