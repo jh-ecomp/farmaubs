@@ -519,6 +519,21 @@ export async function seedCicloOperacionalParnaiba(
   await client.query(`SET LOCAL app.unidade_id = '${ubsParnaibaId}'`);
 
   // Limpeza idempotente dos dados operacionais prévios de Parnaíba
+  await client.query(`DELETE FROM outbox_events WHERE municipio_id = $1`, [
+    municipioParnaibaId,
+  ]);
+  await client.query(`DELETE FROM alertas_estoque WHERE municipio_id = $1`, [
+    municipioParnaibaId,
+  ]);
+  await client.query(`DELETE FROM atas_inventario WHERE municipio_id = $1`, [
+    municipioParnaibaId,
+  ]);
+  await client.query(`DELETE FROM inventario_itens WHERE municipio_id = $1`, [
+    municipioParnaibaId,
+  ]);
+  await client.query(`DELETE FROM ciclos_inventario WHERE municipio_id = $1`, [
+    municipioParnaibaId,
+  ]);
   await client.query(`DELETE FROM dispensacao_itens WHERE municipio_id = $1`, [
     municipioParnaibaId,
   ]);
