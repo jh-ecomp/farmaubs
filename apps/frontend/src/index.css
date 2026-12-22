@@ -5,7 +5,7 @@
 @theme {
   /* =========================================================================
    * PALETA OFICIAL FARMAUBS — ESQUEMA 60-30-10 (baseada em iconefarmaubs.svg)
-   * - 60% Dominante (Superfície Clínica): #FFFFFF / #F5F7FC
+   * - 60% Dominante (Superfície Clínica): #FFFFFF / #F8FAFC
    * - 30% Secundária (Azul Institucional): #23398A / #1B1C3C
    * - 10% Destaque / Acento (Teal Clínico): #0D9488 / #2DD4BF
    * ========================================================================= */
@@ -19,7 +19,7 @@
   --color-surface-bright: #f8f9ff;
   --color-on-tertiary-container: #5ab792;
   --color-surface-container-highest: #d5e3fd;
-  --color-canvas-bg: #f5f7fc;
+  --color-canvas-bg: #f8fafc;
   --color-surface-variant: #d5e3fd;
   --color-on-background: #0f172a;
   --color-accent-abc-c: #6d28d9;
@@ -42,7 +42,7 @@
   --color-on-tertiary-fixed: #002115;
   --color-on-primary-fixed-variant: #23398a;
   --color-tertiary-fixed: #97f5cc;
-  --color-background: #f5f7fc;
+  --color-background: #f8fafc;
   --color-primary-fixed: #dde1ff;
   --color-inverse-surface: #1b1c3c;
   --color-on-tertiary-fixed-variant: #00513a;
@@ -73,7 +73,7 @@
   --color-error: #b91c1c;
   --color-on-secondary-fixed: #1b1c3c;
   --color-surface-tint: #23398a;
-  --color-surface: #f5f7fc;
+  --color-surface: #f8fafc;
   --color-surface-container-low: #eff4ff;
   --color-on-primary-fixed: #1b1c3c;
   --color-primary-container: #1b1c3c;

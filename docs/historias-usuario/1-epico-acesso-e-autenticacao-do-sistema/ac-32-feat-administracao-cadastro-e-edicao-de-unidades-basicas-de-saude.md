@@ -195,7 +195,7 @@ Todos os casos de uso em `apps/backend/src/modules/administracao/application/use
 ### Qualidade e testes (ADR-030)
 - [x] **Camada A (Unitários / BDD):** testes unitários para os 6 novos casos de uso (`Create`, `Update` e `ToggleStatus` de Município e UBS) e para o `AdministracaoController`, além de testes unitários de componentes/serviços no frontend.
 - [x] **Camada B/C (Schema, Integração RLS e E2E API):** testes de schema para a nova migration de `unidades_saude.ativo`, integração validando persistência e políticas RLS de `unidades_saude` (`app.is_admin = 'true'` vs tenant comum) e cenários de erro (`400`, `401`, `403`, `404`, `409`).
-- [ ] **Camada D (Playwright / Acessibilidade):** fluxo E2E/BDD cobrindo cadastro, edição e inativação/reativação de Município e de UBS, além de bloqueio para perfil não administrador (`/403`).
+- [x] **Camada D (Playwright / Acessibilidade):** fluxo E2E/BDD cobrindo cadastro, edição e inativação/reativação de Município e de UBS, além de bloqueio para perfil não administrador (`/403`).
 - [x] Build, lint, typecheck e testes passando via Moonrepo (`pnpm moon run ...`).
 
 ---

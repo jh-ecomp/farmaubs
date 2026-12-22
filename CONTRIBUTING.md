@@ -153,7 +153,7 @@ Todos os tokens oficiais de cor e tipografia do tema web estão centralizados em
 
 #### Paleta de Cores — Regra 60-30-10 (baseada em `logofarmaubs.svg`)
 
-- **60% — Cor Dominante (Superfície Clínica):** Branco (`#FFFFFF`) apoiado por Branco Gelo (`#F5F7FC`) no fundo de tela.
+- **60% — Cor Dominante (Superfície Clínica):** Branco (`#FFFFFF`) apoiado por Branco Gelo (`#F8FAFC`) no fundo de tela.
 - **30% — Cor Secundária (Identidade da Marca):** Azul Institucional FarmaUBS (`#23398A`) na barra superior sólida, cabeçalho da sidebar, botões primários e item ativo do menu, com profundidade em Azul Marinho (`#1B1C3C`).
 - **10% — Cor de Destaque / Acento:** Teal Clínico SUS (`#0D9488`) para destaques, filete inferior da navbar, anel de foco acessível, avatar do usuário e indicadores ativos.
 
@@ -166,7 +166,7 @@ Todos os tokens oficiais de cor e tipografia do tema web estão centralizados em
 | Acento Hover | Teal Escuro | `#0F766E` | `--color-brand-accent-hover` |
 | Acento Luminoso (ícones e separadores sobre fundo azul) | Teal Claro | `#2DD4BF` | `--color-brand-accent-light` |
 | Acento Suave (badges e superfícies de destaque leve) | Menta Clara | `#CCFBF1` | `--color-brand-accent-soft` |
-| Plano de Fundo Secundário (canvas da aplicação) | Branco Gelo | `#F5F7FC` | `--color-canvas-bg` / `--color-background` |
+| Plano de Fundo Secundário (canvas da aplicação) | Branco Gelo | `#F8FAFC` | `--color-canvas-bg` / `--color-background` |
 | Superfície Sutil (headers de tabela, inputs, hovers neutros) | Azul Névoa | `#EEF2FA` | `--color-surface-subtle` |
 | Texto Principal (contraste AAA) | Ardósia Escura | `#0F172A` | `--color-text-primary` / `--color-on-surface` |
 | Texto Secundário (contraste AA) | Ardósia Média | `#475569` | `--color-text-secondary` |
