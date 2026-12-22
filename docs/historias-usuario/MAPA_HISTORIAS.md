@@ -23,6 +23,7 @@ Este documento serve como índice consolidado para acompanhar a especificação 
 | AC-25 | Frontend | Encerrar sessão no cliente e expurgo de cache | ✅ Redigida | ✅ Concluída | AC-MOB-05 |
 | AC-30 | Frontend | Migração de sessão para cookie HttpOnly e expurgo localStorage | ✅ Redigida | ✅ Concluída | AC-MOB-02 |
 | AC-31 | Frontend | Migração da suíte de testes de frontend de Acesso (Vitest -> Playwright BDD & E2E Full-Stack) | ✅ Redigida | ✅ Concluída | — |
+| AC-32 | Full-Stack | Cadastro, edição e ativação/inativação de Municípios e Unidades Básicas de Saúde (RF026) | ✅ Redigida | ✅ Concluída | — |
 | AC-MOB-01 | Mobile | Tela de Login Mobile com Validação, Feedback e Gestão de Teclado (RF002) | ✅ Redigida | ✅ Concluída | AC-16 |
 | AC-MOB-02 | Mobile | Armazenamento Seguro de Sessão em Keystore e permanência com app encerrado (NF011, ADR-034) | ✅ Redigida | ✅ Concluída | AC-19 / AC-30 |
 | AC-MOB-03 | Mobile | Seleção e alternância de UBS ativa em dispositivo móvel (NF015) | ✅ Redigida | ✅ Concluída | AC-19 |

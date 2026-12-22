@@ -48,6 +48,7 @@ Progresso: [████████████████████] 100% (
 | **AC-28** | Idempotência e resiliência na reversão de permissões DML | [ac-28-idempotencia-resiliencia-na-reversao-de-permissoes-dml.md](./ac-28-idempotencia-resiliencia-na-reversao-de-permissoes-dml.md) |
 | **AC-29** | Transporte de sessão via cookie seguro `HttpOnly` no backend | [ac-29-feat-acesso-transporte-de-sessao-via-cookie-seguro-httponly-no-backend.md](./ac-29-feat-acesso-transporte-de-sessao-via-cookie-seguro-httponly-no-backend.md) |
 | **AC-30** | Migração de sessão para cookie `HttpOnly` e expurgo de tokens do `localStorage` no frontend | [ac-30-feat-acesso-migracao-de-sessao-para-cookie-httponly-e-expurgo-de-tokens-do-localstorage-no-frontend.md](./ac-30-feat-acesso-migracao-de-sessao-para-cookie-httponly-e-expurgo-de-tokens-do-localstorage-no-frontend.md) |
+| **AC-32** | Cadastro, edição e ativação/inativação de Municípios e Unidades Básicas de Saúde (UBS) | [ac-32-feat-administracao-cadastro-e-edicao-de-unidades-basicas-de-saude.md](./ac-32-feat-administracao-cadastro-e-edicao-de-unidades-basicas-de-saude.md) |
 
 ---
 
