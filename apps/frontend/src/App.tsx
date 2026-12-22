@@ -11,6 +11,8 @@ import SessionTimeoutModal from "./components/SessionTimeoutModal";
 import { RoleRoute } from "./components/RoleRoute";
 import { MainLayout } from "./components/MainLayout";
 import { AdminUsuarios } from "./pages/AdminUsuarios";
+import { AdminUnidadesSaude } from "./pages/AdminUnidadesSaude";
+import { AdminMunicipios } from "./pages/AdminMunicipios";
 import { Dispensacao } from "./pages/Dispensacao";
 import { RecebimentoPage } from "./features/recebimento/pages/RecebimentoPage";
 import { EstoquePage } from "./features/estoque/pages/EstoquePage";
@@ -235,24 +237,48 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <RoleRoute allowedRoles={MATRIZ_PERMISSOES_ROTAS["/usuarios"]}>
-                  <AdminUsuarios />
+                  <MainLayout titulo="Gestão de Usuários">
+                    <AdminUsuarios />
+                  </MainLayout>
                 </RoleRoute>
               </ProtectedRoute>
             }
           />
 
-          {/* Gestão de UBSs */}
+          {/* Gestão de UBSs (AC-32 / RF026) */}
           <Route
             path="/ubs"
             element={
               <ProtectedRoute>
                 <RoleRoute allowedRoles={MATRIZ_PERMISSOES_ROTAS["/ubs"]}>
                   <MainLayout titulo="Gestão de Unidades de Saúde">
-                    <EmDesenvolvimento
-                      titulo="Gestão de UBS"
-                      descricao="Módulo de gerenciamento de unidades básicas de saúde em desenvolvimento."
-                    />
+                    <AdminUnidadesSaude />
                   </MainLayout>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Gestão de Municípios (AC-32 / RF026) */}
+          <Route
+            path="/municipios"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowedRoles={MATRIZ_PERMISSOES_ROTAS["/municipios"]}>
+                  <MainLayout titulo="Gestão de Municípios">
+                    <AdminMunicipios />
+                  </MainLayout>
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/unidades-saude"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowedRoles={MATRIZ_PERMISSOES_ROTAS["/ubs"]}>
+                  <Navigate to="/ubs" replace />
                 </RoleRoute>
               </ProtectedRoute>
             }

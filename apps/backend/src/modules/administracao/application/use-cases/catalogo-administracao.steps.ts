@@ -10,6 +10,12 @@ import { ConfigService } from "@nestjs/config";
 import { AdministracaoController } from "../../api/controllers/administracao.controller";
 import { ListMunicipiosUseCase } from "./list-municipios.use-case";
 import { ListUnidadesSaudeUseCase } from "./list-unidades-saude.use-case";
+import { CreateMunicipioUseCase } from "./create-municipio.use-case";
+import { UpdateMunicipioUseCase } from "./update-municipio.use-case";
+import { ToggleMunicipioStatusUseCase } from "./toggle-municipio-status.use-case";
+import { CreateUnidadeSaudeUseCase } from "./create-unidade-saude.use-case";
+import { UpdateUnidadeSaudeUseCase } from "./update-unidade-saude.use-case";
+import { ToggleUnidadeSaudeStatusUseCase } from "./toggle-unidade-saude-status.use-case";
 import type { RepositorioMunicipioPort } from "../../domain/ports/municipio.repository.port";
 import type { RepositorioUnidadeSaudePort } from "../../domain/ports/unidade-saude.repository.port";
 import type { MunicipioDto, UnidadeSaudeDto } from "@farmaubs/shared";
@@ -82,9 +88,20 @@ defineFeature(feature, (test) => {
 
     municipioRepoMock = {
       listarAtivos: jest.fn(),
+      listarTodos: jest.fn(),
+      buscarPorId: jest.fn(),
+      buscarAtivoPorId: jest.fn(),
+      buscarPorCodigoIbge: jest.fn(),
+      criar: jest.fn(),
+      atualizar: jest.fn(),
+      atualizarStatus: jest.fn(),
     };
     unidadeSaudeRepoMock = {
       buscarPorMunicipio: jest.fn(),
+      buscarPorId: jest.fn(),
+      criar: jest.fn(),
+      atualizar: jest.fn(),
+      atualizarStatus: jest.fn(),
     };
     sessionRepoMock = {
       criarSessao: jest.fn(),
@@ -115,6 +132,15 @@ defineFeature(feature, (test) => {
     controller = new AdministracaoController(
       listMunicipiosUseCase,
       listUnidadesSaudeUseCase,
+      new CreateMunicipioUseCase(municipioRepoMock),
+      new UpdateMunicipioUseCase(municipioRepoMock),
+      new ToggleMunicipioStatusUseCase(municipioRepoMock),
+      new CreateUnidadeSaudeUseCase(unidadeSaudeRepoMock, municipioRepoMock),
+      new UpdateUnidadeSaudeUseCase(unidadeSaudeRepoMock, municipioRepoMock),
+      new ToggleUnidadeSaudeStatusUseCase(
+        unidadeSaudeRepoMock,
+        municipioRepoMock,
+      ),
     );
   });
 

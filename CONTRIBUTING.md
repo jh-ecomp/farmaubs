@@ -16,6 +16,7 @@
 2. [Estrutura de pastas e fronteira de escopo](#2-estrutura-de-pastas-e-fronteira-de-escopo)
    - [2.1 Isolamento de escopo (backend vs frontend)](#21-isolamento-de-escopo-backend-vs-frontend)
    - [2.2 Padrão de comentários de funções (Micro-TSDoc)](#22-padrão-de-comentários-de-funções-micro-tsdoc)
+   - [2.3 Identidade visual: mapa de cores (60-30-10) e tipografia](#23-identidade-visual-mapa-de-cores-60-30-10-e-tipografia)
 3. [Política de retenção de dados (soft delete)](#3-política-de-retenção-de-dados-soft-delete)
 4. [Fluxo sequencial de trabalho](#4-fluxo-sequencial-de-trabalho)
    - [Passo 0: Leitura de atualizações](#passo-0-leitura-de-atualizações)
@@ -145,6 +146,51 @@ Adicione um comentário conciso de 3 a 6 linhas ao topo de funções, use cases 
  * @throws {TipoDeErro} Cenário em que a regra é violada.
  */
 ```
+
+### 2.3 Identidade visual: mapa de cores (60-30-10) e tipografia
+
+Todos os tokens oficiais de cor e tipografia do tema web estão centralizados em `apps/frontend/src/index.css` (`@theme`). Não utilize cores arbitrárias em componentes quando houver token semântico equivalente.
+
+#### Paleta de Cores — Regra 60-30-10 (baseada em `logofarmaubs.svg`)
+
+- **60% — Cor Dominante (Superfície Clínica):** Branco (`#FFFFFF`) apoiado por Branco Gelo (`#F8FAFC`) no fundo de tela.
+- **30% — Cor Secundária (Identidade da Marca):** Azul Institucional FarmaUBS (`#23398A`) na barra superior sólida, cabeçalho da sidebar, botões primários e item ativo do menu, com profundidade em Azul Marinho (`#1B1C3C`).
+- **10% — Cor de Destaque / Acento:** Teal Clínico SUS (`#0D9488`) para destaques, filete inferior da navbar, anel de foco acessível, avatar do usuário e indicadores ativos.
+
+| Papel / Uso | Nome | Hex | Token CSS (`@theme`) |
+| --- | --- | --- | --- |
+| **60% Dominante** (cards, tabelas, modais, sidebar) | Branco Clínico | `#FFFFFF` | `--color-surface-bg` / `--color-surface-container-lowest` |
+| **30% Secundária** (navbar sólida, botões primários, menu ativo) | Azul Institucional FarmaUBS | `#23398A` | `--color-brand-primary` / `--color-primary` |
+| **10% Destaque / Acento** (CTAs, foco, avatar, indicador ativo) | Teal Clínico SUS | `#0D9488` | `--color-brand-accent` / `--color-focus-ring` |
+| Profundidade da Marca (hover escuro / gradiente da logo) | Azul Marinho Profundo | `#1B1C3C` | `--color-brand-deep` / `--color-primary-container` |
+| Acento Hover | Teal Escuro | `#0F766E` | `--color-brand-accent-hover` |
+| Acento Luminoso (ícones e separadores sobre fundo azul) | Teal Claro | `#2DD4BF` | `--color-brand-accent-light` |
+| Acento Suave (badges e superfícies de destaque leve) | Menta Clara | `#CCFBF1` | `--color-brand-accent-soft` |
+| Plano de Fundo Secundário (canvas da aplicação) | Branco Gelo | `#F8FAFC` | `--color-canvas-bg` / `--color-background` |
+| Superfície Sutil (headers de tabela, inputs, hovers neutros) | Azul Névoa | `#EEF2FA` | `--color-surface-subtle` |
+| Texto Principal (contraste AAA) | Ardósia Escura | `#0F172A` | `--color-text-primary` / `--color-on-surface` |
+| Texto Secundário (contraste AA) | Ardósia Média | `#475569` | `--color-text-secondary` |
+| Texto Terciário (metadados, placeholders) | Ardósia Suave | `#64748B` | `--color-text-tertiary` |
+| Bordas e Divisores | Cinza Frio | `#CBD5E1` | `--color-border-crisp` |
+| Selo Positivo / Ativo / Estoque Ótimo | Esmeralda / Fundo Menta | `#047857` / `#ECFDF5` | `--color-status-optimal-fg` / `--color-status-optimal-bg` |
+| Selo Atenção / Validade Próxima | Âmbar / Fundo Creme | `#B45309` / `#FFFBEB` | `--color-status-warning-fg` / `--color-status-warning-bg` |
+| Selo Crítico / Erro / Inativo / Ruptura | Carmim / Fundo Rosa | `#B91C1C` / `#FEE2E2` | `--color-error` / `--color-error-container` |
+
+#### Tipografia e Ícones
+
+- **Fonte principal:** `Inter` (`sans-serif`), pesos `400` (Regular), `500` (Medium), `600` (SemiBold) e `700` (Bold), carregada globalmente em `apps/frontend/src/index.css`.
+- **Fonte monoespaçada:** stack monospace padrão (`font-mono`) para códigos IBGE, CNES, lotes e hashes de integridade.
+- **Ícones:** `Material Symbols Outlined` (classe `.material-symbols-outlined`, tamanhos padrão `16px`, `18px`, `20px` e `24px`) e `lucide-react` em controles auxiliares.
+
+| Papel Tipográfico | Tamanho | Token CSS (`@theme`) | Uso recomendado |
+| --- | --- | --- | --- |
+| Headline XL | `30px` | `--font-headline-xl` | Títulos de destaque (KPIs, telas de entrada) |
+| Headline LG | `24px` | `--font-headline-lg` | Título principal (`<h1>`) das páginas |
+| Headline MD | `18px` | `--font-headline-md` | Títulos de modais, seções e cards |
+| Title SM | `16px` | `--font-title-sm` | Subtítulos e cabeçalhos de blocos |
+| Body MD / Medium | `14px` | `--font-body-md` / `--font-body-md-medium` | Texto corrido, células de tabela, botões e inputs |
+| Label Caps / Badge | `12px` | `--font-label-caps` / `--font-label-badge` | Rótulos de grupo de menu, cabeçalhos de tabela e selos |
+| Caption Micro | `11px` | `--font-caption-micro` | Metadados, timestamps, e-mails secundários e rodapés |
 
 ---
 

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Outlet } from "react-router-dom";
+import { PerfilCodigo } from "@farmaubs/shared";
+import { useAuth } from "../contexts/AuthContext";
 import { Sidebar } from "./Sidebar";
 import { UserMenu } from "./UserMenu";
 import { HeaderAlertasBell } from "../features/alertas/components/HeaderAlertasBell";
@@ -14,6 +16,8 @@ interface MainLayoutProps {
  * e drawer modal nativo (<dialog>) em tablets e telas menores (< 1024px).
  */
 export function MainLayout({ children, titulo }: MainLayoutProps) {
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole([PerfilCodigo.ADMINISTRADOR]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
@@ -88,7 +92,7 @@ export function MainLayout({ children, titulo }: MainLayoutProps) {
       </dialog>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="min-h-16 pt-[1.5vh] pb-3 px-4 sm:px-6 h-layout-header-height bg-surface-container-lowest border-b border-border-crisp px-space-md flex items-center justify-between gap-3 sticky top-0 z-40">
+        <header className="min-h-16 h-layout-header-height bg-primary text-white border-b-2 border-brand-accent/80 px-4 sm:px-6 px-space-md flex items-center justify-between gap-3 sticky top-0 z-40 shadow-sm">
           <div className="flex items-center gap-2 gap-space-xs min-w-0">
             <button
               type="button"
@@ -96,24 +100,24 @@ export function MainLayout({ children, titulo }: MainLayoutProps) {
               aria-label="Abrir menu de navegação"
               aria-expanded={drawerOpen}
               aria-controls="mobile-nav-drawer"
-              className="lg:hidden inline-flex items-center justify-center min-w-10 min-h-10 rounded-lg text-text-secondary hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary shrink-0"
+              className="lg:hidden inline-flex items-center justify-center min-w-10 min-h-10 rounded-lg text-white/90 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-light shrink-0"
             >
               <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
                 menu
               </span>
             </button>
 
-            <div className="flex items-center gap-2 gap-space-xs text-text-tertiary font-caption-micro truncate">
+            <div className="flex items-center gap-2 gap-space-xs text-white/75 font-caption-micro truncate">
               <span className="hidden sm:inline">FarmaUBS</span>
-              <span className="hidden sm:inline" aria-hidden="true">/</span>
-              <strong className="text-text-primary truncate">
+              <span className="hidden sm:inline text-brand-accent-light" aria-hidden="true">/</span>
+              <strong className="text-white font-semibold text-sm truncate">
                 {titulo || "Painel Geral"}
               </strong>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <HeaderAlertasBell />
+            {!isAdmin && <HeaderAlertasBell />}
             <UserMenu />
           </div>
         </header>

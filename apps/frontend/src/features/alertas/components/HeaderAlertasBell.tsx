@@ -96,7 +96,7 @@ export const HeaderAlertasBell: React.FC = () => {
         aria-expanded={drawerAberto}
         aria-haspopup="dialog"
         data-testid="btn-sino-alertas"
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-crisp bg-white text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-light"
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         <span aria-live="polite" className="sr-only">

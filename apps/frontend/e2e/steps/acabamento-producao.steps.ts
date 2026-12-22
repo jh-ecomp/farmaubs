@@ -87,9 +87,7 @@ Then(
     await expect(openBtn).toHaveAttribute("aria-expanded", "true");
     const drawerDialog = page.locator("dialog#mobile-nav-drawer");
     await expect(drawerDialog).toBeVisible();
-    await expect(
-      drawerDialog.getByTestId("sidebar-contexto-institucional"),
-    ).not.toHaveText(/SMS Parnaíba\/PI/);
+    await expect(drawerDialog).not.toContainText(/SMS Parnaíba\/PI/);
 
     await page.keyboard.press("Escape");
     await expect(openBtn).toHaveAttribute("aria-expanded", "false");

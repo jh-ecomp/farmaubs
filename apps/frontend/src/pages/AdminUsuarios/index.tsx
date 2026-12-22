@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { PerfilCodigo, type UsuarioItemTabela } from "@farmaubs/shared";
 import { useAuth } from "../../contexts/AuthContext";
 import {
@@ -10,24 +9,9 @@ import {
 import { UsuarioModalForm } from "./UsuarioModalForm";
 import { ConfirmarInativacaoModal } from "./ConfirmarInativacaoModal";
 import { RedefinirSenhaModal } from "./components/RedefinirSenhaModal";
-import iconeFarmaUbs from "../../assets/iconefarmaubs.svg";
 
 export function AdminUsuarios() {
-  const { usuario: loggedUser, logout } = useAuth();
-  const navigate = useNavigate();
-
-  // Dados do administrador logado normalizados
-  const defaultNome = "Administrador Geral";
-  const defaultEmail = "admin@farmaubs.dev";
-  const userNome =
-    !loggedUser?.nomeCompleto || loggedUser.nomeCompleto.includes("Carlos Mendonça")
-      ? defaultNome
-      : loggedUser.nomeCompleto;
-  const userEmail =
-    !loggedUser?.email || loggedUser.email.includes("carlos")
-      ? defaultEmail
-      : loggedUser.email;
-  const userRoleLabel = "Administrador Geral";
+  const { usuario: loggedUser } = useAuth();
 
   // Estados de Filtros e Busca com Debounce (300ms)
   const [buscaInput, setBuscaInput] = useState("");
@@ -223,149 +207,7 @@ export function AdminUsuarios() {
   };
 
   return (
-    <div className="bg-canvas-bg font-body-md text-body-md text-on-surface antialiased min-h-screen flex">
-      {/* SIDEBAR */}
-      <aside
-        className="fixed left-0 top-0 h-screen w-layout-sidebar-width bg-surface-container-lowest border-r border-border-crisp z-50 flex flex-col justify-between select-none"
-        aria-label="Navegação Lateral"
-      >
-        <div className="flex flex-col flex-1 min-h-0">
-          <div className="h-layout-header-height px-space-md border-b border-border-crisp flex items-center justify-between bg-surface-container-lowest">
-            <div className="flex items-center gap-space-xs">
-              <img
-                src={iconeFarmaUbs}
-                alt="FarmaUBS"
-                className="w-8 h-8 object-contain"
-              />
-              <div className="flex flex-col">
-                <span className="font-title-sm text-title-sm text-primary leading-none tracking-tight">
-                  FarmaUBS
-                </span>
-                <span className="font-caption-micro text-caption-micro text-text-tertiary uppercase tracking-wider mt-0.5">
-                  SMS Parnaíba/PI
-                </span>
-              </div>
-            </div>
-            <span className="px-1.5 py-0.5 rounded bg-surface-subtle border border-border-crisp text-text-secondary font-label-caps text-label-caps">
-              SUS
-            </span>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-space-xs py-space-sm space-y-space-md">
-            <div className="space-y-space-xxs pt-space-xs">
-              <div className="px-space-xs py-1 text-text-tertiary font-label-caps text-label-caps uppercase tracking-wider">
-                Governança &amp; Admin
-              </div>
-              <nav className="space-y-0.5">
-                <Link
-                  to="/usuarios"
-                  className="flex items-center gap-space-xs px-space-xs py-2 rounded-lg bg-primary-container text-on-primary font-body-md-medium transition-colors"
-                  aria-current="page"
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    admin_panel_settings
-                  </span>
-                  <span>Gestão de Usuários</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() =>
-                    showToast(
-                      "Auditoria",
-                      "O módulo de trilha de auditoria será integrado com o backend.",
-                    )
-                  }
-                  className="w-full flex items-center gap-space-xs px-space-xs py-2 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors font-body-md text-left"
-                >
-                  <span className="material-symbols-outlined text-[20px] text-text-tertiary">
-                    history_toggle_off
-                  </span>
-                  <span>Auditoria (Logs)</span>
-                </button>
-              </nav>
-            </div>
-          </div>
-        </div>
-
-        {/* Rodapé da Sidebar */}
-        <div className="p-space-xs border-t border-border-crisp bg-surface-subtle">
-          <div className="flex items-center gap-space-xs text-text-tertiary font-caption-micro text-caption-micro leading-snug">
-            <span className="material-symbols-outlined text-[16px] text-text-tertiary">
-              local_hospital
-            </span>
-            <div>
-              <p className="font-label-badge text-label-badge text-text-secondary">
-                Secretaria Municipal de Saúde
-              </p>
-              <p>Parnaíba/PI • SUS Brasil</p>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* ÁREA PRINCIPAL */}
-      <div className="pl-layout-sidebar-width min-h-screen flex-1 flex flex-col">
-        {/* HEADER SUPERIOR */}
-        <header className="fixed top-0 right-0 left-layout-sidebar-width h-layout-header-height bg-surface-container-lowest border-b border-border-crisp z-40 px-space-md flex items-center justify-between">
-          <div className="flex items-center gap-space-md">
-            <span className="text-text-tertiary font-caption-micro text-caption-micro">
-              Administração /{" "}
-              <strong className="text-text-primary">
-                Usuários &amp; Perfis
-              </strong>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-space-md">
-            <div className="hidden lg:flex items-center gap-space-xs px-2.5 py-1 rounded bg-surface-subtle border border-border-crisp">
-              <span className="material-symbols-outlined text-[18px] text-primary-container">
-                verified_user
-              </span>
-              <span className="font-label-caps text-label-caps text-primary uppercase font-headline-md text-headline-md">
-                {userRoleLabel}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-space-xs">
-              <div className="text-right hidden sm:block">
-                <p className="font-body-md-medium text-body-md-medium text-text-primary leading-none">
-                  {userNome}
-                </p>
-                <p className="font-caption-micro text-caption-micro text-text-tertiary mt-1">
-                  {userEmail}
-                </p>
-              </div>
-              <div
-                className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-body-md-medium text-caption-micro"
-                title={userNome}
-              >
-                {userNome.charAt(0).toUpperCase()}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  logout();
-                  navigate("/login");
-                }}
-                className="p-1.5 text-text-tertiary hover:text-error hover:bg-error-container/20 rounded-lg transition-colors ml-1"
-                title="Sair do FarmaUBS"
-                aria-label="Sair do FarmaUBS"
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  logout
-                </span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* CONTEÚDO PRINCIPAL */}
-        <main
-          className="relative pt-layout-header-height flex-1 bg-canvas-bg"
-          role="main"
-        >
-          <div className="px-space-md py-space-md space-y-space-md max-w-7xl mx-auto w-full">
+    <div className="space-y-space-md max-w-7xl mx-auto w-full">
             {/* TOPO: TÍTULO E BOTÃO NOVO USUÁRIO */}
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-border-crisp/30">
               <div>
@@ -391,39 +233,6 @@ export function AdminUsuarios() {
                   <span>+ Novo Usuário</span>
                 </button>
               </div>
-            </div>
-
-            {/* BARRA DE ABAS */}
-            <div className="bg-surface-container-lowest p-1 rounded-xl shadow-sm flex items-center gap-1 overflow-x-auto border border-border-crisp/30">
-              <button
-                type="button"
-                id="tabUsersBtn"
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-body-md-medium text-body-md transition-colors bg-primary-container text-on-primary shadow-sm"
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  manage_accounts
-                </span>
-                <span>Gestão de Usuários &amp; Perfis</span>
-                <span className="ml-1.5 px-2 py-0.5 rounded-full text-caption-micro bg-on-primary/20 text-on-primary font-caption-micro">
-                  {totalUsuarios}
-                </span>
-              </button>
-              <button
-                type="button"
-                id="tabUbsBtn"
-                onClick={() =>
-                  showToast(
-                    "Topologia UBS",
-                    "Módulo de Unidades Básicas em visualização rápida.",
-                  )
-                }
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-body-md-medium text-body-md transition-colors text-text-secondary hover:bg-surface-subtle"
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  domain
-                </span>
-                <span>Unidades Básicas de Saúde</span>
-              </button>
             </div>
 
             {/* BARRA DE BUSCA E FILTROS */}
@@ -813,9 +622,6 @@ export function AdminUsuarios() {
                 </div>
               </div>
             </div>
-          </div>
-        </main>
-      </div>
 
       {/* MODAL DE CADASTRO / EDIÇÃO */}
       <UsuarioModalForm

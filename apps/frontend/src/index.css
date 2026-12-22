@@ -3,15 +3,28 @@
 @import "tailwindcss";
 
 @theme {
+  /* =========================================================================
+   * PALETA OFICIAL FARMAUBS — ESQUEMA 60-30-10 (baseada em iconefarmaubs.svg)
+   * - 60% Dominante (Superfície Clínica): #FFFFFF / #F8FAFC
+   * - 30% Secundária (Azul Institucional): #23398A / #1B1C3C
+   * - 10% Destaque / Acento (Teal Clínico): #0D9488 / #2DD4BF
+   * ========================================================================= */
+  --color-brand-deep: #1b1c3c;
+  --color-brand-primary: #23398a;
+  --color-brand-accent: #0d9488;
+  --color-brand-accent-hover: #0f766e;
+  --color-brand-accent-light: #2dd4bf;
+  --color-brand-accent-soft: #ccfbf1;
+
   --color-surface-bright: #f8f9ff;
   --color-on-tertiary-container: #5ab792;
   --color-surface-container-highest: #d5e3fd;
   --color-canvas-bg: #f8fafc;
   --color-surface-variant: #d5e3fd;
-  --color-on-background: #0d1c2f;
+  --color-on-background: #0f172a;
   --color-accent-abc-c: #6d28d9;
-  --color-error-container: #ffdad6;
-  --color-surface-subtle: #f0f4f8;
+  --color-error-container: #fee2e2;
+  --color-surface-subtle: #eef2fa;
   --color-secondary-container: #b5b9fd;
   --color-on-error: #ffffff;
   --color-status-warning-bg: #fffbeb;
@@ -27,16 +40,16 @@
   --color-surface-container-high: #dde9ff;
   --color-surface-container: #e6eeff;
   --color-on-tertiary-fixed: #002115;
-  --color-on-primary-fixed-variant: #1e3ca4;
+  --color-on-primary-fixed-variant: #23398a;
   --color-tertiary-fixed: #97f5cc;
-  --color-background: #f8f9ff;
+  --color-background: #f8fafc;
   --color-primary-fixed: #dde1ff;
-  --color-inverse-surface: #233144;
+  --color-inverse-surface: #1b1c3c;
   --color-on-tertiary-fixed-variant: #00513a;
-  --color-on-surface-variant: #444653;
+  --color-on-surface-variant: #475569;
   --color-inverse-on-surface: #ebf1ff;
   --color-secondary-fixed-dim: #bfc2ff;
-  --color-on-primary-container: #8ba1ff;
+  --color-on-primary-container: #ffffff;
   --color-status-optimal-bg: #ecfdf5;
   --color-text-tertiary: #64748b;
   --color-surface-container-lowest: #ffffff;
@@ -45,27 +58,27 @@
   --color-status-optimal-fg: #047857;
   --color-border-crisp: #cbd5e1;
   --color-status-rupture-fg: #b91c1c;
-  --color-text-secondary: #334155;
-  --color-on-error-container: #93000a;
-  --color-on-secondary-container: #434783;
+  --color-text-secondary: #475569;
+  --color-on-error-container: #991b1b;
+  --color-on-secondary-container: #23398a;
   --color-secondary: #555996;
-  --color-on-surface: #0d1c2f;
+  --color-on-surface: #0f172a;
   --color-surface-bg: #ffffff;
   --color-status-rupture-bg: #fef2f2;
-  --color-primary: #001c6d;
+  --color-primary: #23398a;
   --color-border-strong: #94a3b8;
   --color-on-primary: #ffffff;
   --color-surface-dim: #ccdbf4;
-  --color-focus-ring: #0b3099;
-  --color-error: #ba1a1a;
-  --color-on-secondary-fixed: #0f134f;
-  --color-surface-tint: #3b56bd;
-  --color-surface: #f8f9ff;
+  --color-focus-ring: #0d9488;
+  --color-error: #b91c1c;
+  --color-on-secondary-fixed: #1b1c3c;
+  --color-surface-tint: #23398a;
+  --color-surface: #f8fafc;
   --color-surface-container-low: #eff4ff;
-  --color-on-primary-fixed: #001453;
-  --color-primary-container: #0b3099;
+  --color-on-primary-fixed: #1b1c3c;
+  --color-primary-container: #1b1c3c;
   --color-primary-fixed-dim: #b8c4ff;
-  --color-on-secondary-fixed-variant: #3d417d;
+  --color-on-secondary-fixed-variant: #23398a;
 
   --spacing-layout-sidebar-width: 15rem;
   --spacing-layout-header-height: 4rem;

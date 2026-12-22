@@ -21,55 +21,46 @@ export const MATRIZ_PERMISSOES_ROTAS: Record<string, PerfilCodigo[]> = {
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/estoque": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/recebimento": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/dispensas": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/dispensacao": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/inventario": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/alertas": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/indicadores": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/relatorios": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
     PerfilCodigo.GERENTE,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/log-auditoria": [
     PerfilCodigo.GERENTE,
@@ -81,9 +72,11 @@ export const MATRIZ_PERMISSOES_ROTAS: Record<string, PerfilCodigo[]> = {
   "/ubs": [
     PerfilCodigo.ADMINISTRADOR,
   ],
+  "/municipios": [
+    PerfilCodigo.ADMINISTRADOR,
+  ],
   "/parametros": [
     PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
-    PerfilCodigo.ADMINISTRADOR,
   ],
   "/403": [
     PerfilCodigo.FARMACEUTICO_RESIDENTE,

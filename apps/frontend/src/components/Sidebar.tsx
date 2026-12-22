@@ -1,9 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { PerfilCodigo, MATRIZ_PERMISSOES_ROTAS } from "@farmaubs/shared";
 import { useAuth } from "../contexts/AuthContext";
-import type { UsuarioPayload } from "../types/auth";
 import { isFutureModulesEnabled } from "../utils/featureFlags";
-import iconeFarmaUbs from "../assets/iconefarmaubs.svg";
+import logoFarmaUbs from "../assets/logofarmaubs.svg";
 
 interface MenuItem {
   label: string;
@@ -92,14 +91,6 @@ const MENU_ITEMS: MenuItem[] = [
   },
   // Governança & Admin
   {
-    label: "Auditoria (Logs)",
-    path: "/log-auditoria",
-    icon: "history_toggle_off",
-    allowedRoles: MATRIZ_PERMISSOES_ROTAS["/log-auditoria"],
-    grupo: "governanca",
-    futureModule: true,
-  },
-  {
     label: "Gestão de Usuários",
     path: "/usuarios",
     icon: "admin_panel_settings",
@@ -112,29 +103,26 @@ const MENU_ITEMS: MenuItem[] = [
     icon: "local_hospital",
     allowedRoles: MATRIZ_PERMISSOES_ROTAS["/ubs"],
     grupo: "governanca",
-    futureModule: true,
+  },
+  {
+    label: "Municípios",
+    path: "/municipios",
+    icon: "location_city",
+    allowedRoles: MATRIZ_PERMISSOES_ROTAS["/municipios"],
+    grupo: "governanca",
+  },
+  {
+    label: "Auditoria (Logs)",
+    path: "/log-auditoria",
+    icon: "history_toggle_off",
+    allowedRoles: MATRIZ_PERMISSOES_ROTAS["/log-auditoria"],
+    grupo: "governanca",
   },
 ];
 
 /**
- * [RL-07]: Resolve o subtítulo institucional dinâmico a partir do contexto autenticado,
- * eliminando qualquer município hardcoded no código.
- */
-function resolverContextoInstitucional(usuario: UsuarioPayload | null): string {
-  if (usuario?.unidadeNome && usuario.unidadeNome.trim().length > 0) {
-    return usuario.unidadeNome.trim();
-  }
-  if (usuario?.municipioNome && usuario.municipioNome.trim().length > 0) {
-    const mun = usuario.municipioNome.trim();
-    const uf = usuario.municipioUf?.trim().toUpperCase();
-    return uf ? `SMS ${mun}/${uf}` : `SMS ${mun}`;
-  }
-  return "Gestão Farmacêutica SUS";
-}
-
-/**
  * [NF002 / NF009 / ADR-006 / ADR-032 / RL-07]: Barra lateral de navegação com RBAC estrito,
- * subtítulo dinâmico por tenant/UBS, feature flag de módulos futuros e variante responsiva de drawer.
+ * cabeçalho azul contínuo com logomarca centralizada, feature flag de módulos futuros e variante responsiva de drawer.
  */
 export function Sidebar({
   variant = "desktop",
@@ -142,11 +130,10 @@ export function Sidebar({
   onNavigate,
   onCloseDrawer,
 }: SidebarProps = {}) {
-  const { hasRole, usuario } = useAuth();
+  const { hasRole } = useAuth();
   const location = useLocation();
 
   const exibirFuturos = isFutureModulesEnabled(showFutureModules);
-  const subtituloInstitucional = resolverContextoInstitucional(usuario);
 
   const visibleItems = MENU_ITEMS.filter(
     (item) =>
@@ -162,42 +149,27 @@ export function Sidebar({
   const navContent = (
     <>
       <div className="flex flex-col flex-1 min-h-0">
-        {/* Cabeçalho do FarmaUBS */}
-        <div className="min-h-16 pt-[1.5vh] pb-3 px-4 h-layout-header-height px-space-md border-b border-border-crisp flex items-center justify-between bg-surface-container-lowest shrink-0">
-          <div className="flex items-center gap-2.5 gap-space-xs min-w-0">
+        {/* Cabeçalho contínuo azul com logomarca FarmaUBS centralizada em retângulo branco arredondado */}
+        <div className="relative min-h-16 h-layout-header-height px-4 px-space-md border-b-2 border-brand-accent/80 flex items-center justify-center bg-primary shrink-0">
+          <div className="bg-white rounded-lg px-3 py-1.5 shadow-xs flex items-center justify-center">
             <img
-              src={iconeFarmaUbs}
+              src={logoFarmaUbs}
               alt="FarmaUBS"
-              className="w-8 h-8 object-contain shrink-0"
+              className="h-7 w-auto object-contain"
             />
-            <div className="flex flex-col min-w-0">
-              <span className="font-title-sm text-title-sm text-primary leading-none tracking-tight">
-                FarmaUBS
-              </span>
-              <span
-                className="font-caption-micro text-caption-micro text-text-tertiary uppercase tracking-wider mt-0.5 truncate"
-                data-testid="sidebar-contexto-institucional"
-              >
-                {subtituloInstitucional}
-              </span>
-            </div>
           </div>
 
-          {variant === "drawer" ? (
+          {variant === "drawer" && (
             <button
               type="button"
               onClick={onCloseDrawer}
               aria-label="Fechar menu de navegação"
-              className="inline-flex items-center justify-center min-w-9 min-h-9 rounded-lg text-text-secondary hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="absolute right-3 inline-flex items-center justify-center min-w-9 min-h-9 rounded-lg text-white/90 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-light"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 close
               </span>
             </button>
-          ) : (
-            <span className="px-1.5 py-0.5 rounded bg-surface-subtle border border-border-crisp text-text-secondary font-label-caps text-label-caps shrink-0">
-              SUS
-            </span>
           )}
         </div>
 
@@ -233,15 +205,15 @@ export function Sidebar({
                         to={item.path}
                         onClick={onNavigate}
                         aria-current={isActive ? "page" : undefined}
-                        className={`flex items-center gap-2.5 gap-space-xs px-3 px-space-xs py-2 rounded-lg font-body-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        className={`flex items-center gap-2.5 gap-space-xs px-3 px-space-xs py-2 rounded-lg font-body-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent ${
                           isActive
-                            ? "bg-primary-container text-on-primary font-body-md-medium"
-                            : "text-text-secondary hover:bg-surface-subtle hover:text-on-surface"
+                            ? "bg-brand-primary text-white font-body-md-medium border-l-4 border-brand-accent shadow-xs"
+                            : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
                         }`}
                       >
                         <span
                           className={`material-symbols-outlined text-[20px] ${
-                            isActive ? "text-on-primary" : "text-text-tertiary"
+                            isActive ? "text-brand-accent-light" : "text-text-tertiary"
                           }`}
                           aria-hidden="true"
                         >
@@ -256,24 +228,6 @@ export function Sidebar({
             );
           })}
         </nav>
-      </div>
-
-      {/* Rodapé Institucional SUS */}
-      <div className="p-space-xs border-t border-border-crisp bg-surface-subtle shrink-0">
-        <div className="flex items-center gap-space-xs text-text-secondary font-caption-micro text-caption-micro leading-snug">
-          <span
-            className="material-symbols-outlined text-[16px] text-text-tertiary"
-            aria-hidden="true"
-          >
-            local_hospital
-          </span>
-          <div className="min-w-0">
-            <p className="font-label-badge text-label-badge text-text-secondary truncate">
-              Secretaria Municipal de Saúde
-            </p>
-            <p className="truncate">{subtituloInstitucional} • SUS Brasil</p>
-          </div>
-        </div>
       </div>
     </>
   );

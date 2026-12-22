@@ -56,6 +56,13 @@ export class UnidadeSaudeEntity {
   })
   caf_lead_time_days: number;
 
+  @Column({
+    type: 'boolean',
+    default: true,
+    nullable: false,
+  })
+  ativo: boolean;
+
   @CreateDateColumn({
     type: 'timestamptz',
     default: () => 'now()',

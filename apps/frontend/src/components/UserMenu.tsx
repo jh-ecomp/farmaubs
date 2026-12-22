@@ -59,14 +59,14 @@ export function UserMenu() {
       aria-label="Perfil do Usuário e Sessão"
     >
       {/* Badge de Perfil RBAC */}
-      <div className="hidden lg:flex items-center gap-2 gap-space-xs px-2.5 py-1 rounded bg-surface-subtle border border-border-crisp">
+      <div className="hidden lg:flex items-center gap-2 gap-space-xs px-2.5 py-1 rounded-full bg-white/10 border border-white/20">
         <span
-          className="material-symbols-outlined text-[18px] text-primary"
+          className="material-symbols-outlined text-[18px] text-brand-accent-light"
           aria-hidden="true"
         >
           verified_user
         </span>
-        <span className="font-label-caps text-label-caps text-primary uppercase font-headline-md text-headline-md">
+        <span className="font-label-caps text-label-caps text-white uppercase tracking-wide">
           {getPerfilLabel(perfilCodigo)}
         </span>
       </div>
@@ -74,17 +74,17 @@ export function UserMenu() {
       {/* Dados do Usuário */}
       <div className="flex items-center gap-2.5 gap-space-xs">
         <div className="text-right hidden sm:block">
-          <p className="font-body-md-medium text-body-md-medium text-text-primary leading-none">
+          <p className="font-body-md-medium text-body-md-medium text-white leading-none">
             {userNome}
           </p>
-          <p className="font-caption-micro text-caption-micro text-text-tertiary mt-1">
+          <p className="font-caption-micro text-caption-micro text-white/75 mt-1">
             {userEmail}
           </p>
         </div>
 
-        {/* Avatar com inicial */}
+        {/* Avatar com inicial na cor de destaque (10% Teal) */}
         <div
-          className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-body-md-medium text-caption-micro"
+          className="w-8 h-8 rounded-full bg-brand-accent ring-2 ring-white/25 flex items-center justify-center text-white font-body-md-medium text-caption-micro"
           title={userNome}
           aria-hidden="true"
         >
@@ -95,7 +95,7 @@ export function UserMenu() {
         <button
           type="button"
           onClick={handleLogout}
-          className="ml-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-error hover:bg-error-container/20 font-body-md-medium text-body-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+          className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white/90 hover:text-white hover:bg-white/15 font-body-md-medium text-body-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent-light"
           aria-label="Sair do sistema e encerrar sessão"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
