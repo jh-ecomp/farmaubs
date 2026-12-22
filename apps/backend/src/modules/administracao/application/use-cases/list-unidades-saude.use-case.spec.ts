@@ -30,6 +30,10 @@ describe("ListUnidadesSaudeUseCase", () => {
   beforeEach(() => {
     unidadeSaudeRepoMock = {
       buscarPorMunicipio: jest.fn().mockResolvedValue(mockUnidades),
+      buscarPorId: jest.fn(),
+      criar: jest.fn(),
+      atualizar: jest.fn(),
+      atualizarStatus: jest.fn(),
     };
     useCase = new ListUnidadesSaudeUseCase(unidadeSaudeRepoMock);
   });
@@ -39,6 +43,7 @@ describe("ListUnidadesSaudeUseCase", () => {
 
     expect(unidadeSaudeRepoMock.buscarPorMunicipio).toHaveBeenCalledWith(
       municipioId,
+      false,
     );
     expect(resultado).toEqual(mockUnidades);
     expect(resultado).toHaveLength(2);

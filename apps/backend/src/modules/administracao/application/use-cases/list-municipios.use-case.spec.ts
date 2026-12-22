@@ -30,6 +30,13 @@ describe("ListMunicipiosUseCase", () => {
   beforeEach(() => {
     municipioRepoMock = {
       listarAtivos: jest.fn().mockResolvedValue(mockMunicipios),
+      listarTodos: jest.fn().mockResolvedValue(mockMunicipios),
+      buscarPorId: jest.fn(),
+      buscarAtivoPorId: jest.fn(),
+      buscarPorCodigoIbge: jest.fn(),
+      criar: jest.fn(),
+      atualizar: jest.fn(),
+      atualizarStatus: jest.fn(),
     };
     useCase = new ListMunicipiosUseCase(municipioRepoMock);
   });

@@ -54,12 +54,14 @@ describe("TypeOrmMunicipioRepository", () => {
         nome: "Floriano",
         uf: "PI",
         ibgeCode: "2203907",
+        ativo: true,
       },
       {
         id: "m-2",
         nome: "Teresina",
         uf: "PI",
         ibgeCode: "2211001",
+        ativo: true,
       },
     ]);
   });

@@ -591,8 +591,18 @@ describe("AL-01 — Integridade do Schema de Alertas, Parâmetros Operacionais e
       expect(fn.app_exec).toBe(true);
     }
 
-    // Reverte a migration AL-04 e confirma remoção sem resíduos, depois reaplica
-    await ds.undoLastMigration();
+    // Reverte até a migration AL-04 e confirma remoção sem resíduos, depois reaplica
+    let reverted = false;
+    while (!reverted) {
+      const [ultima]: Array<{ name: string }> = await ds.query(
+        `SELECT name FROM migrations ORDER BY id DESC LIMIT 1`,
+      );
+      if (!ultima) break;
+      await ds.undoLastMigration();
+      if (ultima.name === "CreateOutboxWorkerFunctions1793300000000") {
+        reverted = true;
+      }
+    }
     const aposUndo: Array<{ proname: string }> = await ds.query(
       `SELECT p.proname
        FROM pg_proc p

@@ -32,6 +32,7 @@ describe("TypeOrmHealthUnitRepository", () => {
           endereco: "Av. Bucar Neto, 100",
           responsavel_tecnico: "Dra. Maria Santos",
           caf_lead_time_days: 10,
+          ativo: true,
         },
         {
           id: "ubs-2",
@@ -40,6 +41,7 @@ describe("TypeOrmHealthUnitRepository", () => {
           endereco: null,
           responsavel_tecnico: null,
           caf_lead_time_days: 15,
+          ativo: true,
         },
       ];
 
@@ -49,7 +51,7 @@ describe("TypeOrmHealthUnitRepository", () => {
 
       expect(mockTransactionContext.getManager).toHaveBeenCalledTimes(1);
       expect(mockManager.find).toHaveBeenCalledWith(UnidadeSaudeEntity, {
-        where: { municipio_id: municipioId },
+        where: { municipio_id: municipioId, ativo: true },
         order: { nome: "ASC" },
       });
 
@@ -61,6 +63,7 @@ describe("TypeOrmHealthUnitRepository", () => {
           endereco: "Av. Bucar Neto, 100",
           responsavelTecnico: "Dra. Maria Santos",
           cafLeadTimeDays: 10,
+          ativo: true,
         },
         {
           id: "ubs-2",
@@ -69,6 +72,7 @@ describe("TypeOrmHealthUnitRepository", () => {
           endereco: "",
           responsavelTecnico: null,
           cafLeadTimeDays: 15,
+          ativo: true,
         },
       ]);
     });
