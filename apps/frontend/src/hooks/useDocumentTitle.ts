@@ -18,6 +18,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/log-auditoria": "Trilha de Auditoria",
   "/usuarios": "Gestão de Usuários",
   "/ubs": "Gestão de UBS",
+  "/municipios": "Gestão de Municípios",
   "/admin/cadastro": "Cadastro Administrativo",
   "/privacidade": "Política de Privacidade",
   "/termos": "Termos de Uso",

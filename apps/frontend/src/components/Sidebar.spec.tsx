@@ -48,25 +48,25 @@ describe("Sidebar — Renderização Dinâmica de Menu por Perfil RBAC (NF009 / 
     expect(screen.queryByRole("link", { name: /auditoria/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /gestão de usuários/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /gestão de ubs/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /municípios/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /parâmetros/i })).not.toBeInTheDocument();
   });
 
-  it("Cenário: Farmacêutico Responsável enxerga Relatórios e Parâmetros, mas NÃO Gestão de Usuários ou UBS", () => {
+  it("Cenário: Farmacêutico Responsável enxerga Relatórios e Parâmetros, mas NÃO Gestão de Usuários, UBS ou Municípios", () => {
     setupUserSession(PerfilCodigo.FARMACEUTICO_RESPONSAVEL);
 
     renderWithProviders(<Sidebar />, { initialEntries: ["/estoque"] });
 
-    // Relatórios e Parâmetros visíveis
     expect(screen.getByRole("link", { name: /relatórios/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /parâmetros/i })).toBeInTheDocument();
 
-    // Rotas exclusivas de Admin e Gerente não estão no DOM
     expect(screen.queryByRole("link", { name: /gestão de usuários/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /gestão de ubs/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /municípios/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /auditoria/i })).not.toBeInTheDocument();
   });
 
-  it("Cenário: Gerente enxerga Auditoria e Relatórios, mas NÃO Gestão de Usuários ou UBS", () => {
+  it("Cenário: Gerente enxerga Auditoria e Relatórios, mas NÃO Gestão de Usuários, UBS ou Municípios", () => {
     setupUserSession(PerfilCodigo.GERENTE);
 
     renderWithProviders(<Sidebar />, { initialEntries: ["/dashboard"] });
@@ -76,29 +76,34 @@ describe("Sidebar — Renderização Dinâmica de Menu por Perfil RBAC (NF009 / 
 
     expect(screen.queryByRole("link", { name: /gestão de usuários/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /gestão de ubs/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /municípios/i })).not.toBeInTheDocument();
   });
 
-  it("Cenário: Administrador enxerga todos os itens de menu no DOM", () => {
+  it("Cenário: Administrador enxerga APENAS Gestão de Usuários, Gestão de UBS, Municípios e Auditoria", () => {
     setupUserSession(PerfilCodigo.ADMINISTRADOR);
 
-    renderWithProviders(<Sidebar />, { initialEntries: ["/dashboard"] });
+    renderWithProviders(<Sidebar />, { initialEntries: ["/usuarios"] });
 
-    expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /recebimento/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^estoque$/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /dispensas/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /inventário/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /alertas/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /indicadores/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /relatórios/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /parâmetros/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /auditoria/i })).toBeInTheDocument();
+    // Rotas administrativas visíveis
     expect(screen.getByRole("link", { name: /gestão de usuários/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /gestão de ubs/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /municípios/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /auditoria/i })).toBeInTheDocument();
+
+    // Rotas operacionais de farmácia NÃO devem existir no DOM do Administrador
+    expect(screen.queryByRole("link", { name: /dashboard/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /recebimento/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^estoque$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /dispensas/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /inventário/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /alertas/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /indicadores/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /relatórios/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /parâmetros/i })).not.toBeInTheDocument();
   });
 
   it("deve aplicar aria-current='page' exclusivamente no link correspondente à rota atual", () => {
-    setupUserSession(PerfilCodigo.ADMINISTRADOR);
+    setupUserSession(PerfilCodigo.FARMACEUTICO_RESPONSAVEL);
 
     renderWithProviders(<Sidebar />, { initialEntries: ["/estoque"] });
 
@@ -111,36 +116,20 @@ describe("Sidebar — Renderização Dinâmica de Menu por Perfil RBAC (NF009 / 
     expect(linkDashboard).not.toHaveAttribute("aria-current");
   });
 
-  it("exibe dinamicamente o município/UBS do contexto autenticado sem texto hardcoded de Parnaíba (RL-07)", () => {
-    localStorage.setItem("@FarmaUBS:token", "fake-token");
-    localStorage.setItem(
-      "@FarmaUBS:usuario",
-      JSON.stringify({
-        id: "usr-mun",
-        nome: "Farmacêutica Floriano",
-        email: "farma@floriano.pi.gov.br",
-        perfil: [PerfilCodigo.FARMACEUTICO_RESPONSAVEL],
-        perfilCodigo: PerfilCodigo.FARMACEUTICO_RESPONSAVEL,
-        municipioNome: "Floriano",
-        municipioUf: "PI",
-        deveTrocarSenha: false,
-      }),
-    );
-    localStorage.setItem(
-      "@FarmaUBS:expiresAt",
-      new Date(Date.now() + 3600_000).toISOString(),
-    );
+  it("exibe apenas a logomarca FarmaUBS no topo sem texto hardcoded de Parnaíba ou rodapé da Secretaria Municipal", () => {
+    setupUserSession(PerfilCodigo.FARMACEUTICO_RESPONSAVEL);
 
     renderWithProviders(<Sidebar />, { initialEntries: ["/dispensas"] });
 
-    expect(screen.getByTestId("sidebar-contexto-institucional")).toHaveTextContent(
-      "SMS Floriano/PI",
-    );
+    expect(screen.getByAltText("FarmaUBS")).toBeInTheDocument();
     expect(screen.queryByText(/Parnaíba/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Secretaria Municipal de Saúde/i),
+    ).not.toBeInTheDocument();
   });
 
   it("oculta módulos futuros (<EmDesenvolvimento />) quando showFutureModules=false (RL-07)", () => {
-    setupUserSession(PerfilCodigo.ADMINISTRADOR);
+    setupUserSession(PerfilCodigo.FARMACEUTICO_RESPONSAVEL);
 
     renderWithProviders(<Sidebar showFutureModules={false} />, {
       initialEntries: ["/dashboard"],
@@ -151,13 +140,10 @@ describe("Sidebar — Renderização Dinâmica de Menu por Perfil RBAC (NF009 / 
     expect(screen.getByRole("link", { name: /recebimento/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /dispensas/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /alertas/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /gestão de usuários/i })).toBeInTheDocument();
 
     // Módulos de incrementos futuros ficam ocultos
     expect(screen.queryByRole("link", { name: /indicadores/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /relatórios/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /parâmetros/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /auditoria/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /gestão de ubs/i })).not.toBeInTheDocument();
   });
 });

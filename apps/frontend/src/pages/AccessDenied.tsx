@@ -1,10 +1,15 @@
 import { useNavigate } from "react-router-dom";
+import { PerfilCodigo } from "@farmaubs/shared";
+import { useAuth } from "../contexts/AuthContext";
 
 /**
- * [NF009 / ADR-032]: Página de Acesso Negado (403) com anúncio acessível para leitores de tela e retorno ao Dashboard.
+ * [NF009 / ADR-032]: Página de Acesso Negado (403) com anúncio acessível para leitores de tela
+ * e retorno contextual ao início de acordo com o perfil autenticado.
  */
 export function AccessDenied() {
   const navigate = useNavigate();
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole([PerfilCodigo.ADMINISTRADOR]);
 
   return (
     <main
@@ -43,20 +48,32 @@ export function AccessDenied() {
         </p>
 
         <div className="w-full pt-space-xs flex flex-col sm:flex-row gap-2 justify-center">
-          <button
-            type="button"
-            onClick={() => navigate("/dashboard")}
-            className="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary/90 font-body-md-medium text-body-md transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            Voltar ao Dashboard
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/login")}
-            className="px-4 py-2 rounded-lg bg-surface-subtle text-text-secondary hover:bg-surface-container font-body-md text-body-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            Ir para o Login
-          </button>
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={() => navigate("/usuarios")}
+              className="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary/90 font-body-md-medium text-body-md transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Voltar ao Início
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => navigate("/dashboard")}
+                className="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary/90 font-body-md-medium text-body-md transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Voltar ao Dashboard
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="px-4 py-2 rounded-lg bg-surface-subtle text-text-secondary hover:bg-surface-container font-body-md text-body-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Ir para o Login
+              </button>
+            </>
+          )}
         </div>
       </div>
     </main>
